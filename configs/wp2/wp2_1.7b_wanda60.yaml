@@ -1,0 +1,48 @@
+seed: 42
+model_dir: "~/llm/outputs/cognitive-core/wp1_1.7b/pruned_wanda_60"
+init_weights_path: "~/llm/outputs/cognitive-core/wp1_1.7b/heal_wanda_60/checkpoints/step_000600/model.safetensors"
+wp1_data_dir: "~/llm/datasets/cognitive-core/wp1_1.7b"
+output_dir: "~/llm/outputs/cognitive-core/wp2_1.7b_wanda60"
+report_plot_path: "reports/wp2_1.7b_wanda60_diagnostics.png"
+param_dtype: "float32"
+amp_dtype: "bfloat16"
+
+recurrent:
+  prelude_layers: 6
+  core_layers: 16
+  coda_layers: 6
+  max_loops: 4
+  target_mean_depth: 2.5
+  kl_weight: 0.02
+  ponder_weight: 0.05
+  deep_supervision_weight: 0.3
+  loop_gate_init: 1.0
+  gradient_checkpointing: true
+
+data:
+  train_per_bucket: 1500
+  eval_per_bucket: 25
+  wp1_mix_count: 300
+
+train:
+  max_steps: 450
+  batch_size: 2
+  grad_accum_steps: 8
+  learning_rate: 4.0e-5
+  adapter_lr_mult: 6.0
+  weight_decay: 0.01
+  warmup_steps: 25
+  max_length: 384
+  save_every_steps: 225
+  log_every_steps: 20
+  use_8bit_adam: true
+
+eval:
+  halt_threshold: 0.75
+  pareto_thresholds: [0.35, 0.55, 0.75, 0.90]
+  pareto_fixed_loops: [1, 2, 3, 4]
+  pareto_eval_per_bucket: 12
+
+schedule:
+  max_wall_minutes: 105
+  stop_before_local: "15:45"

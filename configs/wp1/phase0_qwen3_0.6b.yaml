@@ -1,0 +1,79 @@
+seed: 42
+model_name_or_path: "Qwen/Qwen3-0.6B-Base"
+dtype: "bfloat16"
+
+paths:
+  data_dir: "~/llm/datasets/cognitive-core/wp1_phase0"
+  fts_db_path: "~/llm/datasets/cognitive-core/wp1_phase0/memory.db"
+  output_dir: "~/llm/outputs/cognitive-core/wp1_phase0"
+  report_plot_path: "reports/wp1_phase0_pmin.png"
+
+index:
+  source: "real"
+  n_fact_calib: 128
+  n_reason_calib: 128
+  n_trivia_eval: 150
+  n_deduct_eval: 150
+  n_multihop_eval: 120
+  n_unans_eval: 80
+  n_cf_eval: 100
+  n_hotpot_pool: 720
+  top_k: 3
+
+pruning:
+  methods:
+    - "wanda_reason"
+    - "wanda_contrastive"
+    - "contrastive_taylor"
+    - "magnitude"
+    - "random"
+  prune_ratios:
+    - 0.0
+    - 0.2
+    - 0.4
+    - 0.5
+    - 0.6
+    - 0.75
+  contrastive_lambda: 0.25
+  calib_batch_size: 4
+  calib_max_length: 256
+  min_neurons: 64
+  align_multiple: 8
+  eval_batch_size: 16
+
+healing:
+  variants:
+    unpruned: null
+    wanda_40:
+      method: "wanda_reason"
+      prune_ratio: 0.4
+      dir: "pruned_wanda_40"
+    wanda_60:
+      method: "wanda_reason"
+      prune_ratio: 0.6
+      dir: "pruned_wanda_60"
+    wanda_contrastive_40:
+      method: "wanda_contrastive"
+      prune_ratio: 0.4
+      dir: "pruned_wanda_contrastive_40"
+    magnitude_40:
+      method: "magnitude"
+      prune_ratio: 0.4
+      dir: "pruned_magnitude_40"
+  max_steps: 400
+  batch_size: 4
+  grad_accum_steps: 4
+  learning_rate: 3.0e-5
+  weight_decay: 0.01
+  warmup_steps: 20
+  max_length: 768
+  save_every_steps: 100
+  log_every_steps: 20
+  use_8bit_adam: true
+  gradient_checkpointing: true
+  keep_last_checkpoints: 2
+  keep_best_checkpoints: 2
+
+schedule:
+  max_wall_minutes: 60
+  stop_before_local: "15:45"

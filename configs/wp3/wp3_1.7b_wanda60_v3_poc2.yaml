@@ -1,0 +1,73 @@
+seed: 42
+model_dir: "~/llm/outputs/cognitive-core/wp1_1.7b/pruned_wanda_60"
+recurrent_weights_path: "~/llm/outputs/cognitive-core/wp3_1.7b_wanda60_v2/bridge_checkpoints/step_000120/model.safetensors"
+wp1_data_dir: "~/llm/datasets/cognitive-core/wp1_1.7b"
+output_dir: "~/llm/outputs/cognitive-core/wp3_1.7b_wanda60_v3_poc2"
+report_plot_path: "reports/wp3_1.7b_wanda60_v3_poc2_diagnostics.png"
+amp_dtype: "bfloat16"
+
+recurrent:
+  prelude_layers: 6
+  core_layers: 16
+  coda_layers: 6
+  max_loops: 4
+  target_mean_depth: 2.5
+  kl_weight: 0.02
+  ponder_weight: 0.05
+  deep_supervision_weight: 0.3
+  loop_gate_init: 1.0
+  gradient_checkpointing: true
+
+bridge:
+  steps: 0
+
+reward:
+  r_correct: 1.0
+  r_abstain_correct: 0.75
+  r_malformed: -0.20
+  r_gold_doc_hit: 0.25
+  ret_costs: [0.0, 0.0, 0.10]
+  beta_loop: 0.015
+  gamma_token: 0.0005
+  max_token_cost: 0.05
+  max_total_penalty: 0.25
+
+env:
+  max_turns: 3
+  max_retrievals: 2
+  max_query_words: 12
+  top_k: 2
+  max_prompt_tokens: 512
+
+data:
+  procedural_train_per_bucket: 120
+  procedural_eval_per_bucket: 15
+  wp1_eval_fraction: 0.25
+  eval_per_task_cap: 24
+
+grpo:
+  max_steps: 60
+  group_size: 6
+  prompts_per_step: 5
+  learning_rate: 8.0e-6
+  adapter_lr_mult: 1.0
+  weight_decay: 0.01
+  clip_eps: 0.2
+  kl_coef: 0.05
+  halt_kl_coef: 0.05
+  adv_std_floor: 0.25
+  entropy_coef: 0.003
+  temperature: 0.8
+  max_new_tokens: 36
+  save_every_steps: 20
+  log_every_steps: 5
+  use_8bit_adam: true
+
+eval:
+  halt_threshold: 0.75
+  max_new_tokens: 36
+  pareto_cap: 40
+
+schedule:
+  max_wall_minutes: 48
+  stop_before_local: "20:32"

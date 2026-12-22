@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cogcore"
+version = "1.0.0"
+description = "Cognitive Core: Decoupling reasoning intelligence from parametric memory via contrastive pruning, verifiable RLVR, and swappable external hybrid memory."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "torch>=2.5",
+    "transformers>=4.50",
+    "safetensors>=0.4",
+    "numpy>=1.26",
+    "pyyaml>=6.0",
+]
+
+[project.optional-dependencies]
+quant = [
+    "bitsandbytes>=0.45",
+    "accelerate>=1.0",
+]
+eval = [
+    "datasets>=3.0",
+    "matplotlib>=3.8",
+    "scipy>=1.11",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
