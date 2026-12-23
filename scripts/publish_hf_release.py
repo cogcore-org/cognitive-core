@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and optionally upload Cognitive Core v1.0 & v0.1 checkpoints, cards & GGUFs to HuggingFace Hub.
+"""Validate and optionally upload Cognitive Core v1.1, v1.0 & v0.1 checkpoints, cards & GGUFs to HuggingFace Hub.
 
 Safe by default: runs offline validation in --dry-run mode unless --execute is explicitly passed.
 """
@@ -26,6 +26,60 @@ class ReleaseTarget:
     require_pruning_report: bool = True
     gguf_path: Path | None = None
     gguf_filename: str | None = None
+
+
+def get_v1_1_release_targets() -> list[ReleaseTarget]:
+    """Return the 5 staged Cognitive Core v1.1 multi-hop swappable-cartridge models & 3 GGUFs."""
+    cards = REPO_ROOT / "docs" / "hf_cards"
+    m11 = OUT_ROOT / "cogcore_1_1_multihop"
+    return [
+        ReleaseTarget(
+            repo_name="CogCore-1.1-7.2B-Qwen3.5-Compact",
+            local_dir=m11 / "cogcore_1_1_7.2b_qwen35_compact/final_model",
+            card_path=cards / "cogcore_1.1_7.2b_qwen35_compact.md",
+            license_id="apache-2.0",
+            summary="#1 CogCore-1.1 model (47.0% RA-F1, 21% CF swap, 0% FE override, 85% AbstentionBench w/ 8% FA)",
+            require_pruning_report=False,
+        ),
+        ReleaseTarget(
+            repo_name="CogCore-1.1-7.9B-Qwen3.5",
+            local_dir=m11 / "cogcore_1_1_7.9b_qwen35/final_model",
+            card_path=cards / "cogcore_1.1_7.9b_qwen35.md",
+            license_id="apache-2.0",
+            summary="CogCore-1.1 Pareto-knee flagship (45.5% RA-F1, 86% GSM8K, 72% MATH-500, 77% IFEval, 85% AbstentionBench)",
+            require_pruning_report=False,
+        ),
+        ReleaseTarget(
+            repo_name="CogCore-1.1-3.5B-Qwen3",
+            local_dir=m11 / "cogcore_1_1_3.5b_qwen3/final_model",
+            card_path=cards / "cogcore_1.1_3.5b_qwen3.md",
+            license_id="apache-2.0",
+            summary="Strict low-override 3.5B core (1.0% override, 93% missing-hop abstain, 2.01 GiB Q4_K_M GGUF)",
+            require_pruning_report=False,
+            gguf_path=m11 / "cogcore_1_1_3.5b_qwen3/cogcore-1.1-3.5b-qwen3-q4_k_m.gguf",
+            gguf_filename="cogcore-1.1-3.5b-qwen3-q4_k_m.gguf",
+        ),
+        ReleaseTarget(
+            repo_name="CogCore-1.1-3.5B-Qwen3-Cal",
+            local_dir=m11 / "cogcore_1_1_3.5b_qwen3_cal/final_model",
+            card_path=cards / "cogcore_1.1_3.5b_qwen3_cal.md",
+            license_id="apache-2.0",
+            summary="Calibrated 3.5B recall/honesty dial (44.0% RA-F1, 74% FE-CF, 14% FA, 86% GSM8K, 2.01 GiB Q4_K_M GGUF)",
+            require_pruning_report=False,
+            gguf_path=m11 / "cogcore_1_1_3.5b_qwen3_cal/cogcore-1.1-3.5b-qwen3-cal-q4_k_m.gguf",
+            gguf_filename="cogcore-1.1-3.5b-qwen3-cal-q4_k_m.gguf",
+        ),
+        ReleaseTarget(
+            repo_name="CogCore-1.1-2.8B-Llama3.2",
+            local_dir=m11 / "cogcore_1_1_2.8b_llama32/final_model",
+            card_path=cards / "cogcore_1.1_2.8b_llama32.md",
+            license_id="llama3.2",
+            summary="Edge 2.78B Llama-3.2 multi-hop core (2.0% override, 80% missing-hop abstain, 77% BFCL, 1.73 GiB Q4_K_M GGUF)",
+            require_pruning_report=False,
+            gguf_path=m11 / "cogcore_1_1_2.8b_llama32/cogcore-1.1-2.8b-llama32-q4_k_m.gguf",
+            gguf_filename="cogcore-1.1-2.8b-llama32-q4_k_m.gguf",
+        ),
+    ]
 
 
 def get_release_targets() -> list[ReleaseTarget]:
@@ -251,9 +305,15 @@ def main() -> None:
     parser.add_argument("--cards-only", action="store_true", help="Upload only README.md model cards (skips weights/GGUFs).")
     parser.add_argument("--ggufs-only", action="store_true", help="Upload only bundled Q4_K_M GGUF files (skips weights/cards).")
     parser.add_argument(
+        "--release",
+        choices=("v1.1", "v1.0", "all"),
+        default="v1.1",
+        help="Which release set to validate/upload (default: v1.1).",
+    )
+    parser.add_argument(
         "--manifest-out",
         type=Path,
-        default=OUT_ROOT / "release_v1_manifest.json",
+        default=None,
     )
     args = parser.parse_args()
 
@@ -261,7 +321,17 @@ def main() -> None:
     if is_execute and ("<" in args.org or not args.org.strip()):
         raise ValueError("Pass a real --org <HF_USERNAME_OR_ORG> with --execute.")
 
-    targets = get_release_targets()
+    if args.release == "v1.1":
+        targets = get_v1_1_release_targets()
+        default_manifest = OUT_ROOT / "release_v1_1_manifest.json"
+    elif args.release == "v1.0":
+        targets = get_release_targets()
+        default_manifest = OUT_ROOT / "release_v1_manifest.json"
+    else:
+        targets = get_v1_1_release_targets() + get_release_targets()
+        default_manifest = OUT_ROOT / "release_all_manifest.json"
+    if args.manifest_out is None:
+        args.manifest_out = default_manifest
     entries = [validate_target(t, args.org) for t in targets]
     ok_n = sum(1 for e in entries if e["status"] == "ok")
     gguf_n = sum(1 for e in entries if e["gguf_path"])
