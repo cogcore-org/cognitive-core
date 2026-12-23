@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+jobs:
+  cpu-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -e . pytest
+
+      - name: Run self-contained CPU test suite
+        run: |
+          pytest -q \
+            tests/test_cartridge_runtime.py \
+            tests/test_cas_cartridges.py \
+            tests/test_cogcore_1_1_multihop.py \
+            tests/test_cogcore_1_1_trainer_smoke.py \
+            tests/test_memory_fts.py \
+            tests/test_checkpoint_resume.py \
+            tests/test_wp3_rlvr.py \
+            tests/test_pruning_compact.py \
+            tests/test_slot22_kv_cartridges.py \
+            tests/test_slot23_cartridges_pp.py \
+            tests/test_slot24_router_and_scaling.py

@@ -9,7 +9,7 @@
   <a href="https://huggingface.co/cogcore"><img src="https://img.shields.io/badge/HuggingFace-23%20Models-F97316?style=flat-square&logo=huggingface&logoColor=white" alt="HuggingFace Models" /></a>
   <a href="docs/Cognitive_Core_v1.1_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v1.1%20PDF-DC2626?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="v1.1 Technical Report PDF" /></a>
   <a href="docs/Cognitive_Core_v1.0_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v1.0%20PDF-64748B?style=flat-square" alt="v1.0 Technical Report PDF" /></a>
-  <a href="#quickstart"><img src="https://img.shields.io/badge/Tests-112%20Passed-10B981?style=flat-square&logo=pytest&logoColor=white" alt="Tests 112 Passed" /></a>
+  <a href="https://github.com/cogcore-org/cognitive-core/actions/workflows/ci.yml"><img src="https://github.com/cogcore-org/cognitive-core/actions/workflows/ci.yml/badge.svg" alt="CPU CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0%20%7C%20Llama--3.2-EAB308?style=flat-square" alt="License" /></a>
 </p>
 
@@ -48,21 +48,28 @@ Instead of spending dense MLP parameters memorizing stale encyclopedic trivia th
 
 ## Architecture
 
-Every query passes through a fast **Mode 3D 3-Way Router** (`~1–4 ms`) that isolates pure reasoning, hot-swapped external knowledge, and zero-hallucination abstention:
+<p align="center">
+  <img src="docs/figures/cogcore_architecture.png" width="100%" alt="Cognitive Core Architecture — Bookless Reasoning Engine + 3-Way Router + Swappable Knowledge Cartridges" />
+  <br/>
+  <em>Decoupled "CPU + Hard Drive" runtime: pure logic bypasses memory, factual queries mount swappable cartridges (<code>.cartridge</code> RAG or disk-paged <code>.kvcart</code> NVMe shards ≤96 MB), and missing evidence triggers strict abstention.</em>
+</p>
 
-```mermaid
-flowchart LR
-    Q["User Query"] --> R{"Mode 3D<br/>3-Way Router"}
-    R -->|"Math / Code / Logic"| B["Direct Reasoning Bypass<br/>(Unplugged Core)"]
-    R -->|"Matches Mounted Domain"| M["Mount Swappable Cartridge<br/>(.cartridge RAG or .kvcart KV)"]
-    R -->|"Off-Domain / Missing"| A["Strict Abstain<br/>(0-Token Guard)"]
-    M --> C["Fact-Stripped Cognitive Core<br/>(2.4B – 7.9B, Drop-In)"]
-    B --> C
-    C --> O["Grounded Answer<br/>(0.0% FaithEval Override)"]
-    A --> E["Insufficient evidence to answer."]
+**10-Second Live Hot-Swap Example** (same frozen core, zero retraining, zero stale bleed):
+
+```text
+[mount world_a.cartridge]  "Who is the CEO of Helios Dynamics?"  →  Elena Vance      (0% prior override)
+[swap  world_b.cartridge]  "Who is the CEO of Helios Dynamics?"  →  Marcus Lin       (0% World A bleed)
+[unplug all cartridges]    "Who is the CEO of Helios Dynamics?"  →  Insufficient evidence to answer.
+[math bypass, unplugged]   "What is 17 * 24?"                    →  408              (0 ms retrieval)
 ```
 
 ## Model Zoo
+
+**Which Model Should I Pick?**
+- **Best overall (GPU / server):** [`CogCore-1.1-7.2B-Qwen3.5-Compact`](https://huggingface.co/cogcore/CogCore-1.1-7.2B-Qwen3.5-Compact) (`47.0%` RA-F1, `84%` FE-CF, `0%` FE override, `89%` BFCL)
+- **Best local laptop (`llama.cpp` / GGUF):** [`CogCore-1.1-3.5B-Qwen3-Cal`](https://huggingface.co/cogcore/CogCore-1.1-3.5B-Qwen3-Cal) (`2.01 GiB` GGUF, `86%` GSM8K, `74%` FE-CF)
+- **Strictest compliance / lowest override:** [`CogCore-1.1-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.1-3.5B-Qwen3) (`1.0%` multi-hop override, `93.0%` missing-hop abstention)
+- **Smallest edge (`<2 GB` RAM/disk):** [`CogCore-1.1-2.8B-Llama3.2`](https://huggingface.co/cogcore/CogCore-1.1-2.8B-Llama3.2) (`1.73 GiB` GGUF, `2.0%` override, `77%` BFCL)
 
 ### Recommended: `CogCore-1.1` Multi-Hop Swappable-Cartridge Family (`5` Models)
 
