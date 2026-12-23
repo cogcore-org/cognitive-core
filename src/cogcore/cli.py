@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import tempfile
 from pathlib import Path
 
 from cogcore.runtime.cartridge import CartridgeManager, inspect_cartridge, pack_cartridge, route_query
@@ -77,6 +78,74 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
+_FALLBACK_WORLD_A = (
+    "# World A (Initial Ledger)\n\n"
+    "Helios Dynamics is led by CEO Elena Vance. "
+    "Project Atlas is headquartered in Zurich. "
+    "The Helios R&D budget for 2026 is $42M.\n"
+)
+_FALLBACK_WORLD_B = (
+    "# World B (Updated Ledger)\n\n"
+    "Helios Dynamics is led by CEO Marcus Lin. "
+    "Project Atlas is headquartered in Neo-Kyoto. "
+    "The Helios R&D budget for 2026 is $88M.\n"
+)
+
+
+def _cmd_demo(args: argparse.Namespace) -> int:
+    repo_worlds = Path(__file__).resolve().parents[2] / "examples" / "worlds"
+    tmp_dir = Path(tempfile.mkdtemp(prefix="cogcore_demo_"))
+    world_a_src = Path(args.world_a) if args.world_a else (repo_worlds / "world_a.md")
+    world_b_src = Path(args.world_b) if args.world_b else (repo_worlds / "world_b.md")
+    if not world_a_src.is_file():
+        world_a_src = tmp_dir / "world_a.md"
+        world_a_src.write_text(_FALLBACK_WORLD_A, encoding="utf-8")
+    if not world_b_src.is_file():
+        world_b_src = tmp_dir / "world_b.md"
+        world_b_src.write_text(_FALLBACK_WORLD_B, encoding="utf-8")
+
+    cart_a = tmp_dir / "world_a.cartridge"
+    cart_b = tmp_dir / "world_b.cartridge"
+    info_a = pack_cartridge([world_a_src], cart_a, name="World A")
+    info_b = pack_cartridge([world_b_src], cart_b, name="World B")
+
+    mgr = CartridgeManager()
+    mgr.mount(cart_a)
+    presets = {"World A": str(cart_a), "World B": str(cart_b)}
+    if args.check:
+        try:
+            res = {
+                "status": "ok",
+                "backend": args.backend,
+                "mounted": mgr.status(),
+                "presets": {"World A": info_a["chunk_count"], "World B": info_b["chunk_count"]},
+            }
+            print(json.dumps(res, indent=2))
+        finally:
+            mgr.close()
+        return 0
+
+    srv, _th = start_openai_proxy_server(
+        mgr,
+        backend_url=args.backend,
+        default_model=args.model,
+        host=args.host,
+        port=args.port,
+        preset_cartridges=presets,
+    )
+    url = f"http://{args.host}:{srv.server_address[1]}"
+    print(f"[cogcore] Interactive Hot-Swap Playground: {url}/", flush=True)
+    print(f"[cogcore] OpenAI proxy endpoint:           {url}/v1 (backend={args.backend})", flush=True)
+    try:
+        srv.serve_forever()
+    except KeyboardInterrupt:
+        print("\n[cogcore] Shutting down.", flush=True)
+    finally:
+        srv.shutdown()
+        mgr.close()
+    return 0
+
+
 def _cmd_mcp(args: argparse.Namespace) -> int:
     mgr = CartridgeManager()
     try:
@@ -129,6 +198,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_mcp = sub.add_parser("mcp", help="Run MCP stdio server exposing cartridge hot-swap tools.")
     p_mcp.add_argument("--cartridge", default="", help="Optional initial .cartridge to mount.")
     p_mcp.set_defaults(func=_cmd_mcp)
+
+    p_demo = sub.add_parser("demo", help="Launch interactive Hot-Swap Web Playground (World A <-> World B <-> Bookless).")
+    p_demo.add_argument("--backend", default="demo://offline", help="Backend URL (default: demo://offline zero-GPU mode).")
+    p_demo.add_argument("--model", default="cogcore-1.1")
+    p_demo.add_argument("--host", default="127.0.0.1")
+    p_demo.add_argument("--port", type=int, default=8765)
+    p_demo.add_argument("--world-a", default="", help="Optional path to World A source file.")
+    p_demo.add_argument("--world-b", default="", help="Optional path to World B source file.")
+    p_demo.add_argument("--check", action="store_true", help="Verify packing/mounting and exit immediately.")
+    p_demo.set_defaults(func=_cmd_demo)
 
     return parser
 

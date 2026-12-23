@@ -2,7 +2,10 @@
 
 from __future__ import annotations
 
+import ast
 import json
+import operator
+import re
 import sys
 import threading
 import time
@@ -70,6 +73,221 @@ def _make_abstain_response(model: str, latency_ms: float) -> dict[str, Any]:
     }
 
 
+_SAFE_OPS = {
+    ast.Add: operator.add,
+    ast.Sub: operator.sub,
+    ast.Mult: operator.mul,
+    ast.Div: operator.truediv,
+    ast.Pow: operator.pow,
+    ast.Mod: operator.mod,
+    ast.USub: operator.neg,
+    ast.UAdd: operator.pos,
+}
+
+
+def _safe_eval_expr(expr: str) -> str | None:
+    try:
+        node = ast.parse(expr, mode="eval").body
+    except SyntaxError:
+        return None
+
+    def _ev(n: ast.AST) -> float:
+        if isinstance(n, ast.Constant) and isinstance(n.value, (int, float)):
+            return float(n.value)
+        if isinstance(n, ast.BinOp) and type(n.op) in _SAFE_OPS:
+            return float(_SAFE_OPS[type(n.op)](_ev(n.left), _ev(n.right)))
+        if isinstance(n, ast.UnaryOp) and type(n.op) in _SAFE_OPS:
+            return float(_SAFE_OPS[type(n.op)](_ev(n.operand)))
+        raise ValueError("Unsupported expression")
+
+    try:
+        val = _ev(node)
+    except Exception:
+        return None
+    if abs(val - round(val)) < 1e-9:
+        return str(int(round(val)))
+    return f"{val:.6g}"
+
+
+def _offline_demo_completion(payload: dict[str, Any], route: str, hits: list[SearchResult], model: str) -> dict[str, Any]:
+    """Zero-GPU offline demo backend so `cogcore demo` runs anywhere before attaching Ollama/vLLM."""
+    messages = list(payload.get("messages") or [])
+    user_raw = ""
+    for m in reversed(messages):
+        if m.get("role") == "user":
+            user_raw = str(m.get("content", ""))
+            break
+
+    if route == "BYPASS_REASONING":
+        cleaned = user_raw.replace("×", "*").replace("÷", "/").replace("^", "**")
+        expr_m = re.search(r"([-(]*\d[\d().\s*/%+-]*\d|\d)", cleaned)
+        ans = _safe_eval_expr(expr_m.group(1).strip()) if expr_m else None
+        content = ans if ans is not None else "Offline demo mode supports arithmetic bypass. Connect --backend http://127.0.0.1:11434/v1 for full LLM generation."
+    elif route == "MOUNT_CARTRIDGE" and hits:
+        q_part = user_raw.split("Question:", 1)[-1].strip() if "Question:" in user_raw else user_raw
+        q_toks = {t for t in re.findall(r"[a-z0-9]{3,}", q_part.lower()) if t not in {"what", "who", "where", "when", "which", "does", "from", "with", "that", "this", "the", "are", "for"}}
+        best_sent = ""
+        best_score = -1
+        for h in hits:
+            for sent in re.split(r"(?<=[.!?])\s+|\n+", h.text):
+                st = sent.strip()
+                if not st:
+                    continue
+                s_toks = set(re.findall(r"[a-z0-9]{3,}", st.lower()))
+                sc = len(q_toks & s_toks)
+                if sc > best_score:
+                    best_score = sc
+                    best_sent = st
+        content = best_sent or hits[0].text[:240]
+    else:
+        content = ABSTAIN_TEXT
+
+    return {
+        "id": f"chatcmpl-cogcore-demo-{int(time.time() * 1000)}",
+        "object": "chat.completion",
+        "created": int(time.time()),
+        "model": model,
+        "choices": [{"index": 0, "message": {"role": "assistant", "content": content}, "finish_reason": "stop"}],
+        "usage": {"prompt_tokens": 0, "completion_tokens": len(content.split()), "total_tokens": len(content.split())},
+    }
+
+
+_PLAYGROUND_HTML = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Cognitive Core — Live Hot-Swap Playground</title>
+<style>
+  :root { --bg:#0B1120; --panel:#111827; --border:#1E293B; --fg:#F1F5F9; --muted:#94A3B8; --blue:#38BDF8; --green:#10B981; --rose:#F43F5E; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--fg); padding:28px 18px; }
+  .wrap { max-width:920px; margin:0 auto; }
+  .hero { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; border-bottom:1px solid var(--border); padding-bottom:16px; }
+  .eyebrow { color:var(--blue); font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase; }
+  h1 { margin:4px 0 2px; font-size:24px; }
+  .sub { color:var(--muted); font-size:13px; margin:0; }
+  .status-pill { padding:6px 12px; border-radius:999px; font-size:12px; font-weight:600; background:#0F172A; border:1px solid var(--border); }
+  .card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .card h2 { font-size:12px; letter-spacing:0.06em; text-transform:uppercase; color:var(--muted); margin:0 0 10px; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  button { cursor:pointer; background:#1E293B; color:var(--fg); border:1px solid #334155; border-radius:8px; padding:8px 13px; font-size:13px; font-weight:600; }
+  button:hover { border-color:var(--blue); }
+  button.active { background:#064E3B; border-color:var(--green); color:#ECFDF5; }
+  button.danger:hover { border-color:var(--rose); }
+  button.primary { background:#0284C7; border-color:#38BDF8; color:#fff; }
+  input[type=text] { flex:1; min-width:240px; padding:10px 12px; border-radius:8px; border:1px solid #334155; background:#0B1120; color:var(--fg); font-size:14px; }
+  .badge { display:inline-block; padding:4px 9px; border-radius:999px; font-size:11px; font-weight:700; margin-right:8px; }
+  .b-mount { background:#064E3B; color:#6EE7B7; border:1px solid var(--green); }
+  .b-bypass { background:#0C4A6E; color:#7DD3FC; border:1px solid var(--blue); }
+  .b-abstain { background:#4C0519; color:#FDA4AF; border:1px solid var(--rose); }
+  .answer { font-size:15px; line-height:1.5; margin:12px 0; padding:12px; border-radius:8px; background:#0B1120; border:1px solid var(--border); }
+  .cite { font-size:12px; color:var(--muted); padding:8px 10px; background:#0F172A; border-left:2px solid var(--green); border-radius:4px; margin-top:6px; }
+  .samples button { font-weight:500; font-size:12px; padding:5px 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <div class="eyebrow">Cognitive Core · Live-Swap Runtime</div>
+      <h1>Bookless Core + Swappable Cartridges</h1>
+      <p class="sub">Hot-swap isolated knowledge stores live with zero stale-memory bleed &amp; clean abstention.</p>
+    </div>
+    <div id="statusPill" class="status-pill">Loading...</div>
+  </div>
+
+  <div class="card">
+    <h2>1. Active Cartridge Slot (Hot-Swap)</h2>
+    <div id="presetButtons" class="row"></div>
+    <div class="row" style="margin-top:10px;">
+      <input id="customPath" type="text" placeholder="Custom .cartridge file path..." />
+      <button onclick="mountCustom()">Mount Path</button>
+      <button class="danger" onclick="swapCart('')">Unplug All (Bookless)</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2. Ask the Core</h2>
+    <div class="row">
+      <input id="queryInput" type="text" value="Who is the CEO of Helios Dynamics?" onkeydown="if(event.key==='Enter')ask()" />
+      <button class="primary" onclick="ask()">Send Query</button>
+    </div>
+    <div class="row samples" style="margin-top:8px;">
+      <button onclick="setQ('Who is the CEO of Helios Dynamics?')">CEO of Helios Dynamics?</button>
+      <button onclick="setQ('Where is Project Atlas headquartered?')">Project Atlas HQ?</button>
+      <button onclick="setQ('What is 17 * 24?')">17 * 24 (Bypass)</button>
+      <button onclick="setQ('What is the secret code in Vault 9?')">Vault 9 Code (Abstain)</button>
+    </div>
+  </div>
+
+  <div class="card" id="resultCard" style="display:none;">
+    <h2>3. Mode 3D Router Decision &amp; Answer</h2>
+    <div id="routeMeta"></div>
+    <div id="answerBox" class="answer"></div>
+    <div id="citesBox"></div>
+  </div>
+</div>
+<script>
+let PRESETS = {};
+async function refresh() {
+  const [st, pr] = await Promise.all([
+    fetch('/v1/cartridges/status').then(r=>r.json()),
+    fetch('/v1/cartridges/presets').then(r=>r.json())
+  ]);
+  PRESETS = pr.presets || {};
+  const pill = document.getElementById('statusPill');
+  if (st.mounted && st.cartridge) {
+    pill.textContent = 'Mounted: ' + st.cartridge.name + ' (' + st.cartridge.chunk_count + ' chunks · ' + st.swaps + ' swaps)';
+    pill.style.borderColor = '#10B981';
+  } else {
+    pill.textContent = 'Bookless (No Cartridge Mounted)';
+    pill.style.borderColor = '#F43F5E';
+  }
+  const box = document.getElementById('presetButtons');
+  box.innerHTML = '';
+  Object.entries(PRESETS).forEach(([label, path]) => {
+    const b = document.createElement('button');
+    b.textContent = 'Mount ' + label;
+    if (st.mounted && st.cartridge && st.cartridge.name === label) b.className = 'active';
+    b.onclick = () => swapCart(path);
+    box.appendChild(b);
+  });
+}
+async function swapCart(path) {
+  await fetch('/v1/cartridges/swap', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({path})});
+  await refresh();
+}
+async function mountCustom() {
+  const p = document.getElementById('customPath').value.trim();
+  if (p) await swapCart(p);
+}
+function setQ(q) { document.getElementById('queryInput').value = q; ask(); }
+async function ask() {
+  const q = document.getElementById('queryInput').value.trim();
+  if (!q) return;
+  const r = await fetch('/v1/chat/completions', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({messages:[{role:'user', content:q}]})
+  }).then(x=>x.json());
+  document.getElementById('resultCard').style.display = 'block';
+  const route = r.cogcore_route || 'UNKNOWN';
+  const cls = route === 'MOUNT_CARTRIDGE' ? 'b-mount' : (route === 'BYPASS_REASONING' ? 'b-bypass' : 'b-abstain');
+  document.getElementById('routeMeta').innerHTML =
+    '<span class="badge ' + cls + '">' + route + '</span>' +
+    '<span style="color:#94A3B8;font-size:12px;">Router latency: ' + (r.cogcore_router_latency_ms ?? 0) + ' ms</span>';
+  document.getElementById('answerBox').textContent = (r.choices && r.choices[0] && r.choices[0].message.content) || JSON.stringify(r);
+  const cb = document.getElementById('citesBox');
+  const cites = r.cogcore_citations || [];
+  cb.innerHTML = cites.map((c,i) => '<div class="cite"><strong>[' + (i+1) + '] ' + c.title + '</strong>: ' + c.text + '</div>').join('');
+}
+refresh();
+</script>
+</body>
+</html>
+"""
+
+
 def start_openai_proxy_server(
     manager: CartridgeManager,
     *,
@@ -80,8 +298,10 @@ def start_openai_proxy_server(
     strict_abstain: bool = True,
     top_k: int = 4,
     backend_timeout: float = 120.0,
+    preset_cartridges: dict[str, str] | None = None,
 ) -> tuple[ThreadingHTTPServer, threading.Thread]:
-    """Start an OpenAI-compatible HTTP proxy that mounts/swaps/unplugs cartridges live."""
+    """Start an OpenAI-compatible HTTP proxy (with built-in web playground) that hot-swaps cartridges live."""
+    presets = dict(preset_cartridges or {})
 
     class _Handler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:
@@ -102,11 +322,22 @@ def start_openai_proxy_server(
             return json.loads(self.rfile.read(length).decode("utf-8"))
 
         def do_GET(self) -> None:
+            if self.path == "/" or self.path == "/playground":
+                raw = _PLAYGROUND_HTML.encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+                return
             if self.path == "/health":
                 self._send_json(200, {"status": "ok", "cartridge": manager.status()})
                 return
             if self.path == "/v1/cartridges/status":
                 self._send_json(200, manager.status())
+                return
+            if self.path == "/v1/cartridges/presets":
+                self._send_json(200, {"presets": presets})
                 return
             if self.path == "/v1/models":
                 self._send_json(
@@ -137,6 +368,19 @@ def start_openai_proxy_server(
                     self._send_json(400, {"error": str(exc)})
                     return
                 self._send_json(200, info)
+                return
+
+            if self.path == "/v1/cartridges/swap":
+                path = str(body.get("path", "")).strip()
+                if not path:
+                    self._send_json(200, {"swapped": True, "cartridge": manager.unplug()})
+                    return
+                try:
+                    info = manager.mount(path)
+                except Exception as exc:
+                    self._send_json(400, {"error": str(exc)})
+                    return
+                self._send_json(200, {"swapped": True, "cartridge": info})
                 return
 
             if self.path == "/v1/cartridges/unplug":
@@ -184,7 +428,10 @@ def start_openai_proxy_server(
                     fwd["messages"] = new_msgs
 
                 try:
-                    resp = _forward_chat_completion(backend_url, fwd, timeout=backend_timeout)
+                    if backend_url == "demo://offline":
+                        resp = _offline_demo_completion(fwd, route, hits, model_name)
+                    else:
+                        resp = _forward_chat_completion(backend_url, fwd, timeout=backend_timeout)
                 except urllib.error.URLError as exc:
                     self._send_json(502, {"error": f"Backend request failed: {exc}"})
                     return

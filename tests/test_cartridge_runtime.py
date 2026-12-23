@@ -221,3 +221,136 @@ def test_mcp_stdio_protocol(tmp_path: Path) -> None:
     assert any("Lumina Harbor" in h["text"] for h in query_payload["hits"])
     unplug_payload = json.loads(resps[4]["result"]["content"][0]["text"])
     assert unplug_payload["mounted"] is False
+
+
+def test_pack_codebase_and_html_skips_noise_dirs(tmp_path: Path) -> None:
+    repo = tmp_path / "sample_repo"
+    (repo / "src").mkdir(parents=True)
+    (repo / ".git").mkdir()
+    (repo / "__pycache__").mkdir()
+    (repo / "node_modules").mkdir()
+    (repo / "src" / "app.py").write_text("def compute_orbit(radius):\n    return radius * 6.283\n", encoding="utf-8")
+    (repo / "config.yaml").write_text("service: helios-router\nport: 8765\n", encoding="utf-8")
+    (repo / "guide.html").write_text("<html><body><h1>Atlas Spec</h1><p>Turbines launch in Zurich.</p></body></html>", encoding="utf-8")
+    (repo / ".git" / "config.txt").write_text("should be ignored git secret", encoding="utf-8")
+    (repo / "__pycache__" / "junk.py").write_text("should be ignored pycache", encoding="utf-8")
+    (repo / "node_modules" / "pkg.js").write_text("should be ignored node_modules", encoding="utf-8")
+
+    cart = tmp_path / "repo.cartridge"
+    info = pack_cartridge([repo], cart, name="Sample Repo")
+    assert info["source_count"] == 3
+
+    mgr = CartridgeManager()
+    try:
+        mgr.mount(cart)
+        assert any("compute_orbit" in h.text for h in mgr.query("compute_orbit radius"))
+        assert any("helios-router" in h.text for h in mgr.query("helios-router"))
+        html_hits = mgr.query("Atlas Spec Zurich")
+        assert any("Zurich" in h.text and "<p>" not in h.text for h in html_hits)
+        assert mgr.query("ignored git secret") == []
+        assert mgr.query("ignored pycache") == []
+        assert mgr.query("ignored node_modules") == []
+    finally:
+        mgr.close()
+
+
+def test_pack_minimal_pdf(tmp_path: Path) -> None:
+    pdf_bytes = (
+        b"%PDF-1.4\n"
+        b"1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n"
+        b"2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n"
+        b"3 0 obj << /Type /Page /Parent 2 0 R /Contents 4 0 R >> endobj\n"
+        b"4 0 obj << /Length 68 >> stream\n"
+        b"BT /F1 12 Tf 72 720 Td (Helios Dynamics policy specifies Zurich HQ.) Tj ET\n"
+        b"endstream endobj\n"
+        b"%%EOF\n"
+    )
+    pdf_path = tmp_path / "policy.pdf"
+    pdf_path.write_bytes(pdf_bytes)
+    cart = tmp_path / "pdf.cartridge"
+    info = pack_cartridge([pdf_path], cart, name="Policy PDF")
+    assert info["chunk_count"] >= 1
+    mgr = CartridgeManager()
+    try:
+        mgr.mount(cart)
+        hits = mgr.query("Helios Dynamics Zurich")
+        assert any("Zurich" in h.text for h in hits)
+    finally:
+        mgr.close()
+
+
+def test_playground_html_presets_swap_and_offline_demo_backend(tmp_path: Path) -> None:
+    wa = tmp_path / "wa.md"
+    wb = tmp_path / "wb.md"
+    wa.write_text("# World A\n\nHelios Dynamics is led by CEO Elena Vance.\n", encoding="utf-8")
+    wb.write_text("# World B\n\nHelios Dynamics is led by CEO Marcus Lin.\n", encoding="utf-8")
+    ca = tmp_path / "wa.cartridge"
+    cb = tmp_path / "wb.cartridge"
+    pack_cartridge([wa], ca, name="World A")
+    pack_cartridge([wb], cb, name="World B")
+
+    mgr = CartridgeManager()
+    mgr.mount(ca)
+    srv, _ = start_openai_proxy_server(
+        mgr,
+        backend_url="demo://offline",
+        default_model="cogcore-demo",
+        port=0,
+        preset_cartridges={"World A": str(ca), "World B": str(cb)},
+    )
+    base = f"http://127.0.0.1:{srv.server_address[1]}"
+
+    def _get(path: str) -> tuple[str, bytes]:
+        with urllib.request.urlopen(base + path, timeout=10) as r:
+            return r.headers.get("Content-Type", ""), r.read()
+
+    def _post(path: str, data: dict) -> dict:
+        req = urllib.request.Request(
+            base + path,
+            data=json.dumps(data).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=10) as r:
+            return json.loads(r.read().decode("utf-8"))
+
+    try:
+        ctype, html_raw = _get("/")
+        assert "text/html" in ctype
+        assert b"Bookless Core + Swappable Cartridges" in html_raw
+
+        _, presets_raw = _get("/v1/cartridges/presets")
+        assert set(json.loads(presets_raw.decode("utf-8"))["presets"].keys()) == {"World A", "World B"}
+
+        r_a = _post("/v1/chat/completions", {"messages": [{"role": "user", "content": "Who is the CEO of Helios Dynamics?"}]})
+        assert r_a["cogcore_route"] == "MOUNT_CARTRIDGE"
+        assert "Elena Vance" in r_a["choices"][0]["message"]["content"]
+
+        _post("/v1/cartridges/swap", {"path": str(cb)})
+        r_b = _post("/v1/chat/completions", {"messages": [{"role": "user", "content": "Who is the CEO of Helios Dynamics?"}]})
+        assert "Marcus Lin" in r_b["choices"][0]["message"]["content"]
+        assert "Elena Vance" not in r_b["choices"][0]["message"]["content"]
+
+        _post("/v1/cartridges/swap", {"path": ""})
+        r_u = _post("/v1/chat/completions", {"messages": [{"role": "user", "content": "Who is the CEO of Helios Dynamics?"}]})
+        assert r_u["cogcore_route"] == "STRICT_ABSTAIN"
+        assert r_u["choices"][0]["message"]["content"] == ABSTAIN_TEXT
+
+        r_m = _post("/v1/chat/completions", {"messages": [{"role": "user", "content": "What is 17 * 24?"}]})
+        assert r_m["cogcore_route"] == "BYPASS_REASONING"
+        assert r_m["choices"][0]["message"]["content"] == "408"
+    finally:
+        srv.shutdown()
+        mgr.close()
+
+
+def test_cli_demo_check(capsys) -> None:
+    from cogcore.cli import main
+
+    rc = main(["demo", "--check"])
+    assert rc == 0
+    payload = json.loads(capsys.readouterr().out)
+    assert payload["status"] == "ok"
+    assert payload["mounted"]["mounted"] is True
+    assert payload["mounted"]["cartridge"]["name"] == "World A"
+    assert set(payload["presets"].keys()) == {"World A", "World B"}

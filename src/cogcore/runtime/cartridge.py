@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+import html
 import json
 import re
+import shutil
 import sqlite3
+import subprocess
 import threading
 import time
 from datetime import datetime, timezone
@@ -26,7 +29,127 @@ _BYPASS_REASONING_RE = re.compile(
     r"|```"
     r")"
 )
-_SUPPORTED_SUFFIXES = frozenset({".txt", ".md", ".markdown", ".jsonl"})
+_SUPPORTED_SUFFIXES = frozenset(
+    {
+        # Documents & structured data
+        ".txt",
+        ".md",
+        ".markdown",
+        ".rst",
+        ".jsonl",
+        ".json",
+        ".csv",
+        ".html",
+        ".xml",
+        ".pdf",
+        # Source code & configs
+        ".py",
+        ".js",
+        ".ts",
+        ".tsx",
+        ".jsx",
+        ".go",
+        ".rs",
+        ".java",
+        ".c",
+        ".cpp",
+        ".h",
+        ".hpp",
+        ".sh",
+        ".sql",
+        ".yaml",
+        ".yml",
+        ".toml",
+    }
+)
+_SKIP_DIRS = frozenset(
+    {".git", "__pycache__", "node_modules", ".venv", "venv", "dist", "build", ".pytest_cache", ".mypy_cache", ".ruff_cache"}
+)
+
+
+def _strip_html(raw: str) -> str:
+    cleaned = re.sub(r"(?is)<(script|style).*?>.*?</\1>", " ", raw)
+    cleaned = re.sub(r"(?s)<[^>]+>", " ", cleaned)
+    return re.sub(r"\s+", " ", html.unescape(cleaned)).strip()
+
+
+def _extract_pdf_text_pure_python(data: bytes) -> str:
+    """Lightweight stdlib fallback for uncompressed PDF literal text blocks."""
+    chunks: list[str] = []
+    for block in re.findall(rb"BT\b(.*?)ET\b", data, flags=re.DOTALL):
+        for lit in re.findall(rb"\(([^()\\]*(?:\\.[^()\\]*)*)\)\s*Tj", block):
+            txt = lit.replace(rb"\(", b"(").replace(rb"\)", b")").replace(rb"\\", b"\\")
+            decoded = txt.decode("latin-1", errors="ignore").strip()
+            if decoded:
+                chunks.append(decoded)
+        for arr in re.findall(rb"\[(.*?)\]\s*TJ", block, flags=re.DOTALL):
+            parts = []
+            for lit in re.findall(rb"\(([^()\\]*(?:\\.[^()\\]*)*)\)", arr):
+                txt = lit.replace(rb"\(", b"(").replace(rb"\)", b")").replace(rb"\\", b"\\")
+                parts.append(txt.decode("latin-1", errors="ignore"))
+            joined = "".join(parts).strip()
+            if joined:
+                chunks.append(joined)
+    return "\n".join(chunks).strip()
+
+
+def _extract_pdf_text(path: Path) -> str:
+    """Extract text from PDF using pypdf, PyMuPDF, pdftotext, or a stdlib fallback."""
+    # 1. pypdf
+    try:
+        from pypdf import PdfReader  # type: ignore
+
+        reader = PdfReader(str(path))
+        text = "\n\n".join((p.extract_text() or "").strip() for p in reader.pages).strip()
+        if text:
+            return text
+    except ImportError:
+        pass
+    except Exception:
+        pass
+
+    # 2. PyMuPDF (fitz)
+    try:
+        import fitz  # type: ignore
+
+        doc = fitz.open(str(path))
+        try:
+            text = "\n\n".join(page.get_text("text").strip() for page in doc).strip()
+        finally:
+            doc.close()
+        if text:
+            return text
+    except ImportError:
+        pass
+    except Exception:
+        pass
+
+    # 3. poppler pdftotext
+    pdftotext = shutil.which("pdftotext")
+    if pdftotext:
+        try:
+            proc = subprocess.run(
+                [pdftotext, str(path), "-"],
+                capture_output=True,
+                text=True,
+                timeout=30,
+                check=False,
+            )
+            if proc.returncode == 0 and proc.stdout.strip():
+                return proc.stdout.strip()
+        except Exception:
+            pass
+
+    # 4. Lightweight stdlib literal-string extractor
+    raw_bytes = path.read_bytes()
+    fallback = _extract_pdf_text_pure_python(raw_bytes)
+    if fallback:
+        return fallback
+
+    raise RuntimeError(
+        f"Could not extract text from PDF '{path.name}'. Install 'pypdf' (`pip install pypdf`) "
+        "or 'poppler-utils' (`pdftotext`) for compressed/complex PDFs."
+    )
 
 
 def _chunk_words(text: str, chunk_words: int = 180, overlap_words: int = 30) -> list[str]:
@@ -61,6 +184,9 @@ def _collect_files(sources: Sequence[Path]) -> list[Path]:
                 files.append(p)
         else:
             for child in sorted(p.rglob("*")):
+                rel_parts = set(child.relative_to(p).parts[:-1])
+                if rel_parts & _SKIP_DIRS:
+                    continue
                 if child.is_file() and child.suffix.lower() in _SUPPORTED_SUFFIXES:
                     rp = child.resolve()
                     if rp not in seen:
@@ -100,10 +226,29 @@ def _extract_passages_from_file(
                 for idx, chunk in enumerate(chunks):
                     doc_id = base_id if len(chunks) == 1 else f"{base_id}#{idx}"
                     passages.append(Passage(doc_id=doc_id, title=title, text=chunk, metadata=meta))
+    elif suffix == ".pdf":
+        raw_text = _extract_pdf_text(path).strip()
+        if not raw_text:
+            return []
+        title = path.stem.replace("_", " ").replace("-", " ").strip() or path.name
+        chunks = _chunk_words(raw_text, chunk_words=chunk_words, overlap_words=overlap_words)
+        for idx, chunk in enumerate(chunks):
+            passages.append(
+                Passage(
+                    doc_id=f"{path.name}#{idx}",
+                    title=title,
+                    text=chunk,
+                    metadata={"source_file": path.name, "format": "pdf", "chunk_index": idx},
+                )
+            )
     else:
         raw_text = path.read_text(encoding="utf-8", errors="ignore").strip()
         if not raw_text:
             return []
+        if suffix in {".html", ".xml"}:
+            raw_text = _strip_html(raw_text)
+            if not raw_text:
+                return []
         title = path.stem.replace("_", " ").replace("-", " ").strip() or path.name
         if suffix in {".md", ".markdown"}:
             for ln in raw_text.splitlines():
@@ -113,6 +258,13 @@ def _extract_passages_from_file(
                     if heading:
                         title = heading
                         break
+        elif suffix == ".json":
+            try:
+                parsed = json.loads(raw_text)
+                if isinstance(parsed, dict):
+                    raw_text = "\n".join(f"{k}: {json.dumps(v, ensure_ascii=False)}" for k, v in parsed.items())
+            except Exception:
+                pass
         chunks = _chunk_words(raw_text, chunk_words=chunk_words, overlap_words=overlap_words)
         for idx, chunk in enumerate(chunks):
             passages.append(
@@ -120,7 +272,7 @@ def _extract_passages_from_file(
                     doc_id=f"{path.name}#{idx}",
                     title=title,
                     text=chunk,
-                    metadata={"source_file": path.name, "chunk_index": idx},
+                    metadata={"source_file": path.name, "format": suffix.lstrip("."), "chunk_index": idx},
                 )
             )
     return passages
