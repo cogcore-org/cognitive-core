@@ -460,7 +460,11 @@ def load_pruned_model(
         backbone = _get_text_backbone(model)
         text_cfg = getattr(config, "text_config", config)
         if hasattr(backbone, "rotary_emb"):
-            backbone.rotary_emb = type(backbone.rotary_emb)(config=text_cfg, device="cpu").to(load_dev)
+            rotary_cls = type(backbone.rotary_emb)
+            try:
+                backbone.rotary_emb = rotary_cls(config=text_cfg).to(load_dev)
+            except TypeError:
+                backbone.rotary_emb = rotary_cls(config=text_cfg, device="cpu").to(load_dev)
         if getattr(text_cfg, "tie_word_embeddings", True) and hasattr(model, "tie_weights"):
             model.tie_weights()
         if load_in_4bit:
