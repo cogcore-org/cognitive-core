@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build leak-free, execution-verified Python RLVR pool on CPU (24/7 elitedesk friendly)."""
+"""Build leak-free, execution-verified Python RLVR pool on CPU (CPU-friendly)."""
 
 from __future__ import annotations
 

@@ -1,0 +1,41 @@
+# Canonical Cognitive Core v1.1 multi-hop swappable-cartridge recipe.
+release: cogcore-1.1
+method:
+  retrieved_token_loss_masking: true   # Search-R1
+  abstention_reward: awa_rl_ra_f1      # AWA-RL dynamic abstention + RA-F1
+  noisy_missing_hop_curriculum: true   # ZeroSearch-style curriculum
+
+eval_suite:
+  n_total: 400
+  regimes:
+    - grounded_multihop
+    - counterfactual_swap
+    - missing_hop_abstain
+    - reasoning_bypass
+  max_turns: 4
+  max_new_per_turn: 192
+  do_sample: false
+
+models:
+  cogcore_1_1_7.2b_qwen35_compact:
+    sft_steps: 200
+    grpo_steps: 100
+    group_size: 4
+    courage_start: 0.45
+    courage_end: 0.80
+  cogcore_1_1_7.9b_qwen35:
+    sft_steps: 240
+    grpo_steps: 160
+    group_size: 4
+  cogcore_1_1_3.5b_qwen3_cal:
+    sft_steps: 240
+    grpo_steps: 180
+    group_size: 4
+    courage_start: 0.55
+    courage_end: 0.90
+  cogcore_1_1_2.8b_llama32:
+    sft_steps: 200
+    grpo_steps: 120
+    group_size: 4
+    courage_start: 0.50
+    courage_end: 0.85

@@ -14,8 +14,7 @@ from cogcore.common.checkpoint import AtomicCheckpointer
 from cogcore.dualbank import DualBankCausalLM, DualBankConfig, EntityTokenRouter, MemmapTokenDataset, compute_surprise_mask
 
 DEFAULT_TOKENIZER = (
-    "/home/moy/llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/"
-    "snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71"
+    str(Path.home() / "llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71")
 )
 
 

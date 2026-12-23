@@ -30,10 +30,9 @@ from cogcore.dualbank.routing import EntityTokenRouter, compute_surprise_mask
 from cogcore.eval.metrics import alias_exact_match, alias_token_f1
 
 DEFAULT_TOKENIZER = (
-    "/home/moy/llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/"
-    "snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71"
+    str(Path.home() / "llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71")
 )
-DEFAULT_FAITHEVAL_CF = Path("/home/moy/llm/datasets/cognitive-core/slot1_4pillar/faitheval_counterfactual.jsonl")
+DEFAULT_FAITHEVAL_CF = Path("~/llm/datasets/cognitive-core/slot1_4pillar/faitheval_counterfactual.jsonl").expanduser()
 
 _VAL_SHARDS = [
     ("val_wiki_fact", "val_wiki_fact.bin"),

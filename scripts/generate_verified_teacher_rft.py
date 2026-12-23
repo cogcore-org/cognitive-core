@@ -160,7 +160,7 @@ def _verify_prediction(task: dict[str, Any], pred: str) -> bool:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model-id", type=str, default="/home/moy/llm/models/cognitive-core/qwen3.5_9b_text")
+    parser.add_argument("--model-id", type=str, default=str(Path("~/llm/models/cognitive-core/qwen3.5_9b_text").expanduser()))
     parser.add_argument("--slot1-dir", type=Path, default=Path("~/llm/datasets/cognitive-core/slot1_4pillar"))
     parser.add_argument("--extra-code-jsonl", type=Path, default=None)
     parser.add_argument("--out-jsonl", type=Path, required=True)

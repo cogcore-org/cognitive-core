@@ -22,8 +22,7 @@ if str(REPO / "scripts") not in sys.path:
 
 from prune_option4_dense_contrastive import prune_and_heal
 TOK_DIR = Path(
-    "/home/moy/llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/"
-    "snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71"
+    str(Path.home() / "llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71")
 )
 TOK_AVAILABLE = TOK_DIR.exists()
 

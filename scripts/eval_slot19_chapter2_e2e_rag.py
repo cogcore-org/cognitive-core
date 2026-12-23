@@ -37,8 +37,8 @@ from run_slot16_bios_rlvr import (
 )
 from slot1_eval_4pillar import stratified_abstention_slice
 
-DEFAULT_TRUTHRL_ROOT = Path("/home/moy/llm/outputs/cognitive-core/slot18_truthrl_and_engram/part1_seed42_truthrl_balanced")
-DEFAULT_DATA_DIR = Path("/home/moy/llm/datasets/cognitive-core/slot1_4pillar")
+DEFAULT_TRUTHRL_ROOT = Path("~/llm/outputs/cognitive-core/slot18_truthrl_and_engram/part1_seed42_truthrl_balanced").expanduser()
+DEFAULT_DATA_DIR = Path("~/llm/datasets/cognitive-core/slot1_4pillar").expanduser()
 DEFAULT_KB_PATH = DEFAULT_DATA_DIR / "enriched_reference_kb.db"
 
 

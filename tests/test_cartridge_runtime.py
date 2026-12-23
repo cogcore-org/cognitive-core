@@ -351,6 +351,29 @@ def test_cli_demo_check(capsys) -> None:
     assert rc == 0
     payload = json.loads(capsys.readouterr().out)
     assert payload["status"] == "ok"
+    assert payload["scenario"] == "policy"
     assert payload["mounted"]["mounted"] is True
-    assert payload["mounted"]["cartridge"]["name"] == "World A"
-    assert set(payload["presets"].keys()) == {"World A", "World B"}
+    assert payload["mounted"]["cartridge"]["name"] == "Security Policy 2025.1"
+    assert set(payload["presets"].keys()) == {"Security Policy 2025.1", "Security Policy 2026.2"}
+
+    rc_legal = main(["demo", "--scenario", "legal", "--check"])
+    assert rc_legal == 0
+    payload_legal = json.loads(capsys.readouterr().out)
+    assert payload_legal["mounted"]["cartridge"]["name"] == "Client Apex MSA"
+
+
+def test_examples_cookbooks_pass() -> None:
+    import importlib.util
+
+    repo_root = Path(__file__).resolve().parents[1]
+    for script_name, fn_name in [
+        ("policy_amendment_hotswap.py", "run_policy_hotswap_audit"),
+        ("multi_client_isolation_audit.py", "run_multi_client_audit"),
+    ]:
+        script_path = repo_root / "examples" / "scripts" / script_name
+        spec = importlib.util.spec_from_file_location(script_path.stem, script_path)
+        assert spec is not None and spec.loader is not None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        res = getattr(mod, fn_name)(backend="demo://offline")
+        assert res["all_passed"] is True, f"{script_name} failed: {res}"

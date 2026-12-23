@@ -27,8 +27,7 @@ from cogcore.dualbank.model import DualBankCausalLM, DualBankConfig
 from cogcore.dualbank.routing import EntityTokenRouter, compute_surprise_mask
 
 DEFAULT_TOKENIZER = (
-    "/home/moy/llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/"
-    "snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71"
+    str(Path.home() / "llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71")
 )
 
 _VAL_SHARDS = [

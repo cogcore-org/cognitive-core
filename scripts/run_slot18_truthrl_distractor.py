@@ -50,7 +50,7 @@ from run_slot17_distractor_rlvr import (
     _contains_or_f1,
 )
 
-DEFAULT_FAITHEVAL_UNANS = Path("/home/moy/llm/datasets/cognitive-core/slot1_4pillar/faitheval_unanswerable.jsonl")
+DEFAULT_FAITHEVAL_UNANS = Path("~/llm/datasets/cognitive-core/slot1_4pillar/faitheval_unanswerable.jsonl").expanduser()
 _DETACHABLE_ARMS = {"sgtm_entity_cpt", "engram_vanilla_cpt", "engram_sgtm_cpt"}
 
 

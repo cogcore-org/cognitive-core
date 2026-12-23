@@ -537,12 +537,29 @@ class CartridgeManager:
             self._close_locked()
 
 
+_ROUTER_STOPWORDS = frozenset(
+    {
+        "the", "and", "for", "are", "but", "not", "you", "all", "can", "had", "her", "was", "one",
+        "our", "out", "has", "have", "from", "with", "that", "this", "what", "who", "where", "when",
+        "which", "why", "how", "does", "did", "into", "about", "there", "their", "been", "will",
+        "would", "could", "should", "must", "may", "might", "upon", "under", "over", "more", "most",
+        "policy", "agreement", "document", "section", "clause", "rule", "rules", "info", "tell",
+        "give", "show", "explain", "describe", "according", "often", "many", "much", "per",
+    }
+)
+
+
+def _content_tokens(text: str) -> set[str]:
+    return {t for t in re.findall(r"[a-z0-9]{2,}", text.lower()) if t not in _ROUTER_STOPWORDS}
+
+
 def route_query(
     query: str,
     manager: CartridgeManager,
     *,
     top_k: int = 4,
     min_bm25_abs: float = 0.0,
+    min_term_coverage: float = 0.5,
 ) -> dict[str, Any]:
     """Deterministic Mode 3D 3-way router: BYPASS_REASONING | MOUNT_CARTRIDGE | STRICT_ABSTAIN."""
     t0 = time.perf_counter()
@@ -562,13 +579,25 @@ def route_query(
         }
 
     hits = manager.query(text, top_k=top_k)
-    # SQLite FTS5 MATCH already requires >= 1 content-token hit; BM25 can return ~0.0 on 1-2 doc cartridges.
+    # SQLite FTS5 MATCH requires >= 1 token hit, which can over-trigger on generic words
+    # (e.g., "policy" or "personal"). Require substantive content-token coverage.
     if hits and (min_bm25_abs <= 0.0 or abs(float(hits[0].score)) >= float(min_bm25_abs)):
-        return {
-            "route": "MOUNT_CARTRIDGE",
-            "hits": hits,
-            "latency_ms": round((time.perf_counter() - t0) * 1000.0, 3),
-        }
+        q_toks = _content_tokens(text)
+        if not q_toks:
+            return {
+                "route": "STRICT_ABSTAIN",
+                "hits": [],
+                "latency_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+            }
+        evidence_toks = _content_tokens(" ".join(f"{h.title} {h.text}" for h in hits))
+        matched = len(q_toks & evidence_toks)
+        required = 1 if len(q_toks) <= 1 else max(2, int(len(q_toks) * min_term_coverage + 0.999))
+        if matched >= required:
+            return {
+                "route": "MOUNT_CARTRIDGE",
+                "hits": hits,
+                "latency_ms": round((time.perf_counter() - t0) * 1000.0, 3),
+            }
 
     return {
         "route": "STRICT_ABSTAIN",

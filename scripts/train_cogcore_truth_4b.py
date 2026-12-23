@@ -43,12 +43,11 @@ from cogcore.pruning.lora import inject_lora_layers, merge_lora_layers, set_lora
 from scrub_train_eval_leakage import build_eval_index, default_eval_files
 
 DEFAULT_BASE_MODEL = (
-    "/home/moy/llm/cache/huggingface/hub/models--Qwen--Qwen3-4B/"
-    "snapshots/1cfa9a7208912126459214e8b04321603b3df60c"
+    str(Path.home() / "llm/cache/huggingface/hub/models--Qwen--Qwen3-4B/snapshots/1cfa9a7208912126459214e8b04321603b3df60c")
 )
-DEFAULT_SFT_JSONL = Path("/home/moy/llm/datasets/cognitive-core/slot2_qwen3.5_9b/stage2_v2_sft.jsonl")
-DEFAULT_SLOT1_DIR = Path("/home/moy/llm/datasets/cognitive-core/slot1_4pillar")
-DEFAULT_BAKE_DIR = Path("/home/moy/llm/datasets/cognitive-core/poc_bakeoff")
+DEFAULT_SFT_JSONL = Path("~/llm/datasets/cognitive-core/slot2_qwen3.5_9b/stage2_v2_sft.jsonl").expanduser()
+DEFAULT_SLOT1_DIR = Path("~/llm/datasets/cognitive-core/slot1_4pillar").expanduser()
+DEFAULT_BAKE_DIR = Path("~/llm/datasets/cognitive-core/poc_bakeoff").expanduser()
 
 _ABSTAIN_TEXT = "Insufficient evidence to answer."
 _SYS_ABSTAIN = (

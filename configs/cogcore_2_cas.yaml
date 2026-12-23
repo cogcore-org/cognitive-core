@@ -1,0 +1,24 @@
+# Canonical CogCore-2 (CAS) disk-paged modular KV scaling configuration.
+release: cogcore-2-preview
+architecture: cas_disk_paged_modular_kv
+budget:
+  max_resident_mb: 96.0
+  eviction_policy: lru
+
+router:
+  mode: mode3d_3way
+  routes:
+    - BYPASS_REASONING
+    - MOUNT_KV_SHARDS
+    - STRICT_ABSTAIN
+
+shards:
+  kv_tokens: 128
+  baseline_25_facts:
+    shard_size: 25
+    kv_steps: 180
+    scales: [30, 100, 300, 1000]
+  dense_10_facts:
+    shard_size: 10
+    kv_steps: 240
+    scales: [30, 100, 300]

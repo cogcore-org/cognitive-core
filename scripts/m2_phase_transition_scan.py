@@ -298,7 +298,7 @@ def _plot_curve(payload: dict[str, Any], out_png: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--model-id", type=str, default="/home/moy/llm/models/cognitive-core/qwen3.5_4b_text")
+    parser.add_argument("--model-id", type=str, default=str(Path("~/llm/models/cognitive-core/qwen3.5_4b_text").expanduser()))
     parser.add_argument("--slot1-dir", type=Path, default=Path("~/llm/datasets/cognitive-core/slot1_4pillar"))
     parser.add_argument("--bake-dir", type=Path, default=Path("~/llm/datasets/cognitive-core/poc_bakeoff"))
     parser.add_argument("--wp1-dir", type=Path, default=Path("~/llm/datasets/cognitive-core/wp1_1.7b"))

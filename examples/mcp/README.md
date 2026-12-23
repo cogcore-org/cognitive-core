@@ -1,18 +1,48 @@
 # Connecting Cognitive Core Cartridges over MCP
 
-The `cogcore mcp` stdio server exposes four zero-bleed tools to **Claude Desktop**, **Cursor**, and any MCP-compatible client:
-- `mount_cartridge(path)` — atomically unplugs the previous cartridge and mounts a `.cartridge` file
-- `unplug_cartridge()` — drops back to bookless mode (zero stale context)
-- `cartridge_status()` — reports active cartridge metadata and swap count
-- `query_cartridge(query, top_k=4)` — returns grounded passages with scores and citations
+`cogcore mcp` is a zero-dependency **Model Context Protocol (MCP)** stdio server that gives **Claude Desktop**, **Cursor**, and any MCP client atomic, zero-bleed hot-swapping across isolated local `.cartridge` knowledge stores.
 
-### 1. Pack your docs, PDFs, or codebase
+## Exposed MCP Tools
+
+| Tool | Parameters | Purpose |
+| :--- | :--- | :--- |
+| `mount_cartridge` | `path: string` | Atomically unplugs any active cartridge and mounts a new `.cartridge` file |
+| `unplug_cartridge` | *(none)* | Unmounts the active cartridge so the client returns to bookless mode (zero stale context) |
+| `cartridge_status` | *(none)* | Returns active cartridge metadata, chunk count, and cumulative swap count |
+| `query_cartridge` | `query: string`, `top_k: int = 4` | Searches the active cartridge and returns ranked passages with scores & citations |
+
+## Step 1 — Pack Your Confidential Documents Locally
+
 ```bash
-cogcore pack ./my_docs -o my_docs.cartridge --name "Project Docs"
+cogcore pack examples/use_cases/multi_client_legal/client_apex_msa.md \
+  -o apex_msa.cartridge --name "Client Apex MSA"
+
+cogcore pack examples/use_cases/multi_client_legal/client_northstar_msa.md \
+  -o northstar_msa.cartridge --name "Client Northstar MSA"
 ```
 
-### 2. Copy config
-- **Claude Desktop:** paste `claude_desktop_config.json` into your `claude_desktop_config.json`.
-- **Cursor:** paste `cursor_mcp.json` into `.cursor/mcp.json`.
+`cogcore pack` supports `.pdf`, `.md`, `.txt`, `.html`, `.json`, `.jsonl`, `.csv`, and full codebases (`.py`, `.ts`, `.js`, `.go`, `.rs`, `.yaml`, `.sql`, etc.) while skipping `.git`, `node_modules`, and `__pycache__`.
 
-Optionally pass `"--cartridge", "/path/to/my_docs.cartridge"` inside `"args"` to pre-mount a cartridge at startup.
+## Step 2 — Configure Your MCP Client
+
+- **Claude Desktop:** merge [`claude_desktop_config.json`](claude_desktop_config.json) into:
+  - macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`
+  - Linux: `~/.config/Claude/claude_desktop_config.json`
+  - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+- **Cursor:** copy [`cursor_mcp.json`](cursor_mcp.json) to `.cursor/mcp.json` in your project root.
+
+*(Optional: append `"--cartridge", "/path/to/apex_msa.cartridge"` inside `"args"` to pre-mount a cartridge on startup.)*
+
+## Step 3 — Example Multi-Client Hot-Swap Session
+
+1. *"Mount `apex_msa.cartridge` and tell me the limitation of liability cap."* → **`$500,000`** (`Net 30`, `State of Delaware`)
+2. *"Now swap to `northstar_msa.cartridge` and check the liability cap again."* → **`$2,000,000`** (`Net 60`, `England and Wales`, **zero Apex bleed**)
+3. *"Unplug the cartridge."* → returns to bookless mode (`mounted: false`)
+
+## Troubleshooting
+
+- **`cogcore: command not found` in desktop client:** Replace `"command": "cogcore"` with the full path from `which cogcore` (GUI apps often don't inherit shell virtualenv `PATH`).
+- **Verify stdio server directly:**
+  ```bash
+  printf '{"jsonrpc":"2.0","id":1,"method":"tools/list"}\n' | cogcore mcp
+  ```

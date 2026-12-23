@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build ~30K+ zero-leakage multi-domain distillation corpus (CPU-only, safe for elitedesk)."""
+"""Build ~30K+ zero-leakage multi-domain distillation corpus (CPU-only)."""
 
 from __future__ import annotations
 

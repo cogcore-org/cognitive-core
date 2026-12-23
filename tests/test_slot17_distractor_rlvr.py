@@ -16,8 +16,7 @@ from cogcore.dualbank.model import DualBankCausalLM, DualBankConfig
 
 REPO = Path(__file__).resolve().parents[1]
 TOK_DIR = Path(
-    "/home/moy/llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/"
-    "snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71"
+    str(Path.home() / "llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71")
 )
 TOK_AVAILABLE = TOK_DIR.exists()
 

@@ -44,7 +44,7 @@ from run_slot16_bios_rlvr import (
     _score_continuation_nll,
 )
 
-DEFAULT_CPT_ROOT = Path("/home/moy/llm/outputs/cognitive-core/slot16_bios_rlvr_stress")
+DEFAULT_CPT_ROOT = Path("~/llm/outputs/cognitive-core/slot16_bios_rlvr_stress").expanduser()
 _UNANS_DOMAINS = {"squad_unans", "finance_v2_unans", "pubmed_unans"}
 _GROUNDED_DOMAINS = {"squad_ans", "finance_v2", "pubmed_ans", "legal_v2"}
 

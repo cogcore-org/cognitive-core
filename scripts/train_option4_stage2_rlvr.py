@@ -35,12 +35,11 @@ from cogcore.dualbank.model import DualBankCausalLM
 from cogcore.eval.metrics import alias_exact_match, alias_token_f1, normalize_answer
 
 DEFAULT_TOKENIZER = (
-    "/home/moy/llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/"
-    "snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71"
+    str(Path.home() / "llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71")
 )
-DEFAULT_SFT_JSONL = Path("/home/moy/llm/datasets/cognitive-core/slot2_qwen3.5_9b/stage2_v2_sft.jsonl")
-DEFAULT_FAITHEVAL_CF = Path("/home/moy/llm/datasets/cognitive-core/slot1_4pillar/faitheval_counterfactual.jsonl")
-DEFAULT_FAITHEVAL_UNANS = Path("/home/moy/llm/datasets/cognitive-core/slot1_4pillar/faitheval_unanswerable.jsonl")
+DEFAULT_SFT_JSONL = Path("~/llm/datasets/cognitive-core/slot2_qwen3.5_9b/stage2_v2_sft.jsonl").expanduser()
+DEFAULT_FAITHEVAL_CF = Path("~/llm/datasets/cognitive-core/slot1_4pillar/faitheval_counterfactual.jsonl").expanduser()
+DEFAULT_FAITHEVAL_UNANS = Path("~/llm/datasets/cognitive-core/slot1_4pillar/faitheval_unanswerable.jsonl").expanduser()
 
 _ABSTAIN_PATTERNS = (
     "insufficient evidence",

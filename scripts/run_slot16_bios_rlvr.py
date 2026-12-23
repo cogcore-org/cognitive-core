@@ -41,12 +41,11 @@ from cogcore.eval.metrics import alias_exact_match, alias_token_f1, normalize_an
 from prune_option4_dense_contrastive import _collect_mlp_importance, _compact_layer_mlp
 
 DEFAULT_TOKENIZER = (
-    "/home/moy/llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/"
-    "snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71"
+    str(Path.home() / "llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71")
 )
-DEFAULT_SLOT15_ROOT = Path("/home/moy/llm/outputs/cognitive-core/slot15_weekend_option_a")
-DEFAULT_CORPUS_DIR = Path("/home/moy/llm/datasets/cognitive-core/option4_pretrain")
-DEFAULT_SFT_JSONL = Path("/home/moy/llm/datasets/cognitive-core/slot2_qwen3.5_9b/stage2_v2_sft.jsonl")
+DEFAULT_SLOT15_ROOT = Path("~/llm/outputs/cognitive-core/slot15_weekend_option_a").expanduser()
+DEFAULT_CORPUS_DIR = Path("~/llm/datasets/cognitive-core/option4_pretrain").expanduser()
+DEFAULT_SFT_JSONL = Path("~/llm/datasets/cognitive-core/slot2_qwen3.5_9b/stage2_v2_sft.jsonl").expanduser()
 
 _ABSTAIN_PATTERNS = (
     "insufficient evidence",
@@ -721,7 +720,7 @@ def main() -> None:
     parser.add_argument("--engram-sgtm-dir", type=Path, default=None)
     parser.add_argument("--corpus-dir", type=Path, default=DEFAULT_CORPUS_DIR)
     parser.add_argument("--sft-jsonl", type=Path, default=DEFAULT_SFT_JSONL)
-    parser.add_argument("--out-dir", type=Path, default=Path("/home/moy/llm/outputs/cognitive-core/slot16_bios_rlvr_stress"))
+    parser.add_argument("--out-dir", type=Path, default=Path("~/llm/outputs/cognitive-core/slot16_bios_rlvr_stress").expanduser())
     parser.add_argument("--tokenizer-id", type=str, default=DEFAULT_TOKENIZER)
     parser.add_argument("--arms", type=str, default="dense_cpt,lmlm_cpt,sgtm_entity_cpt,dense_cpt_pruned20")
     parser.add_argument("--num-people", type=int, default=1000)

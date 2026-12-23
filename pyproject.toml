@@ -5,9 +5,10 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cogcore"
 version = "1.1.0"
-description = "Cognitive Core: Decoupling reasoning intelligence from parametric memory via contrastive pruning, verifiable RLVR, and swappable external hybrid memory."
+description = "Cognitive Core: Fact-stripped, epistemically honest, and cartridge-swappable language models with live-swap CLI, OpenAI proxy, and MCP server."
 readme = "README.md"
 license = "Apache-2.0"
+authors = [{ name = "CogCore Team" }]
 requires-python = ">=3.12"
 dependencies = [
     "torch>=2.5",
@@ -16,6 +17,12 @@ dependencies = [
     "numpy>=1.26",
     "pyyaml>=6.0",
 ]
+
+[project.urls]
+Homepage = "https://huggingface.co/cogcore"
+Repository = "https://github.com/cogcore-org/cognitive-core"
+Documentation = "https://github.com/cogcore-org/cognitive-core/blob/v1.1.0/docs/Cognitive_Core_v1.1_Technical_Report.pdf"
+Models = "https://huggingface.co/cogcore"
 
 [project.optional-dependencies]
 quant = [

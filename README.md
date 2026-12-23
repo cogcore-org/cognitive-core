@@ -57,11 +57,13 @@ Instead of spending dense MLP parameters memorizing stale encyclopedic trivia th
 **10-Second Live Hot-Swap Example** (same frozen core, zero retraining, zero stale bleed):
 
 ```text
-[mount world_a.cartridge]  "Who is the CEO of Helios Dynamics?"  →  Elena Vance      (0% prior override)
-[swap  world_b.cartridge]  "Who is the CEO of Helios Dynamics?"  →  Marcus Lin       (0% World A bleed)
-[unplug all cartridges]    "Who is the CEO of Helios Dynamics?"  →  Insufficient evidence to answer.
-[math bypass, unplugged]   "What is 17 * 24?"                    →  408              (0 ms retrieval)
+[mount security_policy_2025.cartridge]   "What is the breach notification window?"   →  72 hours
+[swap  security_policy_2026.cartridge]   "What is the breach notification window?"   →  24 hours  (0% 2025 bleed)
+[missing clause in policy]               "Policy on personal crypto wallets?"        →  Insufficient evidence to answer.
+[unplugged math bypass]                  "What is 17 * 24?"                          →  408       (0 ms retrieval)
 ```
+
+> **Try it in 30 seconds (no GPU needed):** Run `cogcore demo` or explore the [**Real-World Cookbooks (`examples/`)**](examples/README.md) — versioned InfoSec policies, multi-client legal MSAs, Ollama `Modelfile`s, and Claude Desktop / Cursor MCP setup.
 
 ## Model Zoo
 
@@ -251,10 +253,13 @@ vllm serve cogcore/CogCore-1.1-7.2B-Qwen3.5-Compact --dtype bfloat16 --max-model
 ```text
 cognitive-core/
 ├── src/cogcore/      # Core library (pruning, memory, runtime, rl, envs, eval, cli.py)
+├── examples/         # Real-world cookbooks (versioned policy, legal MSAs, Ollama, MCP)
 ├── scripts/          # Training, evaluation, figure/card generators, HF release stager
-├── tests/            # CPU verification suite (pytest -q -> 112 passed, 0 failed)
-├── configs/          # YAML experiment configurations
-└── docs/             # v1.1 & v1.0 Technical Report PDFs, hf_cards/, and figures/
+├── tests/            # CPU verification suite (CI-verified green)
+├── configs/          # Canonical v1.1 / v2 configs + reference baselines
+├── docs/             # Documentation hub, v1.1 & v1.0 Technical Report PDFs, hf_cards/, figures/
+├── CONTRIBUTING.md   # Contributor setup & PR hygiene checklist
+└── SECURITY.md       # Local-first security & reporting policy
 ```
 
 ## License & Attribution

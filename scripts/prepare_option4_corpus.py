@@ -17,11 +17,10 @@ import numpy as np
 from transformers import AutoTokenizer
 
 DEFAULT_TOKENIZER = (
-    "/home/moy/llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/"
-    "snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71"
+    str(Path.home() / "llm/cache/huggingface/hub/models--HuggingFaceTB--SmolLM2-1.7B/snapshots/effd688a12921b4cc83e3312b6feb579f70f9c71")
 )
-LOCAL_SLOT1_DIR = Path("/home/moy/llm/datasets/cognitive-core/slot1_4pillar")
-LOCAL_S2_CODE = Path("/home/moy/llm/datasets/cognitive-core/slot2_qwen3.5_9b/code_exec_train_rlvr.jsonl")
+LOCAL_SLOT1_DIR = Path("~/llm/datasets/cognitive-core/slot1_4pillar").expanduser()
+LOCAL_S2_CODE = Path("~/llm/datasets/cognitive-core/slot2_qwen3.5_9b/code_exec_train_rlvr.jsonl").expanduser()
 
 _PROBE_PATTERNS = [
     ("capital_of", re.compile(r"^([A-Z][A-Za-z0-9\s\-'()]{2,45}?)\s+is the capital of\s+([A-Z][A-Za-z0-9\s\-']{2,32}?)[.,;]")),

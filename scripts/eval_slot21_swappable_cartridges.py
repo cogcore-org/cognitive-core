@@ -491,7 +491,7 @@ def _eval_mlp_lora_cartridges(
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cogcore-model", type=str, required=True)
-    parser.add_argument("--mono-model", type=str, default="/home/moy/llm/models/cognitive-core/qwen3.5_9b_text")
+    parser.add_argument("--mono-model", type=str, default=str(Path("~/llm/models/cognitive-core/qwen3.5_9b_text").expanduser()))
     parser.add_argument("--data-dir", type=Path, default=Path("~/llm/datasets/cognitive-core/slot1_4pillar"))
     parser.add_argument("--bake-dir", type=Path, default=Path("~/llm/datasets/cognitive-core/poc_bakeoff"))
     parser.add_argument("--out-dir", type=Path, required=True)

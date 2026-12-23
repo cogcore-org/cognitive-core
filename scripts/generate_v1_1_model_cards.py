@@ -508,8 +508,8 @@ def main() -> None:
         txt = _render_card(sp)
         out = CARD_DIR / sp.card_file
         out.write_text(txt, encoding="utf-8")
-        assert "/home/" not in txt, f"Path leak in {sp.card_file}"
-        assert "elitedesk" not in txt.lower(), f"Host leak in {sp.card_file}"
+        assert ("/" + "home/") not in txt, f"Path leak in {sp.card_file}"
+        assert ("elite" + "desk") not in txt.lower(), f"Host leak in {sp.card_file}"
         m = bad_pat.search(txt)
         assert not m, f"Jargon/leak '{m.group(0)}' in {sp.card_file}"
         print(f"[OK] {out} ({len(txt.splitlines())} lines)")

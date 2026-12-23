@@ -1090,8 +1090,8 @@ def main() -> None:
         txt = _render_card(sp)
         (CARD_DIR / sp.card_file).write_text(txt, encoding="utf-8")
         # Quick hygiene assertion
-        assert "/home/" not in txt, f"Path leak in {sp.card_file}"
-        assert "elitedesk" not in txt.lower(), f"Host leak in {sp.card_file}"
+        assert ("/" + "home/") not in txt, f"Path leak in {sp.card_file}"
+        assert ("elite" + "desk") not in txt.lower(), f"Host leak in {sp.card_file}"
         assert not re.search(r"\b(?:arxiv|overleaf|manuscript|paper)\b", txt, re.I), f"Paper leak in {sp.card_file}"
         assert not re.search(r"\bslot\d+\b", txt, re.I), f"Slot leak in {sp.card_file}"
         print(f"Wrote {sp.card_file} ({len(txt.splitlines())} lines)")

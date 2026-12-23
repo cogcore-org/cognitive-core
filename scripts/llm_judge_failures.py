@@ -361,7 +361,7 @@ def main() -> None:
     parser.add_argument("--label", type=str, default="CogCore")
     parser.add_argument("--out-json", type=Path, default=None)
     parser.add_argument("--model", type=str, default="deepseek-v4.1-flash")
-    parser.add_argument("--claude-bin", type=str, default="/home/moy/.local/bin/claude")
+    parser.add_argument("--claude-bin", type=str, default=str(Path("~/.local/bin/claude").expanduser()))
     parser.add_argument("--batch-size", type=int, default=3)
     parser.add_argument("--tasks", type=str, default=None, help="Optional comma-separated task allowlist.")
     parser.add_argument("--max-failures-per-task", type=int, default=12, help="Max failed items judged per task (0 = unlimited).")

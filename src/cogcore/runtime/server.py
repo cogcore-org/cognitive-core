@@ -210,14 +210,14 @@ _PLAYGROUND_HTML = """<!doctype html>
   <div class="card">
     <h2>2. Ask the Core</h2>
     <div class="row">
-      <input id="queryInput" type="text" value="Who is the CEO of Helios Dynamics?" onkeydown="if(event.key==='Enter')ask()" />
+      <input id="queryInput" type="text" value="What is the breach notification window?" onkeydown="if(event.key==='Enter')ask()" />
       <button class="primary" onclick="ask()">Send Query</button>
     </div>
     <div class="row samples" style="margin-top:8px;">
-      <button onclick="setQ('Who is the CEO of Helios Dynamics?')">CEO of Helios Dynamics?</button>
-      <button onclick="setQ('Where is Project Atlas headquartered?')">Project Atlas HQ?</button>
+      <button onclick="setQ('What is the breach notification window?')">Breach Window (Policy)</button>
+      <button onclick="setQ('What is the limitation of liability cap?')">Liability Cap (Legal)</button>
       <button onclick="setQ('What is 17 * 24?')">17 * 24 (Bypass)</button>
-      <button onclick="setQ('What is the secret code in Vault 9?')">Vault 9 Code (Abstain)</button>
+      <button onclick="setQ('What is the policy on personal cryptocurrency wallets?')">Missing Clause (Abstain)</button>
     </div>
   </div>
 

@@ -78,47 +78,65 @@ def _cmd_serve(args: argparse.Namespace) -> int:
     return 0
 
 
-_FALLBACK_WORLD_A = (
-    "# World A (Initial Ledger)\n\n"
-    "Helios Dynamics is led by CEO Elena Vance. "
-    "Project Atlas is headquartered in Zurich. "
-    "The Helios R&D budget for 2026 is $42M.\n"
+_FALLBACK_POLICY_2025 = (
+    "# Enterprise Security Policy 2025.1\n\n"
+    "All confirmed security incidents must be reported within 72 hours. "
+    "Production API keys must be rotated every 180 days. "
+    "Approved primary cloud region is us-east-1.\n"
 )
-_FALLBACK_WORLD_B = (
-    "# World B (Updated Ledger)\n\n"
-    "Helios Dynamics is led by CEO Marcus Lin. "
-    "Project Atlas is headquartered in Neo-Kyoto. "
-    "The Helios R&D budget for 2026 is $88M.\n"
+_FALLBACK_POLICY_2026 = (
+    "# Enterprise Security Policy 2026.2 (Amended)\n\n"
+    "All confirmed security incidents must be reported within 24 hours. "
+    "Production API keys must be rotated every 90 days. "
+    "Approved primary cloud region is eu-central-1.\n"
+)
+_FALLBACK_LEGAL_APEX = (
+    "# Master Services Agreement — Apex Manufacturing\n\n"
+    "Aggregate liability cap is $500,000. Payment terms are Net 30. Governing law is State of Delaware.\n"
+)
+_FALLBACK_LEGAL_NORTHSTAR = (
+    "# Master Services Agreement — Northstar Biologics\n\n"
+    "Aggregate liability cap is $2,000,000. Payment terms are Net 60. Governing law is England and Wales.\n"
 )
 
 
 def _cmd_demo(args: argparse.Namespace) -> int:
-    repo_worlds = Path(__file__).resolve().parents[2] / "examples" / "worlds"
+    use_cases = Path(__file__).resolve().parents[2] / "examples" / "use_cases"
     tmp_dir = Path(tempfile.mkdtemp(prefix="cogcore_demo_"))
-    world_a_src = Path(args.world_a) if args.world_a else (repo_worlds / "world_a.md")
-    world_b_src = Path(args.world_b) if args.world_b else (repo_worlds / "world_b.md")
-    if not world_a_src.is_file():
-        world_a_src = tmp_dir / "world_a.md"
-        world_a_src.write_text(_FALLBACK_WORLD_A, encoding="utf-8")
-    if not world_b_src.is_file():
-        world_b_src = tmp_dir / "world_b.md"
-        world_b_src.write_text(_FALLBACK_WORLD_B, encoding="utf-8")
+    if args.scenario == "legal":
+        src_a = Path(args.world_a) if args.world_a else (use_cases / "multi_client_legal" / "client_apex_msa.md")
+        src_b = Path(args.world_b) if args.world_b else (use_cases / "multi_client_legal" / "client_northstar_msa.md")
+        label_a, label_b = "Client Apex MSA", "Client Northstar MSA"
+        fb_a, fb_b = _FALLBACK_LEGAL_APEX, _FALLBACK_LEGAL_NORTHSTAR
+    else:
+        src_a = Path(args.world_a) if args.world_a else (use_cases / "versioned_policy" / "security_policy_2025.md")
+        src_b = Path(args.world_b) if args.world_b else (use_cases / "versioned_policy" / "security_policy_2026_amended.md")
+        label_a, label_b = "Security Policy 2025.1", "Security Policy 2026.2"
+        fb_a, fb_b = _FALLBACK_POLICY_2025, _FALLBACK_POLICY_2026
 
-    cart_a = tmp_dir / "world_a.cartridge"
-    cart_b = tmp_dir / "world_b.cartridge"
-    info_a = pack_cartridge([world_a_src], cart_a, name="World A")
-    info_b = pack_cartridge([world_b_src], cart_b, name="World B")
+    if not src_a.is_file():
+        src_a = tmp_dir / "cartridge_a.md"
+        src_a.write_text(fb_a, encoding="utf-8")
+    if not src_b.is_file():
+        src_b = tmp_dir / "cartridge_b.md"
+        src_b.write_text(fb_b, encoding="utf-8")
+
+    cart_a = tmp_dir / "cartridge_a.cartridge"
+    cart_b = tmp_dir / "cartridge_b.cartridge"
+    info_a = pack_cartridge([src_a], cart_a, name=label_a)
+    info_b = pack_cartridge([src_b], cart_b, name=label_b)
 
     mgr = CartridgeManager()
     mgr.mount(cart_a)
-    presets = {"World A": str(cart_a), "World B": str(cart_b)}
+    presets = {label_a: str(cart_a), label_b: str(cart_b)}
     if args.check:
         try:
             res = {
                 "status": "ok",
+                "scenario": args.scenario,
                 "backend": args.backend,
                 "mounted": mgr.status(),
-                "presets": {"World A": info_a["chunk_count"], "World B": info_b["chunk_count"]},
+                "presets": {label_a: info_a["chunk_count"], label_b: info_b["chunk_count"]},
             }
             print(json.dumps(res, indent=2))
         finally:
@@ -199,13 +217,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_mcp.add_argument("--cartridge", default="", help="Optional initial .cartridge to mount.")
     p_mcp.set_defaults(func=_cmd_mcp)
 
-    p_demo = sub.add_parser("demo", help="Launch interactive Hot-Swap Web Playground (World A <-> World B <-> Bookless).")
+    p_demo = sub.add_parser("demo", help="Launch interactive Hot-Swap Web Playground (versioned policy or multi-client legal).")
+    p_demo.add_argument("--scenario", choices=("policy", "legal"), default="policy", help="Default document pair.")
     p_demo.add_argument("--backend", default="demo://offline", help="Backend URL (default: demo://offline zero-GPU mode).")
     p_demo.add_argument("--model", default="cogcore-1.1")
     p_demo.add_argument("--host", default="127.0.0.1")
     p_demo.add_argument("--port", type=int, default=8765)
-    p_demo.add_argument("--world-a", default="", help="Optional path to World A source file.")
-    p_demo.add_argument("--world-b", default="", help="Optional path to World B source file.")
+    p_demo.add_argument("--world-a", default="", help="Optional path to Cartridge A source file.")
+    p_demo.add_argument("--world-b", default="", help="Optional path to Cartridge B source file.")
     p_demo.add_argument("--check", action="store_true", help="Verify packing/mounting and exit immediately.")
     p_demo.set_defaults(func=_cmd_demo)
 
