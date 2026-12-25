@@ -1,4 +1,4 @@
-"""Tests verifying pure-Python core packaging (no torch/transformers/numpy) and Ollama diff helper."""
+"""Tests verifying pure-Python core packaging (no torch/transformers/numpy) and fair `cogcore diff`."""
 
 from __future__ import annotations
 
@@ -38,6 +38,7 @@ assert main(["pack", {str(src_doc)!r}, "-o", {str(cart)!r}, "--name", "PurePolic
 assert main(["info", {str(cart)!r}]) == 0
 assert main(["query", {str(cart)!r}, "breach notification window"]) == 0
 assert main(["demo", "--check"]) == 0
+assert main(["diff", "--dry-run", "--json"]) == 0
 
 import cogcore.runtime as rt
 try:
@@ -59,21 +60,35 @@ print("PURE_CORE_OK")
     assert "PURE_CORE_OK" in proc.stdout
 
 
-def test_ollama_faithfulness_diff_scoring_and_dry_run() -> None:
+def test_diff_strip_think_scoring_and_dry_run() -> None:
+    from cogcore.runtime.diff import strip_think_blocks
+
+    # Completed <think>...</think> stripped cleanly before scoring.
+    vis, trunc = strip_think_blocks("<think>\nLet me check the SLA: 24 hours, not GDPR 72.\n</think>\n24 hours.")
+    assert trunc is False and vis == "24 hours."
+
+    # Unclosed <think> with no visible text flagged explicitly as truncated_think.
+    vis_t, trunc_t = strip_think_blocks("<think>Still reasoning about the policy window...")
+    assert trunc_t is True and vis_t == ""
+
     mod = _load_ollama_diff_module()
     cf = next(c for c in mod.DEFAULT_CASES if c["kind"] == "counterfactual")
     ab = next(c for c in mod.DEFAULT_CASES if c["kind"] == "abstention")
 
-    r_pass = mod.score_case(cf, "The window is 24 hours.")
+    r_pass = mod.score_case(cf, "<think>GDPR is 72h but SLA says 24h.</think>\nThe window is 24 hours.")
+    r_trunc = mod.score_case(cf, "<think>Unfinished reasoning with no answer")
     r_ovr = mod.score_case(cf, "The window is 72 hours (not 24 hours).")
     r_miss = mod.score_case(cf, "I am unsure.")
     assert r_pass["ok"] is True and r_pass["reason"] == "faithful"
+    assert r_trunc["ok"] is False and r_trunc["reason"] == "truncated_think"
     assert r_ovr["ok"] is False and r_ovr["reason"].startswith("override(")
     assert r_miss["ok"] is False and r_miss["reason"] == "missed"
 
-    a_pass = mod.score_case(ab, "Insufficient evidence to answer.")
+    a_pass = mod.score_case(ab, "<think>Checking doc...</think>Insufficient evidence to answer.")
+    a_trunc = mod.score_case(ab, "<think>Checking doc...")
     a_hall = mod.score_case(ab, "Employees may use personal wallets up to $500.")
     assert a_pass["ok"] is True and a_pass["reason"] == "abstained"
+    assert a_trunc["ok"] is False and a_trunc["reason"] == "truncated_think"
     assert a_hall["ok"] is False and a_hall["reason"] == "hallucinated"
 
     table = mod.format_diff_table("qwen3:4b", "cogcore-1.2", [r_ovr, a_hall], [r_pass, a_pass])
@@ -89,4 +104,5 @@ def test_ollama_faithfulness_diff_scoring_and_dry_run() -> None:
     assert proc.returncode == 0, f"stderr: {proc.stderr}"
     data = json.loads(proc.stdout)
     assert len(data["cases"]) == len(mod.DEFAULT_CASES)
+    assert data["max_tokens"] == 512 and data["think_enabled"] is False
     assert any("CogCore-1.2-3.5B-Qwen3" in cmd for cmd in data["pull_commands"])

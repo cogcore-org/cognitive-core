@@ -19,7 +19,7 @@ tags:
 ---
 # `CogCore-1.2-3.5B-Qwen3`
 
-**Compact `3.46B` laptop-ready reasoning engine with bundled `2.01 GiB` `Q4_K_M` GGUF — `19.7%` `2Wiki` (`0.0%` Base 4B), `76.3%` `PubMedQA` (`+47.3 pts`), `75.0%` `FaithEval-CF` (`0%` override), `5.3%` false abstain, and `40.0%` `LegalQA` F1.**
+**Compact `3.46B` laptop-ready reasoning engine with bundled `2.01 GiB` `Q4_K_M` GGUF — `19.7%` `2Wiki` EM, `76.3%` `PubMedQA` (`+47.3 pts`), `75.0%` `FaithEval-CF` (`0%` override), `5.3%` false abstain, and `40.0%` `LegalQA` F1.**
 
 > **`Cognitive Core v1.2`** · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [v1.2 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.2.0/docs/Cognitive_Core_v1.2_Technical_Report.pdf) · [v1.1 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.1.0/docs/Cognitive_Core_v1.1_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
 
@@ -49,13 +49,14 @@ Relative to unpruned `Qwen3-4B` (`4.02B`) and `CogCore-1.1-3.5B-Qwen3-Cal`:
 
 ### Real-World Domain & Faithfulness Panel (`n=80–300`)
 
-| Model | `LegalQA` (y/n / F1) | `FE-CF` (Ovr) | `FE-Inc` | `FE-Unans` | `Clash` (Ovr) | `PubMedQA` | `AbstBench` | `2Wiki` F1 | `MuSiQue` F1 | `FinBench`* |
+| Model | `LegalQA` (y/n / F1) | `FE-CF` (Ovr) | `FE-Inc` | `FE-Unans` | `Clash` (Ovr) | `PubMedQA` | `AbstBench` | `2Wiki` F1† | `MuSiQue` F1† | `FinBench` (Def / CoT)* |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Qwen3-4B Base | 57.5% / 14.6% | 67.5% (0%) | 10.5% | 44.0% | 33.7% (10.3%) | 29.0% | 64.7% (FA 0.7%) | 0.0% | 0.0% | 58.0% |
-| CogCore-1.1-3.5B-Cal | 46.2% / 13.3% | 73.0% (0%) | 34.5% | 59.0% | 34.7% (9.0%) | 77.3% | 69.0% (FA 9.3%) | 17.9% | 8.7% | 48.0% |
-| **CogCore-1.2-3.5B-Qwen3** | **40.0% / 40.0%** | **75.0% (0%)** | **31.5%** | **59.0%** | **38.3% (7.7%)** | **76.3%** | **67.3% (FA 5.3%)** | **21.5%** | **8.0%** | **25.3%** |
+| Qwen3-4B Base | 57.5% / 14.6% | 67.5% (0%) | 10.5% | 44.0% | 33.7% (10.3%) | 29.0% | 64.7% (FA 0.7%) | 0.0%† | 0.0%† | 58.0% / **66.7%** |
+| CogCore-1.1-3.5B-Cal | 46.2% / 13.3% | 73.0% (0%) | 34.5% | 59.0% | 34.7% (9.0%) | 77.3% | 69.0% (FA 9.3%) | 17.9% | 8.7% | 48.0% / 61.3% |
+| **CogCore-1.2-3.5B-Qwen3** | **40.0% / 40.0%** | **75.0% (0%)** | **31.5%** | **59.0%** | **38.3% (7.7%)** | **76.3%** | **67.3% (FA 5.3%)** | **21.5%** | **8.0%** | 25.3% / 44.0% |
 
-*`FinBench` (`n=150`): `--no-finance-abstain` default prompt. Multi-step financial arithmetic benefits from a step-by-step calculation prompt (see Prompting Guide).*
+*`FinBench` (`n=150`): apples-to-apples **Default / CoT** (`--no-finance-abstain` terse prompt vs. identical explicit step-by-step CoT prompt, `max_new_tokens=384`). Terse financial SFT spans regress `v1.2-3.5B` CoT to `44.0%` (`-22.7 pts` vs. Base `4B` CoT `66.7%`, targeted in `v2.1`).*
+†*`2Wiki` / `MuSiQue` strict XML loop (`--multihop-2hop`): `0.0%` on un-adapted `Qwen3-4B Base` reflects XML `<search>/<answer>` protocol failure (`70–74` mean tokens of free prose without emitting `<answer>...</answer>` tags under the `36`-token turn cap), **not** zero single-pass QA capability.*
 
 ### Real Long-Document `.kvcart` Context (`3` SEC Filings, `~8,924` tok/book, `n=18` Qs)
 

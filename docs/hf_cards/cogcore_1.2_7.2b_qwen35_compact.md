@@ -29,7 +29,7 @@ tags:
 Compared to its unpruned `Qwen3.5-9B` parent (`8.95B` params) and `CogCore-1.1`:
 - **Slashes false abstention from `12.7%` (`v1.1`) → `5.3%`** while reaching a new best **`84.7%`** on `AbstentionBench` (`n=300`, `86.0%` unanswerable recall, `83.3%` answerable accuracy).
 - **Major real-world document jumps:** `LegalQA` yes/no & F1 reach **`58.8% / 58.8%`** (vs. `46.3% / 8.9%` Base 9B and `43.8% / 27.3%` `v1.1`), `FaithEval-Counterfactual` reaches **`88.0%`** (`0%` override), `ClashEval` reaches **`40.0%`**, and `PubMedQA` holds **`77.0%`** (`+9.0 pts` vs. Base 9B).
-- **Multi-step financial arithmetic unlocked via CoT prompting:** With a single-line *"Show your brief step-by-step calculation first"* prompt, `FinanceBench` (`n=150`) jumps from **`25.3%`** (terse default) to **`55.3%`** (`141` mean tokens, `+4.7 pts` vs. Base 9B default).
+- **Multi-step financial arithmetic unlocked via CoT prompting (honest gap vs. Base CoT):** With a single-line *"Show your brief step-by-step calculation first"* prompt, `FinanceBench` (`n=150`) jumps from **`25.3%`** (terse default) to **`55.3%`** (`141` mean tokens) — still **`-12.0 pts` below unpruned `Qwen3.5-9B` CoT (`67.3%`)** due to terse SFT spans (targeted in `v2.1`).
 - **Stronger general guardrails (`n=100`) than `v1.1` on 6 of 7 checks:** `IFEval` `65% → 71%`, `MMLU-Redux` `56% → 62%`, `BFCL` `89% → 92%`, `ARC-C` `74% → 77%`, `GSM8K` `84% → 85%`, `MBPP` `71% → 72%`.
 
 ## Model Specifications
@@ -49,13 +49,13 @@ Compared to its unpruned `Qwen3.5-9B` parent (`8.95B` params) and `CogCore-1.1`:
 
 ### Real-World Domain & Faithfulness Panel (`n=80–300`)
 
-| Model | `LegalQA` (y/n / F1) | `FE-CF` (Ovr) | `FE-Inc` | `FE-Unans` | `Clash` (Ovr) | `PubMedQA` | `AbstBench` | `2Wiki` F1 | `MuSiQue` F1 | `FinBench`* |
+| Model | `LegalQA` (y/n / F1) | `FE-CF` (Ovr) | `FE-Inc` | `FE-Unans` | `Clash` (Ovr) | `PubMedQA` | `AbstBench` | `2Wiki` F1 | `MuSiQue` F1 | `FinBench` (Def / CoT)* |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Qwen3.5-9B Base | 46.2% / 8.9% | 64.5% (0%) | 11.0% | 62.0% | 34.0% (6.3%) | 68.0% | 80.0% (FA 2.7%) | 14.1% | 4.7% | 50.7% |
-| CogCore-1.1-7.2B-Compact | 43.8% / 27.3% | 85.5% (0%) | 47.0% | 80.0% | 37.0% (5.0%) | 77.0% | 84.3% (FA 12.7%) | 27.1% | 6.2% | 44.7% |
-| **CogCore-1.2-7.2B-Compact** | **58.8% / 58.8%** | **88.0% (0%)** | **36.5%** | **73.5%** | **40.0% (6.0%)** | **77.0%** | **84.7% (FA 5.3%)** | **27.5%** | **9.4%** | **55.3%** |
+| Qwen3.5-9B Base | 46.2% / 8.9% | 64.5% (0%) | 11.0% | 62.0% | 34.0% (6.3%) | 68.0% | 80.0% (FA 2.7%) | 14.1% | 4.7% | 50.7% / **67.3%** |
+| CogCore-1.1-7.2B-Compact | 43.8% / 27.3% | 85.5% (0%) | 47.0% | 80.0% | 37.0% (5.0%) | 77.0% | 84.3% (FA 12.7%) | 27.1% | 6.2% | 44.7% / 56.0% |
+| **CogCore-1.2-7.2B-Compact** | **58.8% / 58.8%** | **88.0% (0%)** | **36.5%** | **73.5%** | **40.0% (6.0%)** | **77.0%** | **84.7% (FA 5.3%)** | **27.5%** | **9.4%** | 25.3% / 55.3% |
 
-*`FinBench` (`n=150`): `--no-finance-abstain` default prompt for Base `9B` (`50.7%`) and `v1.1` (`44.7%`); CoT-eliciting prompt for `v1.2` (`55.3%`). With the terse default prompt, `v1.2` scores `25.3%` (`6` tokens avg).*
+*`FinBench` (`n=150`): apples-to-apples **Default / CoT** (`--no-finance-abstain` terse prompt vs. identical explicit step-by-step CoT prompt, `max_new_tokens=384`). CoT narrows the gap, though terse SFT spans keep `v1.2-7.2B` (`55.3%`) `-12.0 pts` below unpruned `Qwen3.5-9B` CoT (`67.3%`).*
 
 ### Multi-Hop Suite (`n=400`) & General Guardrails (`n=100`)
 

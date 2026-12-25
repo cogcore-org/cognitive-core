@@ -9,6 +9,7 @@ import tempfile
 from pathlib import Path
 
 from cogcore.runtime.cartridge import CartridgeManager, inspect_cartridge, pack_cartridge, route_query
+from cogcore.runtime.diff import run_diff_cli
 from cogcore.runtime.server import run_mcp_stdio, start_openai_proxy_server
 
 
@@ -244,6 +245,18 @@ def _cmd_mcp(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_diff(args: argparse.Namespace) -> int:
+    return run_diff_cli(
+        backend=args.backend,
+        base_model=args.base_model,
+        cogcore_model=args.cogcore_model,
+        max_tokens=args.max_tokens,
+        allow_think=args.allow_think,
+        dry_run=args.dry_run,
+        as_json=args.json,
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="cogcore",
@@ -325,6 +338,16 @@ def build_parser() -> argparse.ArgumentParser:
     p_demo.add_argument("--world-b", default="", help="Optional path to Cartridge B source file.")
     p_demo.add_argument("--check", action="store_true", help="Verify packing/mounting and exit immediately.")
     p_demo.set_defaults(func=_cmd_demo)
+
+    p_diff = sub.add_parser("diff", help="Side-by-side strict-RAG faithfulness diff (Base vs. Cognitive Core).")
+    p_diff.add_argument("--backend", default="http://127.0.0.1:11434/v1", help="OpenAI-compatible Ollama/vLLM endpoint.")
+    p_diff.add_argument("--base-model", default="qwen3:4b", help="Unpruned baseline model name.")
+    p_diff.add_argument("--cogcore-model", default="hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M", help="Cognitive Core model name.")
+    p_diff.add_argument("--max-tokens", type=int, default=512, help="Max generation tokens per prompt.")
+    p_diff.add_argument("--allow-think", action="store_true", help="Leave reasoning/think mode enabled on supporting backends.")
+    p_diff.add_argument("--dry-run", action="store_true", help="Print test cases and setup commands without calling the backend.")
+    p_diff.add_argument("--json", action="store_true", help="Emit JSON results.")
+    p_diff.set_defaults(func=_cmd_diff)
 
     return parser
 

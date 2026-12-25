@@ -154,7 +154,7 @@ All five models hit **`0.0%` `FaithEval` parametric override** and **`100.0%` `L
 </p>
 
 - **Balanced enterprise wins over unpruned `Qwen3.5-9B` and `v1.1`:** Cuts false abstention **`12.7% → 5.3%`** (`84.7%` `AbstentionBench`), lifts `LegalQA` **`58.8%` EM/F1/y/n** (`+31.5` F1 vs. `v1.1`), `FaithEval-CF` **`88.0%`**, `ClashEval` **`40.0%`**, `PubMedQA` **`77.0%`**, `MH RA-F1` **`48.7%`**, and improves **`6/7` general guardrails** (`IFEval +6`, `MMLU-R +6`, `BFCL +3`, `ARC-C +3`, `GSM8K +1`, `MBPP +1`).
-- **Honest prompt caveat (`FinanceBench`):** Terse default prompting outputs `~6` tokens (`25.3%`); adding a single-line step-by-step calculation prompt jumps `CogCore-1.2-7.2B-Compact` to **`55.3%`** (`+30.0 pts`, beating Base `9B`'s `50.7%` default).
+- **Honest prompt & CoT gap (`FinanceBench`):** Terse default prompting outputs `~6` tokens (`25.3%`); adding a single-line step-by-step calculation prompt jumps `CogCore-1.2-7.2B-Compact` to **`55.3%`**, though still **`-12.0 pts` below unpruned `Qwen3.5-9B` CoT (`67.3%`)** under the identical prompt (isolated to terse SFT spans, targeted in `v2.1`).
 
 ### Disk-Paged Modular KV Cartridges (`CogCore-2.0`: `N=1,000`, Multi-Shard & Controls)
 
@@ -264,8 +264,9 @@ All five models hit **`0.0%` `FaithEval` parametric override** and **`100.0%` `L
 ollama run hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M
 
 # Compare unpruned Qwen3-4B vs. CogCore-1.2-3.5B side-by-side under the exact same strict RAG prompt
+pip install git+https://github.com/cogcore-org/cognitive-core.git
 ollama pull qwen3:4b
-python examples/scripts/ollama_faithfulness_diff.py
+cogcore diff
 ```
 
 ### 2. Live-Swap Cartridge CLI, OpenAI Proxy & MCP Server (`Pure Python 3.10+`)

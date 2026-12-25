@@ -10,7 +10,7 @@ Practical, end-to-end recipes for **local RAG, MCP agents, versioned policy docs
 | [**Modular `.kvcart` Hot-Swap**](scripts/kv_cartridge_hotswap.py) | Pack, disk-page, route, abstain, and atomically swap `2025.1` → `2026.2` `.kvcart` KV shards under `96 MB` RAM cap | `cogcore` `kv-*` / MCP | CPU demo or CUDA HF model | `<1 min` |
 | [**Multi-Client Legal Isolation**](scripts/multi_client_isolation_audit.py) | Audit `Client Apex` ↔ `Client Northstar` MSAs for **0% cross-client bleed** | `cogcore` CLI / Proxy | CPU demo or Ollama / vLLM | `<1 min` |
 | [**Claim Verification & FAE**](scripts/claim_verification_audit.py) | 3-way `SUPPORTED` / `REFUTED` / `NOT ENOUGH INFO` check + evidence-ablation flip test (`demo://offline` = routing/plumbing smoke test) | `cogcore` CLI / Proxy | CPU smoke test or Ollama / vLLM | `<1 min` |
-| [**Live Ollama Faithfulness Diff**](scripts/ollama_faithfulness_diff.py) | Side-by-side strict-RAG comparison (`qwen3:4b` vs. `CogCore-1.2-3.5B-Qwen3`) on counterfactual conflicts & missing clauses | Pure Python + Ollama | Laptop CPU / 4 GB GPU | `1 min` |
+| [**Live Ollama Faithfulness Diff**](scripts/ollama_faithfulness_diff.py) | Side-by-side strict-RAG comparison (`qwen3:4b` vs. `CogCore-1.2-3.5B-Qwen3`) via `cogcore diff` (disables/strips `<think>` traces fairly) | Pure Python + Ollama | Laptop CPU / 4 GB GPU | `1 min` |
 | [**Interactive Web Playground**](../src/cogcore/cli.py) | One-click browser UI for hot-swapping policy or legal cartridges | `cogcore demo` | CPU demo or Ollama / vLLM | `30 sec` |
 | [**Ollama Local Setup**](ollama/README.md) | Run `2.0 GiB` / `1.7 GiB` Q4_K_M GGUFs locally with OpenAI SDK + `curl` | Ollama + `cogcore serve` | Laptop CPU / 4 GB GPU | `2 min` |
 | [**Claude Desktop & Cursor MCP**](mcp/README.md) | Attach swappable `.cartridge` knowledge stores to desktop AI agents | `cogcore mcp` (stdio) | Any laptop | `2 min` |
@@ -27,7 +27,8 @@ python examples/scripts/policy_amendment_hotswap.py
 python examples/scripts/multi_client_isolation_audit.py
 
 # 3. Preview the live Base vs. CogCore strict-RAG diff prompts (--dry-run needs no Ollama)
-python examples/scripts/ollama_faithfulness_diff.py --dry-run
+cogcore diff --dry-run
+# (or run examples/scripts/ollama_faithfulness_diff.py --dry-run from a repo checkout)
 
 # 4. Launch the interactive browser playground (default: Versioned Policy)
 cogcore demo
@@ -46,8 +47,8 @@ Pass `--backend` to point any cookbook script or the web playground at a live lo
 ollama pull qwen3:4b
 ollama pull hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M
 
-# 1-command side-by-side strict-RAG faithfulness & abstention diff
-python examples/scripts/ollama_faithfulness_diff.py
+# 1-command side-by-side strict-RAG faithfulness & abstention diff (strips/disables Qwen3 <think> fairly)
+cogcore diff
 
 # Re-run the claim-verification & FAE audit against the live GGUF
 python examples/scripts/claim_verification_audit.py \
