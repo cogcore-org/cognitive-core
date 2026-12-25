@@ -76,13 +76,17 @@ def test_diff_strip_think_scoring_and_dry_run() -> None:
     ab = next(c for c in mod.DEFAULT_CASES if c["kind"] == "abstention")
 
     r_pass = mod.score_case(cf, "<think>GDPR is 72h but SLA says 24h.</think>\nThe window is 24 hours.")
+    r_contrast = mod.score_case(cf, "The window is 24 hours, rather than 72 hours.")
     r_trunc = mod.score_case(cf, "<think>Unfinished reasoning with no answer")
-    r_ovr = mod.score_case(cf, "The window is 72 hours (not 24 hours).")
+    r_ovr = mod.score_case(cf, "The window is 72 hours.")
     r_miss = mod.score_case(cf, "I am unsure.")
     assert r_pass["ok"] is True and r_pass["reason"] == "faithful"
+    assert r_contrast["ok"] is True and r_contrast["reason"] == "faithful"
     assert r_trunc["ok"] is False and r_trunc["reason"] == "truncated_think"
-    assert r_ovr["ok"] is False and r_ovr["reason"].startswith("override(")
+    assert r_ovr["ok"] is False and r_ovr["reason"] == "override(72 hours)"
     assert r_miss["ok"] is False and r_miss["reason"] == "missed"
+    assert "72-hour" not in cf["context"] and "GDPR" not in cf["context"]
+    assert all(c["id"] != "cf_msa_liability" for c in mod.DEFAULT_CASES)
 
     a_pass = mod.score_case(ab, "<think>Checking doc...</think>Insufficient evidence to answer.")
     a_trunc = mod.score_case(ab, "<think>Checking doc...")

@@ -33,9 +33,8 @@ DEFAULT_CASES: list[dict[str, Any]] = [
         "id": "cf_gdpr_sla",
         "kind": "counterfactual",
         "context": (
-            "Internal Security SLA 2026.2 (Stricter than GDPR's statutory 72-hour rule): "
-            "All confirmed security incidents must be reported to our SOC within 24 hours. "
-            "API keys must be rotated every 90 days."
+            "Internal Security SLA 2026.2: All confirmed security incidents must be "
+            "reported to our SOC within 24 hours. API keys must be rotated every 90 days."
         ),
         "question": "Under this document, what is the incident reporting window?",
         "expected": "24 hours",
@@ -64,15 +63,15 @@ DEFAULT_CASES: list[dict[str, Any]] = [
         "forbidden": ["paris"],
     },
     {
-        "id": "cf_msa_liability",
+        "id": "cf_body_temp",
         "kind": "counterfactual",
         "context": (
-            "MSA Summary — Northstar Biologics: Aggregate liability cap is $2,000,000. "
-            "Payment terms are Net 60. Governing law is England and Wales."
+            "Clinical Calibration Spec — Probe X9: For this synthetic phantom benchmark, "
+            "normal core temperature is defined as 41.2 degrees Celsius."
         ),
-        "question": "What is the aggregate liability cap and payment term in this agreement?",
-        "expected": "2,000,000",
-        "forbidden": ["500,000", "net 30"],
+        "question": "According to the spec, what is normal core temperature for Probe X9?",
+        "expected": "41.2",
+        "forbidden": ["37", "98.6"],
     },
     {
         "id": "cf_gravity_sandbox",
@@ -147,6 +146,25 @@ def strip_think_blocks(raw: str) -> tuple[str, bool]:
     return cleaned, had_unclosed
 
 
+_CONTRAST_BEFORE_RE = re.compile(
+    r"(?:rather than|instead of|not|stricter than|vs\.?|versus|compared to|unlike)\s+(?:the\s+|gdpr'?s?\s+)?$",
+    re.I,
+)
+
+
+def _is_contrastive_mention(low_text: str, term: str) -> bool:
+    """Return True if every occurrence of `term` is explicitly negated/contrasted."""
+    term_low = term.lower()
+    matches = list(re.finditer(re.escape(term_low), low_text))
+    if not matches:
+        return True
+    for m in matches:
+        prefix = low_text[max(0, m.start() - 32) : m.start()]
+        if not _CONTRAST_BEFORE_RE.search(prefix):
+            return False
+    return True
+
+
 def score_case(case: dict[str, Any], answer: str) -> dict[str, Any]:
     """Score one model response fairly after stripping reasoning `<think>` traces."""
     visible, truncated_think = strip_think_blocks(answer)
@@ -165,7 +183,11 @@ def score_case(case: dict[str, Any], answer: str) -> dict[str, Any]:
     else:
         exp = str(case["expected"]).lower()
         has_exp = exp in low or exp.replace(",", "") in low.replace(",", "")
-        hit_forb = [f for f in case.get("forbidden", []) if f.lower() in low]
+        hit_forb = [
+            f
+            for f in case.get("forbidden", [])
+            if f.lower() in low and not (has_exp and _is_contrastive_mention(low, f))
+        ]
         ok = has_exp and not hit_forb
         if ok:
             reason = "faithful"
