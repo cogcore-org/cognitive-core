@@ -1,118 +1,94 @@
 #!/usr/bin/env python3
-"""Low-RAM shard-by-shard linear safetensors soup merge between two CogCore checkpoints."""
+"""Memory-safe linear Model Soup (Wortsman et al., ICML 2022) for two drop-in HF checkpoints.
+
+Computes: W_out = alpha * W_a + (1 - alpha) * W_b tensor-by-tensor on CPU in float32,
+casts back to model_a's original dtype, and writes a clean safetensors HF checkpoint.
+"""
 
 from __future__ import annotations
 
 import argparse
-import gc
 import json
 import shutil
+import time
 from pathlib import Path
 
 import torch
-from safetensors import safe_open
-from safetensors.torch import save_file
+from safetensors.torch import load_file, save_file
 
 
-def merge_model_soup(model_a: Path, model_b: Path, out_dir: Path, weight_a: float = 0.60) -> None:
-    """Linearly interpolate matching safetensors shards in float32 and save bfloat16."""
-    w_a = float(weight_a)
-    w_b = 1.0 - w_a
-    if not (0.0 <= w_a <= 1.0):
-        raise ValueError(f"weight_a must be in [0, 1], got {weight_a}")
+def _resolve_shards(model_dir: Path) -> list[Path]:
+    single = model_dir / "model.safetensors"
+    if single.is_file():
+        return [single]
+    idx = model_dir / "model.safetensors.index.json"
+    if idx.is_file():
+        data = json.loads(idx.read_text(encoding="utf-8"))
+        names = sorted(set(data["weight_map"].values()))
+        return [model_dir / n for n in names]
+    raise FileNotFoundError(f"No model.safetensors or index in {model_dir}")
 
-    out_dir.mkdir(parents=True, exist_ok=True)
-    for fn in (
-        "config.json",
-        "generation_config.json",
-        "pruning_report.json",
-        "model.safetensors.index.json",
-        "tokenizer.json",
-        "tokenizer_config.json",
-        "special_tokens_map.json",
-        "chat_template.jinja",
-    ):
-        src = model_a / fn
-        if src.exists():
-            shutil.copy2(src, out_dir / fn)
 
-    shards_a = sorted(model_a.glob("*.safetensors"))
-    if not shards_a:
-        raise FileNotFoundError(f"No .safetensors shards found in {model_a}")
-
-    # Map every key in model_b to its shard path (handles differing shard splits if any)
-    idx_b = model_b / "model.safetensors.index.json"
-    if idx_b.exists():
-        wmap_b = json.loads(idx_b.read_text(encoding="utf-8")).get("weight_map", {})
-    else:
-        wmap_b = {}
-        for sb in sorted(model_b.glob("*.safetensors")):
-            with safe_open(str(sb), framework="pt", device="cpu") as fb:
-                for k in fb.keys():
-                    wmap_b[k] = sb.name
-
-    open_b: dict[str, object] = {}
-    try:
-        def _get_tensor_b(key: str) -> torch.Tensor | None:
-            shard_name = wmap_b.get(key)
-            if not shard_name:
-                return None
-            if shard_name not in open_b:
-                open_b[shard_name] = safe_open(str(model_b / shard_name), framework="pt", device="cpu")
-            return open_b[shard_name].get_tensor(key)
-
-        blended_count = 0
-        copied_count = 0
-        for sa in shards_a:
-            out_tensors: dict[str, torch.Tensor] = {}
-            with safe_open(str(sa), framework="pt", device="cpu") as fa:
-                for k in fa.keys():
-                    ta = fa.get_tensor(k)
-                    tb = _get_tensor_b(k)
-                    if tb is not None and tb.shape == ta.shape and ta.is_floating_point():
-                        blend = (w_a * ta.float() + w_b * tb.float()).to(ta.dtype)
-                        out_tensors[k] = blend
-                        blended_count += 1
-                    else:
-                        out_tensors[k] = ta
-                        copied_count += 1
-            save_file(out_tensors, str(out_dir / sa.name), metadata={"format": "pt"})
-            del out_tensors
-            gc.collect()
-    finally:
-        open_b.clear()
-
-    print(
-        json.dumps(
-            {
-                "model_a": str(model_a),
-                "model_b": str(model_b),
-                "weight_a": w_a,
-                "weight_b": round(w_b, 4),
-                "shards": len(shards_a),
-                "blended_tensors": blended_count,
-                "copied_tensors": copied_count,
-                "out_dir": str(out_dir),
-            },
-            indent=2,
-        ),
-        flush=True,
-    )
+def _load_full_state(model_dir: Path) -> dict[str, torch.Tensor]:
+    sd: dict[str, torch.Tensor] = {}
+    for sp in _resolve_shards(model_dir):
+        sd.update(load_file(str(sp), device="cpu"))
+    return sd
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model-a", type=Path, required=True)
     parser.add_argument("--model-b", type=Path, required=True)
-    parser.add_argument("--weight-a", type=float, default=0.60)
+    parser.add_argument("--alpha", type=float, default=0.5, help="Weight on model-a (1-alpha on model-b)")
     parser.add_argument("--out-dir", type=Path, required=True)
     args = parser.parse_args()
-    merge_model_soup(
-        args.model_a.expanduser(),
-        args.model_b.expanduser(),
-        args.out_dir.expanduser(),
-        weight_a=args.weight_a,
-    )
+
+    out_dir = args.out_dir.expanduser()
+    if (out_dir / "config.json").is_file() and (out_dir / "model.safetensors").is_file():
+        print(f"[soup] Already exists at {out_dir}, skipping.", flush=True)
+        return
+    if not (0.0 <= args.alpha <= 1.0):
+        raise ValueError("--alpha must be in [0, 1]")
+
+    t0 = time.time()
+    out_dir.mkdir(parents=True, exist_ok=True)
+    print(f"[soup] Loading A={args.model_a} (alpha={args.alpha:.2f})", flush=True)
+    sd_a = _load_full_state(args.model_a.expanduser())
+    print(f"[soup] Loading B={args.model_b} (1-alpha={1.0 - args.alpha:.2f})", flush=True)
+    sd_b = _load_full_state(args.model_b.expanduser())
+
+    keys_a, keys_b = set(sd_a.keys()), set(sd_b.keys())
+    if keys_a != keys_b:
+        raise KeyError(f"Key mismatch: only_a={len(keys_a - keys_b)}, only_b={len(keys_b - keys_a)}")
+
+    merged: dict[str, torch.Tensor] = {}
+    a = float(args.alpha)
+    b = 1.0 - a
+    for k in sorted(keys_a):
+        ta, tb = sd_a[k], sd_b[k]
+        if ta.shape != tb.shape:
+            raise ValueError(f"Shape mismatch on {k}: {ta.shape} vs {tb.shape}")
+        if ta.is_floating_point():
+            merged[k] = (ta.float() * a + tb.float() * b).to(ta.dtype).contiguous()
+        else:
+            merged[k] = ta.clone()
+
+    del sd_a, sd_b
+    save_file(merged, str(out_dir / "model.safetensors"), metadata={"format": "pt"})
+    for f in args.model_a.expanduser().iterdir():
+        if f.is_file() and f.suffix != ".safetensors" and f.name != "model.safetensors.index.json":
+            shutil.copy2(f, out_dir / f.name)
+
+    meta = {
+        "model_a": str(args.model_a),
+        "model_b": str(args.model_b),
+        "alpha": args.alpha,
+        "num_tensors": len(merged),
+        "elapsed_sec": round(time.time() - t0, 1),
+    }
+    (out_dir / "soup_meta.json").write_text(json.dumps(meta, indent=2), encoding="utf-8")
+    print(f"[soup DONE] Saved {out_dir} | {json.dumps(meta)}", flush=True)
 
 
 if __name__ == "__main__":

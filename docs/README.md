@@ -4,6 +4,7 @@ All technical documentation, visual figures, and model cards for **Cognitive Cor
 
 ## Technical Reports (NeurIPS-Style PDFs)
 
+- [**Cognitive Core v1.2 Technical Report (PDF)**](Cognitive_Core_v1.2_Technical_Report.pdf) — Real-world grounded calibration, linear `50/50` weight merging, `FinanceBench` CoT recovery (`55.3%`), `CAS` `N=300` (`100%` recall/CF flip), and real `~9k`-token SEC filing `.kvcart` validation (`100%` disjoint abstention, `22.9×` TTFT).
 - [**Cognitive Core v1.1 Technical Report (PDF)**](Cognitive_Core_v1.1_Technical_Report.pdf) — Multi-hop swappable-cartridge reasoning (`Search-R1` + `AWA-RL` + `ZeroSearch`), the *Residual-Trivia → Override Law*, the `cogcore` live-swap CLI/proxy/MCP runtime, and preliminary `CogCore-2` (`CAS`) disk-paged modular KV scaling.
 - [**Cognitive Core v1.0 Technical Report (PDF)**](Cognitive_Core_v1.0_Technical_Report.pdf) — Cross-scale `~20%` uniform `128`-aligned MLP pruning frontier, multi-seed variance audit, Mode 3D 3-way routing, and real-Wikipedia open-book loop.
 
@@ -13,6 +14,8 @@ All technical documentation, visual figures, and model cards for **Cognitive Cor
 | :--- | :--- |
 | [`cogcore_banner.png`](figures/cogcore_banner.png) | Repository hero banner (300 DPI) |
 | [`cogcore_architecture.png`](figures/cogcore_architecture.png) | 3-lane "Bookless CPU + Swappable Hard Drive" architecture diagram |
+| [`v1_2_realworld_audit.png`](figures/v1_2_realworld_audit.png) | Real-world domain & faithfulness panel (`n=80–300`) and `7.2B` guardrails (`v1.2`) |
+| [`v1_2_cas_and_longdoc.png`](figures/v1_2_cas_and_longdoc.png) | `CAS` `N=300` scaling & real `~9k`-token SEC filing `.kvcart` benchmark (`v1.2`) |
 | [`cogcore_1_1_multihop_comparison.png`](figures/cogcore_1_1_multihop_comparison.png) | `n=400` multi-hop suite & `n=100` 4-pillar retention across `CogCore-1.1` |
 | [`cogcore_2_cas_preview.png`](figures/cogcore_2_cas_preview.png) | Preliminary disk-paged modular KV (`CAS`) scaling under `96 MB` cap |
 | [`pareto_frontier.png`](figures/pareto_frontier.png) | Cross-scale `~20%` uniform MLP pruning Pareto frontier (`v1.0`) |
@@ -20,9 +23,13 @@ All technical documentation, visual figures, and model cards for **Cognitive Cor
 | [`cartridges_router_scaling.png`](figures/cartridges_router_scaling.png) | Mode 3D 3-way routing & monolithic KV saturation cliff (`v1.0`) |
 | [`openbook_wikipedia_loop.png`](figures/openbook_wikipedia_loop.png) | End-to-end real-Wikipedia open-book RAG loop (`v1.0`) |
 
-## Model Cards (`docs/hf_cards/`, `23` Dedicated Cards)
+## Model Cards (`docs/hf_cards/`, `25` Dedicated Cards)
 
-### `CogCore-1.1` (Recommended, `5` Models)
+### `CogCore-1.2` (Recommended, `2` Models)
+- [`cogcore_1.2_7.2b_qwen35_compact.md`](hf_cards/cogcore_1.2_7.2b_qwen35_compact.md) ★
+- [`cogcore_1.2_3.5b_qwen3.md`](hf_cards/cogcore_1.2_3.5b_qwen3.md) *(GGUF)*
+
+### `CogCore-1.1` Multi-Hop Family (`5` Models)
 - [`cogcore_1.1_7.2b_qwen35_compact.md`](hf_cards/cogcore_1.1_7.2b_qwen35_compact.md) ★
 - [`cogcore_1.1_7.9b_qwen35.md`](hf_cards/cogcore_1.1_7.9b_qwen35.md)
 - [`cogcore_1.1_3.5b_qwen3_cal.md`](hf_cards/cogcore_1.1_3.5b_qwen3_cal.md) *(GGUF)*

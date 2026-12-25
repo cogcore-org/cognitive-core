@@ -5,10 +5,10 @@
 <br/>
 
 <p align="center">
-  <a href="https://github.com/cogcore-org/cognitive-core/releases/tag/v1.1.0"><img src="https://img.shields.io/badge/Release-v1.1.0-0EA5E9?style=flat-square&logo=github" alt="Release v1.1.0" /></a>
-  <a href="https://huggingface.co/cogcore"><img src="https://img.shields.io/badge/HuggingFace-23%20Models-F97316?style=flat-square&logo=huggingface&logoColor=white" alt="HuggingFace Models" /></a>
-  <a href="docs/Cognitive_Core_v1.1_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v1.1%20PDF-DC2626?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="v1.1 Technical Report PDF" /></a>
-  <a href="docs/Cognitive_Core_v1.0_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v1.0%20PDF-64748B?style=flat-square" alt="v1.0 Technical Report PDF" /></a>
+  <a href="https://github.com/cogcore-org/cognitive-core/releases/tag/v1.2.0"><img src="https://img.shields.io/badge/Release-v1.2.0-0EA5E9?style=flat-square&logo=github" alt="Release v1.2.0" /></a>
+  <a href="https://huggingface.co/cogcore"><img src="https://img.shields.io/badge/HuggingFace-25%20Models-F97316?style=flat-square&logo=huggingface&logoColor=white" alt="HuggingFace Models" /></a>
+  <a href="docs/Cognitive_Core_v1.2_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v1.2%20PDF-DC2626?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="v1.2 Technical Report PDF" /></a>
+  <a href="docs/Cognitive_Core_v1.1_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v1.1%20PDF-64748B?style=flat-square" alt="v1.1 Technical Report PDF" /></a>
   <a href="https://github.com/cogcore-org/cognitive-core/actions/workflows/ci.yml"><img src="https://github.com/cogcore-org/cognitive-core/actions/workflows/ci.yml/badge.svg" alt="CPU CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0%20%7C%20Llama--3.2-EAB308?style=flat-square" alt="License" /></a>
 </p>
@@ -34,6 +34,7 @@ Instead of spending dense MLP parameters memorizing stale encyclopedic trivia th
 
 ## News
 
+- **[2026/12] `Cognitive Core v1.2.0`** — Released **`2` balanced real-world flagship models** (`CogCore-1.2-7.2B-Qwen3.5-Compact` and `CogCore-1.2-3.5B-Qwen3` with verified `2.01 GiB` `Q4_K_M.gguf`), slashing false abstention **`12.7% → 5.3%`** (`84.7%` `AbstentionBench`), lifting `LegalQA` **`27.3% → 58.8%` F1**, `FaithEval-CF` **`88.0%`** (`0%` ovr), `FinanceBench` **`55.3%`** (CoT prompt), beating `v1.1` on `6/7` guardrails (`85%` `GSM8K`, `92%` `BFCL`, `71%` `IFEval`), hitting **`100.0%` `CAS` recall/CF flip at `N=300`**, and proving **`50.0%` acc / `100.0%` disjoint abstention / `22.9×` TTFT** on real `~9k`-token SEC filings with `.kvcart`! See the [v1.2 Technical Report PDF](docs/Cognitive_Core_v1.2_Technical_Report.pdf).
 - **[2026/12] `Cognitive Core v1.1.0`** — Released **`5` multi-hop swappable-cartridge models** (`CogCore-1.1-*`) with **`3` verified `Q4_K_M.gguf` binaries**, the **`cogcore` live-swap CLI / OpenAI proxy / MCP server**, the [v1.1 Technical Report PDF](docs/Cognitive_Core_v1.1_Technical_Report.pdf), and a preliminary **`CogCore-2` (`CAS`)** disk-paged modular KV breakthrough (`95.0%` recall at `N=100`, `96 MB` resident cap).
 - **[2026/12] `Cognitive Core v1.0.0`** — Initial public release of **`18` HuggingFace repositories** (`8` uniformly pruned `128`-aligned drop-in cores, `5` unpruned Truth-calibrated baselines, and `5` early `v0.1` non-uniform prototypes) plus the [v1.0 Technical Report PDF](docs/Cognitive_Core_v1.0_Technical_Report.pdf).
 
@@ -68,22 +69,34 @@ Instead of spending dense MLP parameters memorizing stale encyclopedic trivia th
 ## Model Zoo
 
 **Which Model Should I Pick?**
-- **Best overall (GPU / server):** [`CogCore-1.1-7.2B-Qwen3.5-Compact`](https://huggingface.co/cogcore/CogCore-1.1-7.2B-Qwen3.5-Compact) (`47.0%` RA-F1, `84%` FE-CF, `0%` FE override, `89%` BFCL)
-- **Best local laptop (`llama.cpp` / GGUF):** [`CogCore-1.1-3.5B-Qwen3-Cal`](https://huggingface.co/cogcore/CogCore-1.1-3.5B-Qwen3-Cal) (`2.01 GiB` GGUF, `86%` GSM8K, `74%` FE-CF)
+- **Best overall (GPU / server):** [`CogCore-1.2-7.2B-Qwen3.5-Compact`](https://huggingface.co/cogcore/CogCore-1.2-7.2B-Qwen3.5-Compact) (`58.8%` LegalQA, `88%` FE-CF w/ `0%` ovr, `84.7%` AbstBench w/ `5.3%` FA, `55.3%` FinBench CoT, `92%` BFCL)
+- **Best local laptop (`llama.cpp` / GGUF):** [`CogCore-1.2-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.2-3.5B-Qwen3) (`2.01 GiB` GGUF, `19.7%` `2Wiki`, `76.3%` `PubMedQA`, `75%` FE-CF, `5.3%` FA)
 - **Strictest compliance / lowest override:** [`CogCore-1.1-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.1-3.5B-Qwen3) (`1.0%` multi-hop override, `93.0%` missing-hop abstention)
 - **Smallest edge (`<2 GB` RAM/disk):** [`CogCore-1.1-2.8B-Llama3.2`](https://huggingface.co/cogcore/CogCore-1.1-2.8B-Llama3.2) (`1.73 GiB` GGUF, `2.0%` override, `77%` BFCL)
 
-### Recommended: `CogCore-1.1` Multi-Hop Swappable-Cartridge Family (`5` Models)
+### Recommended: `CogCore-1.2` Balanced Real-World Family (`2` Models)
+
+| Model | Base | Params | `LegalQA` | `FE-CF` (Ovr) | `AbstBench` (FA) | Serving / GGUF | Links |
+| :--- | :--- | :---: | :---: | :---: | :---: | :--- | :---: |
+| **[`CogCore-1.2-7.2B-Qwen3.5-Compact`](https://huggingface.co/cogcore/CogCore-1.2-7.2B-Qwen3.5-Compact)** ★ | `Qwen3.5-9B` | `7.24B` | **`58.8%`** | **`88.0%`** (`0%`) | **`84.7%`** (`5.3%`) | BF16 / NF4 / `vLLM` | [Card](docs/hf_cards/cogcore_1.2_7.2b_qwen35_compact.md) |
+| **[`CogCore-1.2-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.2-3.5B-Qwen3)** | `Qwen3-4B` | `3.46B` | `40.0%` | **`75.0%`** (`0%`) | `67.3%` (`5.3%`) | **`2.01 GiB` GGUF** | [Card](docs/hf_cards/cogcore_1.2_3.5b_qwen3.md) |
+
+<details>
+<summary><strong><code>CogCore-1.1</code> Multi-Hop Swappable-Cartridge Family (<code>5</code> Models)</strong></summary>
+
+<br/>
 
 All five models hit **`0.0%` `FaithEval` parametric override** and **`100.0%` `Long-Context Needle`**.
 
 | Model | Base | Params | `RA-F1` ↑ | `FE-CF` (Ovr) | Serving / GGUF | Links |
 | :--- | :--- | :---: | :---: | :---: | :--- | :---: |
-| **[`CogCore-1.1-7.2B-Qwen3.5-Compact`](https://huggingface.co/cogcore/CogCore-1.1-7.2B-Qwen3.5-Compact)** ★ | `Qwen3.5-9B` | `7.24B` | **`47.0%`** | **`84.0%`** (`0%`) | BF16 / NF4 / `vLLM` | [Card](docs/hf_cards/cogcore_1.1_7.2b_qwen35_compact.md) |
+| [`CogCore-1.1-7.2B-Qwen3.5-Compact`](https://huggingface.co/cogcore/CogCore-1.1-7.2B-Qwen3.5-Compact) | `Qwen3.5-9B` | `7.24B` | **`47.0%`** | **`84.0%`** (`0%`) | BF16 / NF4 / `vLLM` | [Card](docs/hf_cards/cogcore_1.1_7.2b_qwen35_compact.md) |
 | [`CogCore-1.1-7.9B-Qwen3.5`](https://huggingface.co/cogcore/CogCore-1.1-7.9B-Qwen3.5) | `Qwen3.5-9B` | `7.95B` | `45.5%` | `82.0%` (`0%`) | BF16 / NF4 / `vLLM` | [Card](docs/hf_cards/cogcore_1.1_7.9b_qwen35.md) |
 | [`CogCore-1.1-3.5B-Qwen3-Cal`](https://huggingface.co/cogcore/CogCore-1.1-3.5B-Qwen3-Cal) | `Qwen3-4B` | `3.46B` | `44.0%` | `74.0%` (`0%`) | **`2.01 GiB` GGUF** | [Card](docs/hf_cards/cogcore_1.1_3.5b_qwen3_cal.md) |
 | [`CogCore-1.1-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.1-3.5B-Qwen3) *(strict)* | `Qwen3-4B` | `3.46B` | `41.0%` | `50.0%` (`0%`) | **`2.01 GiB` GGUF** | [Card](docs/hf_cards/cogcore_1.1_3.5b_qwen3.md) |
 | [`CogCore-1.1-2.8B-Llama3.2`](https://huggingface.co/cogcore/CogCore-1.1-2.8B-Llama3.2) *(edge)* | `Llama-3.2-3B` | `2.78B` | `19.8%` | `69.0%` (`0%`) | **`1.73 GiB` GGUF** | [Card](docs/hf_cards/cogcore_1.1_2.8b_llama32.md) |
+
+</details>
 
 <details>
 <summary><strong><code>CogCore-1</code> Drop-In Family (<code>v1.0</code>, <code>8</code> uniformly pruned models across <code>3</code> architectures)</strong></summary>
@@ -131,7 +144,32 @@ All five models hit **`0.0%` `FaithEval` parametric override** and **`100.0%` `L
 
 ## Benchmarks
 
-### Multi-Hop Swappable Cartridges (`CogCore-1.1`)
+### Real-World Grounding & General Guardrails (`CogCore-1.2`)
+
+<p align="center">
+  <img src="docs/figures/v1_2_realworld_audit.png" width="100%" alt="Cognitive Core v1.2 Real-World Audit & Guardrails" />
+  <br/>
+  <em>Full real-world domain & faithfulness panel (n=80–300, 0% FaithEval override) and general guardrails vs. v1.1 (n=100).</em>
+</p>
+
+- **Balanced enterprise wins over unpruned `Qwen3.5-9B` and `v1.1`:** Cuts false abstention **`12.7% → 5.3%`** (`84.7%` `AbstentionBench`), lifts `LegalQA` **`58.8%` EM/F1/y/n** (`+31.5` F1 vs. `v1.1`), `FaithEval-CF` **`88.0%`**, `ClashEval` **`40.0%`**, `PubMedQA` **`77.0%`**, `MH RA-F1` **`48.7%`**, and improves **`6/7` general guardrails** (`IFEval +6`, `MMLU-R +6`, `BFCL +3`, `ARC-C +3`, `GSM8K +1`, `MBPP +1`).
+- **Honest prompt caveat (`FinanceBench`):** Terse default prompting outputs `~6` tokens (`25.3%`); adding a single-line step-by-step calculation prompt jumps `CogCore-1.2-7.2B-Compact` to **`55.3%`** (`+30.0 pts`, beating Base `9B`'s `50.7%` default).
+
+### Disk-Paged Modular KV Cartridges (`CAS` `N=300` & Real Long-Doc SEC Filings)
+
+<p align="center">
+  <img src="docs/figures/v1_2_cas_and_longdoc.png" width="100%" alt="Disk-Paged CAS .kvcart Scaling & Real Long-Doc Benchmark" />
+  <br/>
+  <em>CAS 10-fact shards under 96 MB cap (left) and real ~9k-token SEC filing manuals comparing ICL, Text RAG, Prefix KV, and .kvcart (right).</em>
+</p>
+
+- **Exact `N=300` recall under `96 MB` cap:** `10`-fact `CAS` `.kvcart` shards hit **`100.0%` recall**, **`100.0%` CF flip**, **`0.0%` old leak**, and **`3.3%` bleed** (`18.1 ms` route+NVMe fetch).
+- **Real long-doc speedup with `100.0%` disjoint abstention:** On `~9.3k`-token SEC filings (`n=12`, strictly disjoint missing-clause eval), self-studied `72 MB` `.kvcart` on `CogCore-1.1-3.5B-Cal` hits **`50.0%` acc** (`2×` unpruned `Qwen3-4B`), **`100.0%` disjoint OOD abstention**, **`50.0%` CF flip (`0%` leak)**, and **`22.9×` TTFT speedup** vs. full-context ICL.
+
+<details>
+<summary><strong>Multi-Hop Swappable Cartridges (<code>CogCore-1.1</code>, <code>n=400</code>)</strong></summary>
+
+<br/>
 
 <p align="center">
   <img src="docs/figures/cogcore_1_1_multihop_comparison.png" width="100%" alt="Cognitive Core v1.1 Multi-Hop Cartridge Comparison" />
@@ -159,16 +197,18 @@ All five models hit **`0.0%` `FaithEval` parametric override** and **`100.0%` `L
 
 </details>
 
-### Disk-Paged Modular KV Cartridges (`CogCore-2` Preview)
+<details>
+<summary><strong>Preliminary Disk-Paged KV Preview (<code>CogCore-2</code>)</strong></summary>
+
+<br/>
 
 <p align="center">
   <img src="docs/figures/cogcore_2_cas_preview.png" width="100%" alt="CogCore-2 Preview: Disk-Paged Modular KV Cartridges (CAS)" />
   <br/>
-  <em>Scaling under a strict 96 MB VRAM/RAM resident cap: 25-fact shards reach N=1,000 facts; 10-fact shards match Open-Book RAG at N=30/100.</em>
+  <em>Early v1.1 preview curves: 25-fact shards reach N=1,000 facts; 10-fact shards match Open-Book RAG at N=30/100/300.</em>
 </p>
 
-- **Shatters the `v1.0` KV saturation cliff:** `10`-fact disk-paged `.kvcart` shards lift `Qwen3-3.5B` modular KV recall from `3.3%` (`v1.0`) to **`95.0%` at `N=100` (`28.8×`)** and **`93.3%` at `N=30`**.
-- **Zero-leak hot-swaps at NVMe speed:** Achieves **`100.0% / 90.0%` counterfactual hot-swap flip**, **`0.0%` old-fact leak**, **`0.0%` cross-domain bleed**, and **`1.4–3.1 ms`** mean route + NVMe fetch latency (`76%` `GSM8K` retained).
+</details>
 
 <details>
 <summary><strong>Cross-Scale <code>~20%</code> Uniform MLP Pruning Frontier & Multi-Seed Audit (<code>v1.0</code>)</strong></summary>
@@ -246,7 +286,8 @@ vllm serve cogcore/CogCore-1.1-7.2B-Qwen3.5-Compact --dtype bfloat16 --max-model
 
 - [x] **`v1.0.0`:** Cross-scale `~20%` uniform MLP pruning family (`18` HF repos + `5` GGUFs + NeurIPS Technical Report).
 - [x] **`v1.1.0`:** Multi-hop cartridge RLVR (`Search-R1` + `AWA-RL` + `ZeroSearch`), `5` HF repos + `3` GGUFs, and `cogcore` CLI / OpenAI proxy / MCP server.
-- [ ] **`v2.0` (`CogCore-2`):** Complete `10`-fact `CAS` disk-paged `.kvcart` curve to `N=1,000`, cross-architecture `Llama-3.2` replication, multi-shard composition, and `7.2B-Compact` KV integration.
+- [x] **`v1.2.0`:** Balanced real-world grounded calibration (`50/50` merge, `FA 12.7% → 5.3%`, `LegalQA 58.8%`, `FinBench CoT 55.3%`), `CAS` `N=300` (`100%` recall/CF flip), and real SEC filing `.kvcart` validation (`100%` disjoint abstention, `22.9×` TTFT).
+- [ ] **`v2.0` (`CogCore-2`):** Extend `10`-fact `CAS` disk-paged `.kvcart` curve to `N=1,000`, cross-architecture `Llama-3.2` replication, multi-shard composition, and `7.2B-Compact` KV integration.
 
 ## Repository Structure
 

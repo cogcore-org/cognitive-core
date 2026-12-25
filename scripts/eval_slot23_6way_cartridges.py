@@ -137,6 +137,8 @@ def train_cartridges_pp_kv(
     lr: float = 1.5e-2,
     device: torch.device,
     seed: int = 42,
+    abstain_prompt_mode: str = "context_empty",
+    abstain_loss_mult: float = 1.0,
 ) -> tuple[nn.ParameterList, nn.ParameterList, dict[str, Any]]:
     """Cartridges++ (arXiv:2609.35621) data-mixing + zero-VRAM frozen-backbone KL replay.
 
@@ -232,24 +234,31 @@ def train_cartridges_pp_kv(
                         lm_head, h_s[:n_val], h_t[:n_val], y_val[:n_val], kl_weight=0.85, ce_weight=0.15, denom=4.0
                     )
 
-        # 1 off-context OOD abstention KL+CE replay micro-batch
+        # Off-context OOD abstention KL+CE replay micro-batch(es)
         if ood_abstain_qs:
-            ab_q = ood_abstain_qs[rng.randrange(len(ood_abstain_qs))]
-            ab_p = _format_prompt(tok, f"Context:\n\nQuestion: {ab_q}", system_msg=_SYS_ABSTAIN)
-            p_ids, c_ids = _tokenize_pair(ab_p, "Insufficient evidence to answer.", max_p=512)
-            a_full = p_ids + c_ids
-            a_lbl = ([-100] * len(p_ids)) + c_ids
-            a_inp = torch.tensor([a_full], dtype=torch.long, device=device)
-            a_mask = torch.tensor(a_lbl[1:], dtype=torch.long, device=device) != -100
-            if a_mask.any():
-                with torch.no_grad():
-                    h_t = backbone(input_ids=a_inp, use_cache=False).last_hidden_state[0, :-1, :][a_mask]
-                h_s, y_val = _forward_kv_student(a_full, a_lbl)
-                if h_s is not None and y_val is not None:
-                    n_val = min(int(y_val.numel()), int(h_t.shape[0]))
-                    step_loss += _chunked_kl_ce_backward(
-                        lm_head, h_s[:n_val], h_t[:n_val], y_val[:n_val], kl_weight=0.50, ce_weight=0.50, denom=4.0
-                    )
+            n_abs = 2 if abstain_loss_mult > 1.0 else 1
+            eff_scale = (float(abstain_loss_mult) / float(n_abs))
+            eff_denom = 4.0 / max(1e-6, eff_scale)
+            for _ in range(n_abs):
+                ab_q = ood_abstain_qs[rng.randrange(len(ood_abstain_qs))]
+                if abstain_prompt_mode == "question_only":
+                    ab_p = _format_prompt(tok, f"Question: {ab_q}", system_msg=_SYS_ABSTAIN)
+                else:
+                    ab_p = _format_prompt(tok, f"Context:\n\nQuestion: {ab_q}", system_msg=_SYS_ABSTAIN)
+                p_ids, c_ids = _tokenize_pair(ab_p, "Insufficient evidence to answer.", max_p=512)
+                a_full = p_ids + c_ids
+                a_lbl = ([-100] * len(p_ids)) + c_ids
+                a_inp = torch.tensor([a_full], dtype=torch.long, device=device)
+                a_mask = torch.tensor(a_lbl[1:], dtype=torch.long, device=device) != -100
+                if a_mask.any():
+                    with torch.no_grad():
+                        h_t = backbone(input_ids=a_inp, use_cache=False).last_hidden_state[0, :-1, :][a_mask]
+                    h_s, y_val = _forward_kv_student(a_full, a_lbl)
+                    if h_s is not None and y_val is not None:
+                        n_val = min(int(y_val.numel()), int(h_t.shape[0]))
+                        step_loss += _chunked_kl_ce_backward(
+                            lm_head, h_s[:n_val], h_t[:n_val], y_val[:n_val], kl_weight=0.50, ce_weight=0.50, denom=eff_denom
+                        )
 
         torch.nn.utils.clip_grad_norm_(list(k_params) + list(v_params), 1.0)
         opt.step()
