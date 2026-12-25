@@ -12,9 +12,10 @@ import threading
 import time
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Sequence
+from typing import TYPE_CHECKING, Any, Sequence
 
-import numpy as np
+if TYPE_CHECKING:
+    import numpy as np
 
 from cogcore.memory.fts_index import Passage, SQLiteFTSIndex, SearchResult
 
@@ -328,6 +329,12 @@ def pack_cartridge(
         emb_dim = 0
         used_emb_model = ""
         if embed and all_passages:
+            try:
+                import numpy as np
+            except ImportError as exc:
+                raise ImportError(
+                    'Dense vector cartridges require numpy. Install with: pip install "cogcore[vectors]"'
+                ) from exc
             from cogcore.memory.hybrid_index import encode_texts_bge
 
             texts = [f"{p.title}\n{p.text}" for p in all_passages]
@@ -406,6 +413,12 @@ def _load_vectors(conn: sqlite3.Connection) -> tuple[list[str], np.ndarray | Non
     rows = conn.execute("SELECT doc_id, vec FROM passage_vectors ORDER BY doc_id;").fetchall()
     if not rows:
         return [], None
+    try:
+        import numpy as np
+    except ImportError as exc:
+        raise ImportError(
+            'Dense vector cartridges require numpy. Install with: pip install "cogcore[vectors]"'
+        ) from exc
     doc_ids = [r[0] for r in rows]
     mat = np.stack([np.frombuffer(r[1], dtype=np.float32) for r in rows], axis=0)
     return doc_ids, mat
@@ -477,6 +490,12 @@ class CartridgeManager:
             if not use_dense or self._embeddings is None or self._query_encoder is None or not self._doc_ids:
                 return self._index.search(query, top_k=top_k)
 
+            try:
+                import numpy as np
+            except ImportError as exc:
+                raise ImportError(
+                    'Dense vector cartridges require numpy. Install with: pip install "cogcore[vectors]"'
+                ) from exc
             cand_k = max(top_k * 6, 20)
             bm25_hits = self._index.search(query, top_k=cand_k) if mode != "dense" else []
             q_vec = np.asarray(self._query_encoder(query), dtype=np.float32).reshape(-1)

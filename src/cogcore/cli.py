@@ -8,10 +8,20 @@ import sys
 import tempfile
 from pathlib import Path
 
-from cogcore.memory.cas_cartridges import load_kv_cartridge_meta
 from cogcore.runtime.cartridge import CartridgeManager, inspect_cartridge, pack_cartridge, route_query
-from cogcore.runtime.kv_runtime import KVRuntimeManager, pack_kv_cartridge, query_kv_cartridge
 from cogcore.runtime.server import run_mcp_stdio, start_openai_proxy_server
+
+
+def _import_kv_helpers():
+    try:
+        from cogcore.memory.cas_cartridges import load_kv_cartridge_meta
+        from cogcore.runtime.kv_runtime import KVRuntimeManager, pack_kv_cartridge, query_kv_cartridge
+    except ImportError as exc:
+        raise RuntimeError(
+            'Modular KV cartridges (.kvcart) require PyTorch & Transformers. '
+            'Install with: pip install "cogcore[kv]"'
+        ) from exc
+    return load_kv_cartridge_meta, KVRuntimeManager, pack_kv_cartridge, query_kv_cartridge
 
 
 def _cmd_pack(args: argparse.Namespace) -> int:
@@ -167,11 +177,13 @@ def _cmd_demo(args: argparse.Namespace) -> int:
 
 
 def _cmd_kv_info(args: argparse.Namespace) -> int:
+    load_kv_cartridge_meta, _KVRuntimeManager, _pack_kv, _query_kv = _import_kv_helpers()
     print(json.dumps(load_kv_cartridge_meta(args.kvcart).to_dict(), indent=2))
     return 0
 
 
 def _cmd_kv_pack(args: argparse.Namespace) -> int:
+    _load_meta, _KVRuntimeManager, pack_kv_cartridge, _query_kv = _import_kv_helpers()
     qa_pairs = None
     if args.qa_json:
         raw = json.loads(Path(args.qa_json).expanduser().read_text(encoding="utf-8"))
@@ -193,6 +205,7 @@ def _cmd_kv_pack(args: argparse.Namespace) -> int:
 
 
 def _cmd_kv_query(args: argparse.Namespace) -> int:
+    _load_meta, KVRuntimeManager, _pack_kv, query_kv_cartridge = _import_kv_helpers()
     mgr = KVRuntimeManager(max_resident_mb=args.max_resident_mb, device="cpu")
     target = Path(args.kvcart).expanduser()
     if target.is_dir():
@@ -213,11 +226,13 @@ def _cmd_kv_query(args: argparse.Namespace) -> int:
 
 def _cmd_mcp(args: argparse.Namespace) -> int:
     mgr = CartridgeManager()
-    kv_mgr = KVRuntimeManager(max_resident_mb=args.max_resident_mb, device="cpu")
+    kv_mgr = None
     try:
         if args.cartridge:
             mgr.mount(args.cartridge)
         if args.kv_cartridge:
+            _load_meta, KVRuntimeManager, _pack_kv, _query_kv = _import_kv_helpers()
+            kv_mgr = KVRuntimeManager(max_resident_mb=args.max_resident_mb, device="cpu")
             kp = Path(args.kv_cartridge).expanduser()
             if kp.is_dir():
                 kv_mgr.register_dir(kp)

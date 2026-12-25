@@ -9,8 +9,9 @@ Demonstrates verifying factual claims against mounted local cartridges with thre
 Includes a Fact-Ablated Evaluation (FAE) check: removing the mounted evidence cartridge
 must flip a previously SUPPORTED claim cleanly to NOT ENOUGH INFO.
 
-Works out-of-the-box with `--backend demo://offline` (using a domain-agnostic numeric-unit
-conflict + content-token coverage verifier) or against Ollama / vLLM.
+Works out-of-the-box with `--backend demo://offline` as a **routing & plumbing smoke test**
+(deterministic numeric-unit conflict + content-token coverage verifier — **no LLM is loaded**).
+For real model capability evaluation, pass `--backend http://127.0.0.1:11434/v1` (Ollama) or vLLM.
 """
 
 from __future__ import annotations
@@ -206,7 +207,15 @@ def main() -> int:
     if args.json:
         print(json.dumps(res, indent=2))
     else:
+        mode_note = (
+            "routing & plumbing smoke test (deterministic heuristic verifier — NO LLM loaded)"
+            if res["mode"] == "demo"
+            else f"live LLM evaluation ({args.backend} / {args.model})"
+        )
         print(f"\n=== 3-Way Claim Verification & FAE Audit ({res['passed']}/{res['total']} passed) ===")
+        print(f"Mode: {mode_note}")
+        if res["mode"] == "demo":
+            print("Tip: pass --backend http://127.0.0.1:11434/v1 --model hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M for a real model audit.")
         for c in res["checks"]:
             badge = "PASS" if c["ok"] else "FAIL"
             print(f"  [{badge}] {c['step']:<24} | exp={c['expected']:<15} got={c['verdict']:<15} | {c['route']}")

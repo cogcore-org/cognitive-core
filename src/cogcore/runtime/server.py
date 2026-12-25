@@ -12,11 +12,13 @@ import time
 import urllib.error
 import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
-from typing import Any, TextIO
+from typing import TYPE_CHECKING, Any, TextIO
 
 from cogcore.memory.fts_index import SearchResult
 from cogcore.runtime.cartridge import ABSTAIN_TEXT, CartridgeManager, route_query
-from cogcore.runtime.kv_runtime import KVRuntimeManager
+
+if TYPE_CHECKING:
+    from cogcore.runtime.kv_runtime import KVRuntimeManager
 
 _GROUNDING_SYSTEM_PROMPT = (
     "Answer the question concisely using ONLY the provided context. "

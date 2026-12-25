@@ -331,6 +331,41 @@ class KVRuntimeManager:
         self.budget = DiskPagedBudgetManager(max_resident_mb=max_resident_mb, device=self.device)
         self.swap_count = 0
         self._paths: dict[str, Path] = {}
+        self._model_cache: dict[tuple[str, str], tuple[Any, Any, torch.device]] = {}
+
+    def get_or_load_model(self, model_id: str, *, device: str = "auto") -> tuple[Any, Any, torch.device]:
+        """Return a cached (model, tokenizer, device) tuple, loading from disk only on cache miss."""
+        dev = _resolve_device(device)
+        key = (model_id, str(dev))
+        cached = self._model_cache.get(key)
+        if cached is not None:
+            return cached
+
+        from transformers import AutoModelForCausalLM, AutoTokenizer
+
+        tok = AutoTokenizer.from_pretrained(model_id)
+        if tok.pad_token is None:
+            tok.pad_token = tok.eos_token
+        model = AutoModelForCausalLM.from_pretrained(
+            model_id,
+            dtype=torch.bfloat16 if dev.type == "cuda" else torch.float32,
+            low_cpu_mem_usage=True,
+            device_map={"": dev} if dev.type == "cuda" else None,
+        )
+        if dev.type != "cuda":
+            model = model.to(dev)
+        model.eval()
+        entry = (model, tok, dev)
+        self._model_cache[key] = entry
+        return entry
+
+    def unload_models(self) -> int:
+        """Clear all cached HF models from memory and release unused CUDA cache if present."""
+        count = len(self._model_cache)
+        self._model_cache.clear()
+        if count and torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        return count
 
     def register_kv(self, path: str | Path) -> dict[str, Any]:
         p = Path(path).expanduser().resolve()
@@ -385,6 +420,7 @@ class KVRuntimeManager:
             "swap_count": self.swap_count,
             "catalog_ids": sorted(self._paths.keys()),
             "catalog": [m.to_dict() for m in self.budget.catalog.values()],
+            "cached_models": sorted(k[0] for k in self._model_cache),
             "budget": self.budget.stats(),
         }
 
@@ -433,21 +469,7 @@ def query_kv_cartridge(
             "budget": manager.budget.stats(),
         }
 
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-
-    dev = _resolve_device(device)
-    tok = AutoTokenizer.from_pretrained(model_id)
-    if tok.pad_token is None:
-        tok.pad_token = tok.eos_token
-    model = AutoModelForCausalLM.from_pretrained(
-        model_id,
-        dtype=torch.bfloat16 if dev.type == "cuda" else torch.float32,
-        low_cpu_mem_usage=True,
-        device_map={"": dev} if dev.type == "cuda" else None,
-    )
-    if dev.type != "cuda":
-        model = model.to(dev)
-    model.eval()
+    model, tok, dev = manager.get_or_load_model(model_id, device=device)
     model_dtype = next(model.parameters()).dtype
 
     prompt = _format_chat(tok, f"Question: {query}") if route == "MOUNT_KV_SHARDS" else _format_chat(tok, query, system_msg="Answer concisely.")

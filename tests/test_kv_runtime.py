@@ -140,3 +140,65 @@ def test_kv_cartridge_hotswap_cookbook_script() -> None:
     payload = json.loads(proc.stdout)
     assert payload["all_passed"] is True
     assert payload["passed"] == payload["total"] == 8
+
+
+def test_kv_runtime_model_caching_and_unload(tmp_path: Path, monkeypatch) -> None:
+    import types
+
+    import torch
+    import transformers
+
+    p1, _ = _write_policies(tmp_path)
+    kv1 = tmp_path / "cache_test.kvcart"
+    pack_kv_cartridge([p1], kv1, model_id="demo://kv-offline", name="Cache Policy", kv_tokens=8)
+
+    load_calls = {"tok": 0, "model": 0}
+
+    class _FakeTok:
+        pad_token = None
+        eos_token = "</s>"
+        eos_token_id = 2
+
+        def __call__(self, text: str, return_tensors: str = "pt", add_special_tokens: bool = False):
+            return {"input_ids": torch.tensor([[1, 3]], dtype=torch.long)}
+
+        def decode(self, ids, skip_special_tokens: bool = True) -> str:
+            return "72 hours"
+
+    class _FakeModel(torch.nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.p = torch.nn.Parameter(torch.zeros(1, dtype=torch.float32))
+
+        def forward(self, input_ids=None, past_key_values=None, attention_mask=None, position_ids=None, use_cache=True):
+            logits = torch.full((1, input_ids.shape[1], 8), -10.0, dtype=torch.float32)
+            logits[:, -1, 2] = 10.0  # immediate EOS for fast exit
+            return types.SimpleNamespace(logits=logits, past_key_values=past_key_values)
+
+    def _fake_tok_loader(model_id: str):
+        load_calls["tok"] += 1
+        return _FakeTok()
+
+    def _fake_model_loader(model_id: str, **kwargs):
+        load_calls["model"] += 1
+        return _FakeModel()
+
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", staticmethod(_fake_tok_loader))
+    monkeypatch.setattr(transformers.AutoModelForCausalLM, "from_pretrained", staticmethod(_fake_model_loader))
+
+    mgr = KVRuntimeManager(max_resident_mb=4.0, device="cpu")
+    mgr.register_kv(kv1)
+    assert mgr.status()["cached_models"] == []
+
+    # Two consecutive queries must load the model/tokenizer exactly once.
+    r1 = query_kv_cartridge(mgr, "What is 17 * 24?", "fake/model-id", device="cpu", max_new_tokens=4)
+    r2 = query_kv_cartridge(mgr, "What is 19 * 31?", "fake/model-id", device="cpu", max_new_tokens=4)
+    assert r1["route"] == r2["route"] == "BYPASS_REASONING"
+    assert load_calls == {"tok": 1, "model": 1}
+    assert mgr.status()["cached_models"] == ["fake/model-id"]
+
+    # unload_models clears the cache so a subsequent query reloads cleanly.
+    assert mgr.unload_models() == 1
+    assert mgr.status()["cached_models"] == []
+    query_kv_cartridge(mgr, "What is 2 + 2?", "fake/model-id", device="cpu", max_new_tokens=4)
+    assert load_calls == {"tok": 2, "model": 2}

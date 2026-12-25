@@ -34,10 +34,10 @@ Instead of spending dense MLP parameters memorizing stale encyclopedic trivia th
 
 ## News
 
-- **[2026/12] `Cognitive Core v2.0.0`** — Completed cross-architecture disk-paged modular KV scaling (**`CAS` `.kvcart` `N=1,000`**, `100` shards on disk, `≤96 MB` RAM cap): **`100.0%` recall / `100.0%` CF flip / `0.0%` leak & bleed** on `Llama-3.2-2.8B` (`28 MB` res., `15.5 ms` fetch) and **`97.5%` recall / `90.0%` CF flip / `0.0%` leak & bleed** on `Qwen3-3.5B` (`36 MB` res., `22.4 ms` fetch). Replicated distractor-mixed multi-shard composition (`K=2: +23.3 pts` Qwen3, `+20.0 pts` Llama-3.2; **`100.0%` disjoint OOD abstain** across `K=1..4`). Shipped native **`.kvcart` CLI (`kv-pack`, `kv-info`, `kv-query`), opt-in MCP tools (`kv_mount`, `kv_swap`, `kv_unplug`, `kv_status`), and runnable cookbook** (`121/121` tests green), verified live `2025 → 2026` policy hot-swaps on both families, and published full parent controls + causal `FinanceBench` CoT audit + honest negative results in the [v2.0 Technical Report PDF](docs/Cognitive_Core_v2.0_Technical_Report.pdf).
-- **[2026/12] `Cognitive Core v1.2.0`** — Released **`2` balanced real-world flagship models** (`CogCore-1.2-7.2B-Qwen3.5-Compact` and `CogCore-1.2-3.5B-Qwen3` with verified `2.01 GiB` `Q4_K_M.gguf`), slashing false abstention **`12.7% → 5.3%`** (`84.7%` `AbstentionBench`), lifting `LegalQA` **`27.3% → 58.8%` F1**, `FaithEval-CF` **`88.0%`** (`0%` ovr), `FinanceBench` **`55.3%`** (CoT prompt), beating `v1.1` on `6/7` guardrails (`85%` `GSM8K`, `92%` `BFCL`, `71%` `IFEval`), hitting **`100.0%` `CAS` recall/CF flip at `N=300`**, and proving **`50.0%` acc / `100.0%` disjoint abstention / `22.9×` TTFT** on real `~9k`-token SEC filings with `.kvcart`! See the [v1.2 Technical Report PDF](docs/Cognitive_Core_v1.2_Technical_Report.pdf).
-- **[2026/12] `Cognitive Core v1.1.0`** — Released **`5` multi-hop swappable-cartridge models** (`CogCore-1.1-*`) with **`3` verified `Q4_K_M.gguf` binaries**, the **`cogcore` live-swap CLI / OpenAI proxy / MCP server**, the [v1.1 Technical Report PDF](docs/Cognitive_Core_v1.1_Technical_Report.pdf), and a preliminary **`CogCore-2` (`CAS`)** disk-paged modular KV breakthrough (`95.0%` recall at `N=100`, `96 MB` resident cap).
-- **[2026/12] `Cognitive Core v1.0.0`** — Initial public release of **`18` HuggingFace repositories** (`8` uniformly pruned `128`-aligned drop-in cores, `5` unpruned Truth-calibrated baselines, and `5` early `v0.1` non-uniform prototypes) plus the [v1.0 Technical Report PDF](docs/Cognitive_Core_v1.0_Technical_Report.pdf).
+- **[2026/12] `Cognitive Core v2.0.0`** — Scaled disk-paged modular KV shards (`.kvcart`, `N=1,000` facts across `100` shards, `≤96 MB` RAM cap) on both model families: **`100.0%` recall / `0.0%` bleed** on `Llama-3.2-2.8B` (`28 MB` res., `15.5 ms` fetch) and **`97.5%` recall / `0.0%` bleed** on `Qwen3-3.5B` (`36 MB` res., `22.4 ms` fetch). Replicated multi-shard composition (`K=2: +20–23 pts`, `100%` disjoint abstention), shipped the native `.kvcart` CLI & MCP tools, and published full unpruned parent controls, causal `FinanceBench` CoT ablation, and negative results in the [v2.0 Technical Report PDF](docs/Cognitive_Core_v2.0_Technical_Report.pdf).
+- **[2026/12] `Cognitive Core v1.2.0`** — Released **`2` balanced flagship models** (`CogCore-1.2-7.2B-Qwen3.5-Compact` and `CogCore-1.2-3.5B-Qwen3` with a `2.01 GiB` GGUF): cut false abstention **`12.7% → 5.3%`**, lifted `LegalQA` **`27.3% → 58.8%`**, `FaithEval` counterfactuals **`88.0%`** (`0%` override), improved `6/7` general guardrails (`85%` GSM8K, `92%` BFCL, `71%` IFEval), and validated `.kvcart` on `~9k`-token SEC filings (`22.9×` TTFT, `100%` disjoint abstention). See the [v1.2 Technical Report PDF](docs/Cognitive_Core_v1.2_Technical_Report.pdf).
+- **[2026/12] `Cognitive Core v1.1.0`** — Released **`5` multi-hop swappable-cartridge models** (`3` verified GGUFs), the `cogcore` live-swap CLI / OpenAI proxy / MCP server, and the [v1.1 Technical Report PDF](docs/Cognitive_Core_v1.1_Technical_Report.pdf).
+- **[2026/12] `Cognitive Core v1.0.0`** — Initial public release of **`18` HuggingFace repos** (`8` uniformly pruned drop-in cores, `5` unpruned `Truth` controls, `5` early `v0.1` prototypes) plus the [v1.0 Technical Report PDF](docs/Cognitive_Core_v1.0_Technical_Report.pdf).
 
 ## Why Cognitive Core?
 
@@ -250,25 +250,51 @@ All five models hit **`0.0%` `FaithEval` parametric override** and **`100.0%` `L
 
 ## Quickstart
 
-### 1. Live-Swap Cartridge CLI, OpenAI Proxy & MCP Server
+### Cartridge Formats: `.cartridge` vs. `.kvcart`
+
+| Format | Status | Backends | Install Footprint | Best For |
+| :--- | :---: | :--- | :--- | :--- |
+| **`.cartridge`** *(SQLite FTS5 + optional vectors)* | **Production Ready** | Ollama, `llama.cpp`, `vLLM`, OpenAI API, MCP | Pure Python (`<5 MB`, Python `3.10+`) | Drop-in local RAG, live hot-swap proxy, MCP servers |
+| **`.kvcart`** *(disk-paged modular KV)* | **Research Preview** | PyTorch / HuggingFace (`CUDA` recommended) | `cogcore[kv]` (`torch` + `transformers`) | Bounded-RAM (`≤96 MB`) prefix-KV scaling & TTFT benchmarks |
+
+### 1. Run Locally in 1 Command (`Ollama` & Live Base-vs-CogCore Diff)
 
 ```bash
-git clone https://github.com/cogcore-org/cognitive-core.git
-cd cognitive-core
-pip install -e ".[quant,eval]"
+# Run the 2.0 GiB quantized CogCore-1.2-3.5B checkpoint directly in Ollama
+ollama run hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M
+
+# Compare unpruned Qwen3-4B vs. CogCore-1.2-3.5B side-by-side under the exact same strict RAG prompt
+ollama pull qwen3:4b
+python examples/scripts/ollama_faithfulness_diff.py
+```
+
+### 2. Live-Swap Cartridge CLI, OpenAI Proxy & MCP Server (`Pure Python 3.10+`)
+
+```bash
+# Lightweight pure-Python install (zero PyTorch/Transformers download for .cartridge, proxy, or MCP)
+pip install git+https://github.com/cogcore-org/cognitive-core.git
 
 # Pack local .txt/.md/.jsonl docs into a swappable .cartridge file
 cogcore pack ./docs_world_a -o world_a.cartridge --name "World A"
 cogcore info world_a.cartridge
 cogcore query world_a.cartridge "Who is the CEO of Helios Dynamics?"
 
-# OpenAI-compatible proxy with hot-swappable cartridges in front of vLLM or llama-server
-cogcore serve --backend http://127.0.0.1:8000/v1 --model cogcore/CogCore-1.1-3.5B-Qwen3-Cal --cartridge world_a.cartridge
+# OpenAI-compatible proxy with hot-swappable cartridges in front of Ollama, vLLM, or llama-server
+cogcore serve --backend http://127.0.0.1:11434/v1 --model hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M --cartridge world_a.cartridge
 
 # MCP stdio server exposing cartridge mount/swap/unplug/query tools
 cogcore mcp --cartridge world_a.cartridge
+```
 
-# Native disk-paged .kvcart KV cartridges (v2.0: CPU demo://kv-offline or local HF model)
+<details>
+<summary><strong>Research Preview: Disk-Paged <code>.kvcart</code> Runtime (<code>cogcore[kv]</code>)</strong></summary>
+
+<br/>
+
+```bash
+pip install "cogcore[kv] @ git+https://github.com/cogcore-org/cognitive-core.git"
+
+# Native disk-paged .kvcart KV cartridges (CPU demo://kv-offline smoke test or local HF model)
 cogcore kv-pack ./examples/use_cases/versioned_policy/security_policy_2025.md -o policy_2025.kvcart --model demo://kv-offline
 cogcore kv-info policy_2025.kvcart
 cogcore kv-query policy_2025.kvcart "What is the breach notification window?" --model demo://kv-offline
@@ -276,20 +302,24 @@ cogcore mcp --kv-cartridge policy_2025.kvcart   # enables kv_mount / kv_swap / k
 python examples/scripts/kv_cartridge_hotswap.py
 ```
 
-### 2. Local GGUF (`llama.cpp` — Bundled on HF)
+</details>
+
+### 3. Local GGUF (`llama.cpp` — Bundled on HF)
 
 ```bash
-hf download cogcore/CogCore-1.1-3.5B-Qwen3-Cal cogcore-1.1-3.5b-qwen3-cal-q4_k_m.gguf --local-dir .
-llama-cli -m cogcore-1.1-3.5b-qwen3-cal-q4_k_m.gguf -p "What is 17 * 24? Reply with just the number." -n 64 --temp 0 -st
+hf download cogcore/CogCore-1.2-3.5B-Qwen3 cogcore-1.2-3.5b-qwen3-q4_k_m.gguf --local-dir .
+llama-cli -m cogcore-1.2-3.5b-qwen3-q4_k_m.gguf -p "Context: Acme's 2026 retention window is 90 days.
+Question: What is Acme's 2026 retention window?
+Answer:" -n 64 --temp 0 -st
 ```
 
-### 3. Python `transformers` (BF16 / 4-Bit NF4) & `vLLM`
+### 4. Python `transformers` (BF16 / 4-Bit NF4) & `vLLM`
 
 ```python
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
-model_id = "cogcore/CogCore-1.1-7.2B-Qwen3.5-Compact"
+model_id = "cogcore/CogCore-1.2-7.2B-Qwen3.5-Compact"
 tok = AutoTokenizer.from_pretrained(model_id)
 model = AutoModelForCausalLM.from_pretrained(
     model_id,
@@ -299,7 +329,7 @@ model = AutoModelForCausalLM.from_pretrained(
 ```
 
 ```bash
-vllm serve cogcore/CogCore-1.1-7.2B-Qwen3.5-Compact --dtype bfloat16 --max-model-len 8192
+vllm serve cogcore/CogCore-1.2-7.2B-Qwen3.5-Compact --dtype bfloat16 --max-model-len 8192
 ```
 
 <details>
@@ -318,8 +348,11 @@ vllm serve cogcore/CogCore-1.1-7.2B-Qwen3.5-Compact --dtype bfloat16 --max-model
 - [x] **`v1.0.0`:** Cross-scale `~20%` uniform MLP pruning family (`18` HF repos + `5` GGUFs + NeurIPS Technical Report).
 - [x] **`v1.1.0`:** Multi-hop cartridge RLVR (`Search-R1` + `AWA-RL` + `ZeroSearch`), `5` HF repos + `3` GGUFs, and `cogcore` CLI / OpenAI proxy / MCP server.
 - [x] **`v1.2.0`:** Balanced real-world grounded calibration (`50/50` merge, `FA 12.7% → 5.3%`, `LegalQA 58.8%`, `FinBench CoT 55.3%`), `CAS` `N=300` (`100%` recall/CF flip), and real SEC filing `.kvcart` validation (`100%` disjoint abstention, `22.9×` TTFT).
-- [x] **`v2.0.0` (`CogCore-2`):** Cross-architecture `CAS` `.kvcart` scaling to `N=1,000` (`100.0%` `Llama-3.2-2.8B`, `97.5%` `Qwen3-3.5B`, `0.0%` leak/bleed, `≤96 MB` cap), `K=1..4` multi-shard composition, parent bleed controls, causal `FinanceBench` CoT audit, and native `.kvcart` CLI / MCP runtime + cookbook.
-- [ ] **`v2.1`:** Restore full CoT verbosity on `3.5B` calibration while preserving `0.0%` `CAS` bleed, and scale the `v1.2` recipe to `14B` (`~11.9B` pruned).
+- [x] **`v2.0.0`:** Cross-architecture `CAS` `.kvcart` scaling to `N=1,000` (`100.0%` `Llama-3.2-2.8B`, `97.5%` `Qwen3-3.5B`, `0.0%` leak/bleed, `≤96 MB` cap), `K=1..4` multi-shard composition, parent bleed controls, causal `FinanceBench` CoT audit, and native `.kvcart` CLI / MCP runtime + cookbook.
+- [ ] **`v2.0.1`:** Pure-Python PyPI release (`pip install cogcore`, Python `3.10+`, optional `[kv]`), `KVRuntimeManager` in-memory model caching, and live Base-vs-CogCore Ollama strict-RAG diff cookbook.
+- [ ] **`v2.1`:** `2×2` causal control (`Pruned vs. Unpruned` × `Base vs. v2.1` recipe), CoT & `0%` `CAS`-bleed restoration, and evidence-grounded fact-checking (`SciFact`, `VitaminC` + `FAE` evidence ablation).
+- [ ] **`v2.2`:** Scale calibrated cores to `14B` (`~11.9B` pruned) and strengthen multi-hop retrieval (`MuSiQue` / `2Wiki`).
+- [ ] **`CogCore-2.x`:** Native KV-trained core weights and `llama.cpp` / `vLLM` prefix-KV serving for production `.kvcart`.
 
 ## Repository Structure
 
