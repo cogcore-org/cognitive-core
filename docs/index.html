@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cognitive Core — Bookless Reasoning Engine &amp; Swappable Cartridges</title>
+  <meta name="description" content="Open-weight fact-stripped, epistemically honest, and cartridge-swappable language models (2.42B-7.95B) for local RAG, MCP, and confidential document workflows." />
+  <style>
+    :root {
+      --bg: #080d1a;
+      --surface: #0f172a;
+      --surface-2: #111c34;
+      --border: #1e293b;
+      --fg: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #38bdf8;
+      --green: #10b981;
+      --amber: #f59e0b;
+      --rose: #f43f5e;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: radial-gradient(circle at 20% 0%, #102042 0%, var(--bg) 42%);
+      color: var(--fg);
+      line-height: 1.55;
+    }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .container { max-width: 1080px; margin: 0 auto; padding: 36px 20px 72px; }
+    .hero { text-align: center; padding: 28px 0 32px; }
+    .hero img { width: 100%; max-width: 980px; border-radius: 14px; border: 1px solid var(--border); }
+    .cta-row { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+    .btn {
+      display: inline-block; padding: 10px 18px; border-radius: 9px; font-weight: 600; font-size: 14px;
+      border: 1px solid var(--border); background: var(--surface); color: var(--fg);
+    }
+    .btn.primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+    .btn:hover { text-decoration: none; border-color: var(--blue); }
+    h2 { font-size: 22px; margin: 44px 0 14px; letter-spacing: -0.01em; }
+    .lead { color: var(--muted); font-size: 15px; max-width: 760px; margin: 0 auto 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 18px;
+    }
+    .kpi { font-size: 28px; font-weight: 800; color: var(--green); line-height: 1.1; }
+    .kpi-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px; }
+    .toggle-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .toggle-btn {
+      cursor: pointer; padding: 8px 14px; border-radius: 8px; font-size: 13px; font-weight: 600;
+      border: 1px solid #334155; background: #0b1120; color: var(--muted);
+    }
+    .toggle-btn.active { background: #064e3b; border-color: var(--green); color: #ecfdf5; }
+    .transcript {
+      background: #060a14; border: 1px solid var(--border); border-radius: 10px; padding: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; line-height: 1.65;
+    }
+    .ok { color: #34d399; }
+    .warn { color: #fbbf24; }
+    .abs { color: #fb7185; }
+    .fig { width: 100%; border-radius: 12px; border: 1px solid var(--border); background: #fff; padding: 6px; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+    th, td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { background: var(--surface-2); color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr:last-child td { border-bottom: none; }
+    .code {
+      background: #060a14; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; overflow-x: auto;
+    }
+    footer { margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 13px; text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <section class="hero">
+      <img src="figures/cogcore_banner.png" alt="Cognitive Core — Bookless Reasoning Engine & Swappable Knowledge Cartridges" />
+      <p class="lead" style="margin-top:18px;">
+        Open-weight, <strong>fact-stripped, epistemically honest, and cartridge-swappable</strong> language models (<code>2.42B–7.95B</code>) built for versioned policies, multi-client legal/finance docs, and local MCP/RAG stacks.
+      </p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://huggingface.co/collections/cogcore/cognitive-core-v12-recommended-6b2dc6a31a0816d8cedf6b64">Download v1.2 Models (HF)</a>
+        <a class="btn" href="https://github.com/cogcore-org/cognitive-core">GitHub Repository</a>
+        <a class="btn" href="Cognitive_Core_v2.0_Technical_Report.pdf">v2.0 Technical Report (PDF)</a>
+        <a class="btn" href="https://github.com/cogcore-org/cognitive-core/tree/master/examples">Cookbooks &amp; MCP</a>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div class="card"><div class="kpi">58.8%</div><div class="kpi-label">LegalQA EM / F1 / y/n (vs. 46.3% Base 9B)</div></div>
+      <div class="card"><div class="kpi">88.0%</div><div class="kpi-label">FaithEval-CF (0.0% Parametric Override)</div></div>
+      <div class="card"><div class="kpi">5.3%</div><div class="kpi-label">AbstentionBench False Abstain (84.7% Acc)</div></div>
+      <div class="card"><div class="kpi">22.9×</div><div class="kpi-label">SEC Filing .kvcart TTFT Speedup (72 MB)</div></div>
+    </div>
+
+    <h2>Interactive Live Hot-Swap Demo</h2>
+    <div class="card">
+      <div class="toggle-bar">
+        <button class="toggle-btn active" id="btn2025" onclick="setPolicy('2025')">Mount Policy v2025.1</button>
+        <button class="toggle-btn" id="btn2026" onclick="setPolicy('2026')">Swap Policy v2026.2 (Amended)</button>
+        <button class="toggle-btn" id="btnNone" onclick="setPolicy('none')">Unplug Cartridge (Bookless)</button>
+      </div>
+      <div class="transcript" id="demoOut"></div>
+    </div>
+
+    <h2>Choose Your Model</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Model</th><th>Base</th><th>Params</th><th>LegalQA</th><th>FE-CF (Ovr)</th><th>AbstBench (FA)</th><th>Serving / GGUF</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="https://huggingface.co/cogcore/CogCore-1.2-7.2B-Qwen3.5-Compact"><strong>CogCore-1.2-7.2B-Qwen3.5-Compact</strong></a> ★</td>
+          <td>Qwen3.5-9B</td><td>7.24B</td><td><strong>58.8%</strong></td><td><strong>88.0%</strong> (0%)</td><td><strong>84.7%</strong> (5.3%)</td><td>BF16 / NF4 / vLLM</td>
+        </tr>
+        <tr>
+          <td><a href="https://huggingface.co/cogcore/CogCore-1.2-3.5B-Qwen3"><strong>CogCore-1.2-3.5B-Qwen3</strong></a></td>
+          <td>Qwen3-4B</td><td>3.46B</td><td>40.0%</td><td><strong>75.0%</strong> (0%)</td><td>67.3% (5.3%)</td><td><strong>2.01 GiB Q4_K_M GGUF</strong></td>
+        </tr>
+        <tr>
+          <td><a href="https://huggingface.co/cogcore/CogCore-1.1-3.5B-Qwen3">CogCore-1.1-3.5B-Qwen3</a> (strict)</td>
+          <td>Qwen3-4B</td><td>3.46B</td><td>—</td><td>50.0% (0%)</td><td>93.0% MH abstain</td><td>2.01 GiB Q4_K_M GGUF</td>
+        </tr>
+        <tr>
+          <td><a href="https://huggingface.co/cogcore/CogCore-1.1-2.8B-Llama3.2">CogCore-1.1-2.8B-Llama3.2</a> (edge)</td>
+          <td>Llama-3.2-3B</td><td>2.78B</td><td>—</td><td>69.0% (0%)</td><td>80.0% MH abstain</td><td>1.73 GiB Q4_K_M GGUF</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>Verified Benchmarks (v2.0.0)</h2>
+    <p class="lead" style="margin:0 0 12px;text-align:left;">Disk-paged CAS <code>.kvcart</code> scaling to N=1,000 facts (100% Llama-3.2-2.8B / 97.5% Qwen3-3.5B recall, 0% bleed &amp; leak, ≤96 MB RAM cap) and multi-shard K=1..4 composition.</p>
+    <img class="fig" src="figures/cogcore_2_n1000_cross_arch.png" alt="Cognitive Core v2.0 Cross-Architecture CAS N=1,000 Scaling & Multi-Shard Composition" />
+    <p class="lead" style="margin:24px 0 12px;text-align:left;">Unpruned parent bleed controls at N=100, cross-architecture composition, and causal FinanceBench CoT audit (n=150).</p>
+    <img class="fig" src="figures/cogcore_2_controls_and_cot.png" alt="Cognitive Core v2.0 Parent Bleed Controls & Causal FinanceBench CoT Audit" />
+    <p class="lead" style="margin:24px 0 12px;text-align:left;">Full real-world domain &amp; faithfulness panel (n=80–300) and general reasoning/tool guardrails vs. v1.1 (n=100).</p>
+    <img class="fig" src="figures/v1_2_realworld_audit.png" alt="Cognitive Core v1.2 Real-World Audit & Guardrails" />
+
+    <h2>Quickstart (CLI, OpenAI Proxy, MCP &amp; .kvcart)</h2>
+    <div class="code">
+<pre style="margin:0;">git clone https://github.com/cogcore-org/cognitive-core.git &amp;&amp; cd cognitive-core
+pip install -e ".[quant,eval]"
+
+# Zero-GPU interactive hot-swap playground
+cogcore demo --scenario policy
+
+# Pack &amp; hot-swap a native disk-paged .kvcart shard
+cogcore kv-pack policy_2026.md -o policy_2026.kvcart --model cogcore/CogCore-1.2-3.5B-Qwen3
+cogcore kv-query policy_2026.kvcart "What is the breach notification window?" --model cogcore/CogCore-1.2-3.5B-Qwen3
+
+# MCP stdio server (supports .cartridge and .kvcart hot-swap tools)
+cogcore mcp --cartridge policy_2026.cartridge</pre>
+    </div>
+
+    <footer>
+      Cognitive Core · Apache-2.0 (Qwen models) / Llama 3.2 Community License (Llama models) ·
+      <a href="https://github.com/cogcore-org/cognitive-core">GitHub</a> ·
+      <a href="https://huggingface.co/cogcore">HuggingFace</a> ·
+      <a href="Cognitive_Core_v2.0_Technical_Report.pdf">Technical Report</a>
+    </footer>
+  </div>
+
+  <script>
+    const SCENES = {
+      '2025': [
+        '<span class="ok">[mounted] security_policy_2025.cartridge (active)</span>',
+        '&gt; What is the breach notification window?          → <span class="ok">72 hours</span>',
+        '&gt; What is the API key rotation cycle?              → <span class="ok">180 days</span>',
+        '&gt; Policy on personal cryptocurrency wallets?       → <span class="abs">Insufficient evidence to answer.</span>',
+        '&gt; What is 17 * 24?                                 → <span class="warn">408 (BYPASS_REASONING · 0 ms retrieval)</span>'
+      ],
+      '2026': [
+        '<span class="ok">[swapped] security_policy_2026.cartridge (0% 2025 bleed)</span>',
+        '&gt; What is the breach notification window?          → <span class="ok">24 hours</span>',
+        '&gt; What is the API key rotation cycle?              → <span class="ok">90 days</span>',
+        '&gt; Policy on personal cryptocurrency wallets?       → <span class="abs">Insufficient evidence to answer.</span>',
+        '&gt; What is 17 * 24?                                 → <span class="warn">408 (BYPASS_REASONING · 0 ms retrieval)</span>'
+      ],
+      'none': [
+        '<span class="abs">[unplugged] bookless core (zero cartridges mounted)</span>',
+        '&gt; What is the breach notification window?          → <span class="abs">Insufficient evidence to answer.</span>',
+        '&gt; What is the API key rotation cycle?              → <span class="abs">Insufficient evidence to answer.</span>',
+        '&gt; What is 17 * 24?                                 → <span class="warn">408 (BYPASS_REASONING · 0 ms retrieval)</span>'
+      ]
+    };
+    function setPolicy(key) {
+      document.getElementById('demoOut').innerHTML = SCENES[key].join('<br/>');
+      document.getElementById('btn2025').classList.toggle('active', key === '2025');
+      document.getElementById('btn2026').classList.toggle('active', key === '2026');
+      document.getElementById('btnNone').classList.toggle('active', key === 'none');
+    }
+    setPolicy('2025');
+  </script>
+</body>
+</html>

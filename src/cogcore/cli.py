@@ -8,7 +8,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+from cogcore.memory.cas_cartridges import load_kv_cartridge_meta
 from cogcore.runtime.cartridge import CartridgeManager, inspect_cartridge, pack_cartridge, route_query
+from cogcore.runtime.kv_runtime import KVRuntimeManager, pack_kv_cartridge, query_kv_cartridge
 from cogcore.runtime.server import run_mcp_stdio, start_openai_proxy_server
 
 
@@ -164,12 +166,64 @@ def _cmd_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_kv_info(args: argparse.Namespace) -> int:
+    print(json.dumps(load_kv_cartridge_meta(args.kvcart).to_dict(), indent=2))
+    return 0
+
+
+def _cmd_kv_pack(args: argparse.Namespace) -> int:
+    qa_pairs = None
+    if args.qa_json:
+        raw = json.loads(Path(args.qa_json).expanduser().read_text(encoding="utf-8"))
+        qa_pairs = [(str(it["question"]), str(it["answer"])) for it in raw]
+    info = pack_kv_cartridge(
+        args.sources,
+        args.output,
+        args.model,
+        name=args.name or Path(args.output).stem,
+        domain=args.domain,
+        kv_tokens=args.tokens,
+        steps=args.steps,
+        lr=args.lr,
+        device=args.device,
+        qa_pairs=qa_pairs,
+    )
+    print(json.dumps(info, indent=2))
+    return 0
+
+
+def _cmd_kv_query(args: argparse.Namespace) -> int:
+    mgr = KVRuntimeManager(max_resident_mb=args.max_resident_mb, device="cpu")
+    target = Path(args.kvcart).expanduser()
+    if target.is_dir():
+        mgr.register_dir(target)
+    else:
+        mgr.register_kv(target)
+    res = query_kv_cartridge(
+        mgr,
+        args.query,
+        args.model,
+        max_new_tokens=args.max_new_tokens,
+        device=args.device,
+        top_k=args.top_k,
+    )
+    print(json.dumps(res, indent=2))
+    return 0
+
+
 def _cmd_mcp(args: argparse.Namespace) -> int:
     mgr = CartridgeManager()
+    kv_mgr = KVRuntimeManager(max_resident_mb=args.max_resident_mb, device="cpu")
     try:
         if args.cartridge:
             mgr.mount(args.cartridge)
-        run_mcp_stdio(mgr)
+        if args.kv_cartridge:
+            kp = Path(args.kv_cartridge).expanduser()
+            if kp.is_dir():
+                kv_mgr.register_dir(kp)
+            else:
+                kv_mgr.register_kv(kp)
+        run_mcp_stdio(mgr, kv_manager=kv_mgr)
     finally:
         mgr.close()
     return 0
@@ -213,9 +267,38 @@ def build_parser() -> argparse.ArgumentParser:
     p_serve.add_argument("--no-strict-abstain", action="store_true")
     p_serve.set_defaults(func=_cmd_serve)
 
-    p_mcp = sub.add_parser("mcp", help="Run MCP stdio server exposing cartridge hot-swap tools.")
+    p_mcp = sub.add_parser("mcp", help="Run MCP stdio server exposing cartridge & .kvcart hot-swap tools.")
     p_mcp.add_argument("--cartridge", default="", help="Optional initial .cartridge to mount.")
+    p_mcp.add_argument("--kv-cartridge", default="", help="Optional initial .kvcart file or directory to register.")
+    p_mcp.add_argument("--max-resident-mb", type=float, default=96.0)
     p_mcp.set_defaults(func=_cmd_mcp)
+
+    p_kvi = sub.add_parser("kv-info", help="Inspect a .kvcart modular KV cartridge sidecar.")
+    p_kvi.add_argument("kvcart", help="Path to .kvcart file.")
+    p_kvi.set_defaults(func=_cmd_kv_info)
+
+    p_kvp = sub.add_parser("kv-pack", help="Pack source documents into a self-studied .kvcart modular KV cartridge.")
+    p_kvp.add_argument("sources", nargs="+", help="Input files or directories.")
+    p_kvp.add_argument("-o", "--output", required=True, help="Output .kvcart file path.")
+    p_kvp.add_argument("--model", required=True, help="HuggingFace model ID, local path, or demo://kv-offline.")
+    p_kvp.add_argument("--name", default="", help="Human-readable cartridge title.")
+    p_kvp.add_argument("--domain", default="custom", help="Domain label for CAS routing.")
+    p_kvp.add_argument("--tokens", type=int, default=128, help="Compressed KV prefix length.")
+    p_kvp.add_argument("--steps", type=int, default=160, help="Self-study distillation steps.")
+    p_kvp.add_argument("--lr", type=float, default=1.5e-2)
+    p_kvp.add_argument("--device", default="auto")
+    p_kvp.add_argument("--qa-json", default="", help="Optional JSON list of {question, answer} pairs.")
+    p_kvp.set_defaults(func=_cmd_kv_pack)
+
+    p_kvq = sub.add_parser("kv-query", help="Route & query registered .kvcart shard(s) under a strict memory cap.")
+    p_kvq.add_argument("kvcart", help="Path to a .kvcart file or directory of shards.")
+    p_kvq.add_argument("query", help="User query text.")
+    p_kvq.add_argument("--model", required=True, help="HuggingFace model ID, local path, or demo://kv-offline.")
+    p_kvq.add_argument("--max-resident-mb", type=float, default=96.0)
+    p_kvq.add_argument("--top-k", type=int, default=1)
+    p_kvq.add_argument("--max-new-tokens", type=int, default=64)
+    p_kvq.add_argument("--device", default="auto")
+    p_kvq.set_defaults(func=_cmd_kv_query)
 
     p_demo = sub.add_parser("demo", help="Launch interactive Hot-Swap Web Playground (versioned policy or multi-client legal).")
     p_demo.add_argument("--scenario", choices=("policy", "legal"), default="policy", help="Default document pair.")

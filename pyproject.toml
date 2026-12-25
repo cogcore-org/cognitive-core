@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "cogcore"
-version = "1.2.0"
+version = "2.0.0"
 description = "Cognitive Core: Fact-stripped, epistemically honest, and cartridge-swappable language models with live-swap CLI, OpenAI proxy, and MCP server."
 readme = "README.md"
 license = "Apache-2.0"
@@ -21,7 +21,7 @@ dependencies = [
 [project.urls]
 Homepage = "https://huggingface.co/cogcore"
 Repository = "https://github.com/cogcore-org/cognitive-core"
-Documentation = "https://github.com/cogcore-org/cognitive-core/blob/v1.2.0/docs/Cognitive_Core_v1.2_Technical_Report.pdf"
+Documentation = "https://github.com/cogcore-org/cognitive-core/blob/v2.0.0/docs/Cognitive_Core_v2.0_Technical_Report.pdf"
 Models = "https://huggingface.co/cogcore"
 
 [project.optional-dependencies]

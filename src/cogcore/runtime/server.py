@@ -16,6 +16,7 @@ from typing import Any, TextIO
 
 from cogcore.memory.fts_index import SearchResult
 from cogcore.runtime.cartridge import ABSTAIN_TEXT, CartridgeManager, route_query
+from cogcore.runtime.kv_runtime import KVRuntimeManager
 
 _GROUNDING_SYSTEM_PROMPT = (
     "Answer the question concisely using ONLY the provided context. "
@@ -484,8 +485,50 @@ _MCP_TOOLS: list[dict[str, Any]] = [
     },
 ]
 
+_KV_MCP_TOOLS: list[dict[str, Any]] = [
+    {
+        "name": "kv_mount",
+        "description": "Register and page a disk-backed modular .kvcart KV cartridge under the resident memory cap.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"path": {"type": "string", "description": "Path to the .kvcart file."}},
+            "required": ["path"],
+        },
+    },
+    {
+        "name": "kv_swap",
+        "description": "Atomically evict resident .kvcart state(s) and mount a replacement .kvcart shard.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string", "description": "Path to the replacement .kvcart file."},
+                "old_id": {"type": "string", "description": "Optional old cartridge_id to unplug first."},
+            },
+            "required": ["path"],
+        },
+    },
+    {
+        "name": "kv_unplug",
+        "description": "Unregister and evict a .kvcart shard (or all shards if cartridge_id is omitted).",
+        "inputSchema": {
+            "type": "object",
+            "properties": {"cartridge_id": {"type": "string", "description": "Optional shard ID to unplug."}},
+        },
+    },
+    {
+        "name": "kv_status",
+        "description": "Return registered .kvcart catalog, resident LRU pages, hits/misses/evictions, and swap count.",
+        "inputSchema": {"type": "object", "properties": {}},
+    },
+]
 
-def _handle_mcp_request(manager: CartridgeManager, req: dict[str, Any]) -> dict[str, Any] | None:
+
+def _handle_mcp_request(
+    manager: CartridgeManager,
+    req: dict[str, Any],
+    *,
+    kv_manager: KVRuntimeManager | None = None,
+) -> dict[str, Any] | None:
     req_id = req.get("id")
     method = req.get("method", "")
     params = req.get("params") or {}
@@ -505,7 +548,8 @@ def _handle_mcp_request(manager: CartridgeManager, req: dict[str, Any]) -> dict[
         }
 
     if method == "tools/list":
-        return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": _MCP_TOOLS}}
+        tools = _MCP_TOOLS + (_KV_MCP_TOOLS if kv_manager is not None else [])
+        return {"jsonrpc": "2.0", "id": req_id, "result": {"tools": tools}}
 
     if method == "tools/call":
         name = str(params.get("name", ""))
@@ -520,6 +564,20 @@ def _handle_mcp_request(manager: CartridgeManager, req: dict[str, Any]) -> dict[
             elif name == "query_cartridge":
                 hits = manager.query(str(args["query"]), top_k=int(args.get("top_k", 4)))
                 data = {"hits": _hits_to_json(hits)}
+            elif name in {"kv_mount", "kv_swap", "kv_unplug", "kv_status"}:
+                if kv_manager is None:
+                    raise RuntimeError("KV runtime manager is not enabled on this MCP server.")
+                if name == "kv_mount":
+                    meta = kv_manager.register_kv(str(args["path"]))
+                    kv_manager.budget.fetch([meta["cartridge_id"]])
+                    data = {"mounted": meta, "budget": kv_manager.budget.stats()}
+                elif name == "kv_swap":
+                    data = kv_manager.swap_kv(str(args["path"]), old_id=args.get("old_id"))
+                elif name == "kv_unplug":
+                    cid = args.get("cartridge_id")
+                    data = kv_manager.unplug(str(cid)) if cid else kv_manager.unplug_all()
+                else:
+                    data = kv_manager.status()
             else:
                 return {
                     "jsonrpc": "2.0",
@@ -554,10 +612,11 @@ def _handle_mcp_request(manager: CartridgeManager, req: dict[str, Any]) -> dict[
 def run_mcp_stdio(
     manager: CartridgeManager,
     *,
+    kv_manager: KVRuntimeManager | None = None,
     stdin: TextIO | None = None,
     stdout: TextIO | None = None,
 ) -> None:
-    """Serve MCP JSON-RPC 2.0 cartridge tools over stdio."""
+    """Serve MCP JSON-RPC 2.0 cartridge & .kvcart tools over stdio."""
     in_stream = stdin if stdin is not None else sys.stdin
     out_stream = stdout if stdout is not None else sys.stdout
     for line in in_stream:
@@ -571,7 +630,7 @@ def run_mcp_stdio(
             out_stream.write(json.dumps(err) + "\n")
             out_stream.flush()
             continue
-        resp = _handle_mcp_request(manager, req)
+        resp = _handle_mcp_request(manager, req, kv_manager=kv_manager)
         if resp is not None:
             out_stream.write(json.dumps(resp) + "\n")
             out_stream.flush()

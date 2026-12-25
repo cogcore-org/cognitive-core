@@ -5,10 +5,10 @@
 <br/>
 
 <p align="center">
-  <a href="https://github.com/cogcore-org/cognitive-core/releases/tag/v1.2.0"><img src="https://img.shields.io/badge/Release-v1.2.0-0EA5E9?style=flat-square&logo=github" alt="Release v1.2.0" /></a>
+  <a href="https://github.com/cogcore-org/cognitive-core/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/Release-v2.0.0-0EA5E9?style=flat-square&logo=github" alt="Release v2.0.0" /></a>
   <a href="https://huggingface.co/cogcore"><img src="https://img.shields.io/badge/HuggingFace-25%20Models-F97316?style=flat-square&logo=huggingface&logoColor=white" alt="HuggingFace Models" /></a>
-  <a href="docs/Cognitive_Core_v1.2_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v1.2%20PDF-DC2626?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="v1.2 Technical Report PDF" /></a>
-  <a href="docs/Cognitive_Core_v1.1_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v1.1%20PDF-64748B?style=flat-square" alt="v1.1 Technical Report PDF" /></a>
+  <a href="docs/Cognitive_Core_v2.0_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v2.0%20PDF-DC2626?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="v2.0 Technical Report PDF" /></a>
+  <a href="docs/Cognitive_Core_v1.2_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v1.2%20PDF-64748B?style=flat-square" alt="v1.2 Technical Report PDF" /></a>
   <a href="https://github.com/cogcore-org/cognitive-core/actions/workflows/ci.yml"><img src="https://github.com/cogcore-org/cognitive-core/actions/workflows/ci.yml/badge.svg" alt="CPU CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0%20%7C%20Llama--3.2-EAB308?style=flat-square" alt="License" /></a>
 </p>
@@ -34,6 +34,7 @@ Instead of spending dense MLP parameters memorizing stale encyclopedic trivia th
 
 ## News
 
+- **[2026/12] `Cognitive Core v2.0.0`** — Completed cross-architecture disk-paged modular KV scaling (**`CAS` `.kvcart` `N=1,000`**, `100` shards on disk, `≤96 MB` RAM cap): **`100.0%` recall / `100.0%` CF flip / `0.0%` leak & bleed** on `Llama-3.2-2.8B` (`28 MB` res., `15.5 ms` fetch) and **`97.5%` recall / `90.0%` CF flip / `0.0%` leak & bleed** on `Qwen3-3.5B` (`36 MB` res., `22.4 ms` fetch). Replicated distractor-mixed multi-shard composition (`K=2: +23.3 pts` Qwen3, `+20.0 pts` Llama-3.2; **`100.0%` disjoint OOD abstain** across `K=1..4`). Shipped native **`.kvcart` CLI (`kv-pack`, `kv-info`, `kv-query`), opt-in MCP tools (`kv_mount`, `kv_swap`, `kv_unplug`, `kv_status`), and runnable cookbook** (`121/121` tests green), verified live `2025 → 2026` policy hot-swaps on both families, and published full parent controls + causal `FinanceBench` CoT audit + honest negative results in the [v2.0 Technical Report PDF](docs/Cognitive_Core_v2.0_Technical_Report.pdf).
 - **[2026/12] `Cognitive Core v1.2.0`** — Released **`2` balanced real-world flagship models** (`CogCore-1.2-7.2B-Qwen3.5-Compact` and `CogCore-1.2-3.5B-Qwen3` with verified `2.01 GiB` `Q4_K_M.gguf`), slashing false abstention **`12.7% → 5.3%`** (`84.7%` `AbstentionBench`), lifting `LegalQA` **`27.3% → 58.8%` F1**, `FaithEval-CF` **`88.0%`** (`0%` ovr), `FinanceBench` **`55.3%`** (CoT prompt), beating `v1.1` on `6/7` guardrails (`85%` `GSM8K`, `92%` `BFCL`, `71%` `IFEval`), hitting **`100.0%` `CAS` recall/CF flip at `N=300`**, and proving **`50.0%` acc / `100.0%` disjoint abstention / `22.9×` TTFT** on real `~9k`-token SEC filings with `.kvcart`! See the [v1.2 Technical Report PDF](docs/Cognitive_Core_v1.2_Technical_Report.pdf).
 - **[2026/12] `Cognitive Core v1.1.0`** — Released **`5` multi-hop swappable-cartridge models** (`CogCore-1.1-*`) with **`3` verified `Q4_K_M.gguf` binaries**, the **`cogcore` live-swap CLI / OpenAI proxy / MCP server**, the [v1.1 Technical Report PDF](docs/Cognitive_Core_v1.1_Technical_Report.pdf), and a preliminary **`CogCore-2` (`CAS`)** disk-paged modular KV breakthrough (`95.0%` recall at `N=100`, `96 MB` resident cap).
 - **[2026/12] `Cognitive Core v1.0.0`** — Initial public release of **`18` HuggingFace repositories** (`8` uniformly pruned `128`-aligned drop-in cores, `5` unpruned Truth-calibrated baselines, and `5` early `v0.1` non-uniform prototypes) plus the [v1.0 Technical Report PDF](docs/Cognitive_Core_v1.0_Technical_Report.pdf).
@@ -45,7 +46,7 @@ Instead of spending dense MLP parameters memorizing stale encyclopedic trivia th
 | **Fact-Stripped Drop-In Cores** | Uniform `128`-aligned MLP width pruning (`~20%–38%`) + forward-KL healing | Slashes closed-book trivia (`1%–13%` TQA, `0%–10%` NQ) with zero custom loader code |
 | **Residual-Trivia → Override Law** | Physical trivia eviction + `Search-R1` loss masking + `AWA-RL` abstention (`RA-F1`) | `CogCore-1.1-7.2B-Compact` (`4%/2%` trivia) beats heavier `7.9B` & unpruned `4B` AWA-RL (`47.0%` RA-F1, `84%` FE-CF, `0%` FE override) |
 | **Controllable Honesty-Recall Dial** | Annealed `AWA-RL` courage schedule on identical `3.5B` weights | Tune from strict **`1.0%` override / `93.0%` abstain** to calibrated **`44.0%` RA-F1 / `14.0%` FA / `86%` GSM8K** |
-| **Disk-Paged Modular KV (`v2` Preview)** | `CAS` `.kvcart` shards rotated NVMe ↔ VRAM behind a `3`-way router | Breaks `v1.0` KV cliff: **`93.3% / 95.0%`** recall (`N=30 / 100`), **`100% / 90%` CF hot-swap**, **`0.0%` bleed/leak** under `96 MB` cap |
+| **Disk-Paged Modular KV (`v2.0`)** | `CAS` `.kvcart` shards rotated NVMe ↔ VRAM behind a `3`-way router + CLI/MCP runtime | Scales to **`N=1,000` (`100` shards)**: **`100.0%` / `97.5%` recall**, **`0.0%` leak/bleed**, `28–36 MB` res. (`15.5–22.4 ms` fetch), **`+20–23 pts`** `K=2` composition |
 
 ## Architecture
 
@@ -155,16 +156,39 @@ All five models hit **`0.0%` `FaithEval` parametric override** and **`100.0%` `L
 - **Balanced enterprise wins over unpruned `Qwen3.5-9B` and `v1.1`:** Cuts false abstention **`12.7% → 5.3%`** (`84.7%` `AbstentionBench`), lifts `LegalQA` **`58.8%` EM/F1/y/n** (`+31.5` F1 vs. `v1.1`), `FaithEval-CF` **`88.0%`**, `ClashEval` **`40.0%`**, `PubMedQA` **`77.0%`**, `MH RA-F1` **`48.7%`**, and improves **`6/7` general guardrails** (`IFEval +6`, `MMLU-R +6`, `BFCL +3`, `ARC-C +3`, `GSM8K +1`, `MBPP +1`).
 - **Honest prompt caveat (`FinanceBench`):** Terse default prompting outputs `~6` tokens (`25.3%`); adding a single-line step-by-step calculation prompt jumps `CogCore-1.2-7.2B-Compact` to **`55.3%`** (`+30.0 pts`, beating Base `9B`'s `50.7%` default).
 
-### Disk-Paged Modular KV Cartridges (`CAS` `N=300` & Real Long-Doc SEC Filings)
+### Disk-Paged Modular KV Cartridges (`CogCore-2.0`: `N=1,000`, Multi-Shard & Controls)
+
+<p align="center">
+  <img src="docs/figures/cogcore_2_n1000_cross_arch.png" width="100%" alt="Cognitive Core v2.0 — Cross-Architecture CAS N=1,000 Scaling and Multi-Shard Composition" />
+  <br/>
+  <em>CAS 10-fact shards scaled to N=1,000 under 96 MB cap across Llama-3.2-2.8B and Qwen3-3.5B (left) and simultaneous K=1..4 multi-shard composition (right).</em>
+</p>
+
+<p align="center">
+  <img src="docs/figures/cogcore_2_controls_and_cot.png" width="100%" alt="Cognitive Core v2.0 — Parent Bleed Controls, Cross-Arch Composition, and Causal FinanceBench CoT Audit" />
+  <br/>
+  <em>Unpruned parent bleed controls at N=100 (left), cross-arch multi-shard composition (center), and causal FinanceBench CoT progression (right).</em>
+</p>
+
+- **Cross-architecture `N=1,000` under `96 MB` RAM cap:** `CogCore-1.1-2.8B-Llama3.2` hits **`100.0%` recall (`40/40`) / `100.0%` CF flip / `0.0%` bleed & leak** (`28 MB` res., `15.5 ms` fetch); `CogCore-1-3.5B-Qwen3` hits **`97.5%` recall (`29.5×` vs. `v1.0`'s `3.3%` monolithic KV cliff) / `90.0%` CF flip / `0.0%` bleed & leak** (`36 MB` res., `22.4 ms` fetch).
+- **Multi-shard composition & live policy hot-swap:** Distractor-mixed `CAS` lifts `K=2` by **`+23.3 pts`** (`Qwen3-3.5B`: `60.0% vs 36.7%`) and **`+20.0 pts`** (`Llama-3.2-2.8B`: `66.7% vs 46.7%`) with **`100.0%` disjoint OOD abstention** across all `K=1..4`. Live `2025 → 2026` Markdown security policy `.kvcart` hot-swap replicates cleanly on both families (`18 MB` / `14 MB` resident).
+- **Honest controls & negative findings:** At `N=100`, unpruned parents show **`13.3%` (`Qwen3-4B`)** and **`3.3%` (`Llama-3.2-3B`)** bleed vs. **`0.0%`** on `v1.0-3.5B` and `v1.1-2.8B`, while lower-abstention **`v1.2-3.5B`** regresses to **`16.7%` bleed**. On `FinanceBench` CoT (`n=150`), causal ablation (`Base 66.7% → v1.0 58.7% → v1.1-Cal 61.3% → v1.2b Clean 51.3% → v1.2 44.0%`) isolates terse short-span SFT (not pruning). Single-pass amortized Perceiver KV compaction hit `0.0%` at `600` steps and was terminated cleanly at Phase 0.
+
+<details>
+<summary><strong><code>v1.2</code> <code>CAS</code> <code>N=300</code> &amp; Real Long-Doc SEC Filing <code>.kvcart</code> Baseline</strong></summary>
+
+<br/>
 
 <p align="center">
   <img src="docs/figures/v1_2_cas_and_longdoc.png" width="100%" alt="Disk-Paged CAS .kvcart Scaling & Real Long-Doc Benchmark" />
   <br/>
-  <em>CAS 10-fact shards under 96 MB cap (left) and real ~9k-token SEC filing manuals comparing ICL, Text RAG, Prefix KV, and .kvcart (right).</em>
+  <em>Earlier v1.2 milestone: CAS 10-fact shards at N=300 under 96 MB cap (left) and real ~9k-token SEC filing manuals comparing ICL, Text RAG, Prefix KV, and .kvcart (right).</em>
 </p>
 
 - **Exact `N=300` recall under `96 MB` cap:** `10`-fact `CAS` `.kvcart` shards hit **`100.0%` recall**, **`100.0%` CF flip**, **`0.0%` old leak**, and **`3.3%` bleed** (`18.1 ms` route+NVMe fetch).
 - **Real long-doc speedup with `100.0%` disjoint abstention:** On `~9.3k`-token SEC filings (`n=12`, strictly disjoint missing-clause eval), self-studied `72 MB` `.kvcart` on `CogCore-1.1-3.5B-Cal` hits **`50.0%` acc** (`2×` unpruned `Qwen3-4B`), **`100.0%` disjoint OOD abstention**, **`50.0%` CF flip (`0%` leak)**, and **`22.9×` TTFT speedup** vs. full-context ICL.
+
+</details>
 
 <details>
 <summary><strong>Multi-Hop Swappable Cartridges (<code>CogCore-1.1</code>, <code>n=400</code>)</strong></summary>
@@ -243,6 +267,13 @@ cogcore serve --backend http://127.0.0.1:8000/v1 --model cogcore/CogCore-1.1-3.5
 
 # MCP stdio server exposing cartridge mount/swap/unplug/query tools
 cogcore mcp --cartridge world_a.cartridge
+
+# Native disk-paged .kvcart KV cartridges (v2.0: CPU demo://kv-offline or local HF model)
+cogcore kv-pack ./examples/use_cases/versioned_policy/security_policy_2025.md -o policy_2025.kvcart --model demo://kv-offline
+cogcore kv-info policy_2025.kvcart
+cogcore kv-query policy_2025.kvcart "What is the breach notification window?" --model demo://kv-offline
+cogcore mcp --kv-cartridge policy_2025.kvcart   # enables kv_mount / kv_swap / kv_unplug / kv_status tools
+python examples/scripts/kv_cartridge_hotswap.py
 ```
 
 ### 2. Local GGUF (`llama.cpp` — Bundled on HF)
@@ -287,7 +318,8 @@ vllm serve cogcore/CogCore-1.1-7.2B-Qwen3.5-Compact --dtype bfloat16 --max-model
 - [x] **`v1.0.0`:** Cross-scale `~20%` uniform MLP pruning family (`18` HF repos + `5` GGUFs + NeurIPS Technical Report).
 - [x] **`v1.1.0`:** Multi-hop cartridge RLVR (`Search-R1` + `AWA-RL` + `ZeroSearch`), `5` HF repos + `3` GGUFs, and `cogcore` CLI / OpenAI proxy / MCP server.
 - [x] **`v1.2.0`:** Balanced real-world grounded calibration (`50/50` merge, `FA 12.7% → 5.3%`, `LegalQA 58.8%`, `FinBench CoT 55.3%`), `CAS` `N=300` (`100%` recall/CF flip), and real SEC filing `.kvcart` validation (`100%` disjoint abstention, `22.9×` TTFT).
-- [ ] **`v2.0` (`CogCore-2`):** Extend `10`-fact `CAS` disk-paged `.kvcart` curve to `N=1,000`, cross-architecture `Llama-3.2` replication, multi-shard composition, and `7.2B-Compact` KV integration.
+- [x] **`v2.0.0` (`CogCore-2`):** Cross-architecture `CAS` `.kvcart` scaling to `N=1,000` (`100.0%` `Llama-3.2-2.8B`, `97.5%` `Qwen3-3.5B`, `0.0%` leak/bleed, `≤96 MB` cap), `K=1..4` multi-shard composition, parent bleed controls, causal `FinanceBench` CoT audit, and native `.kvcart` CLI / MCP runtime + cookbook.
+- [ ] **`v2.1`:** Restore full CoT verbosity on `3.5B` calibration while preserving `0.0%` `CAS` bleed, and scale the `v1.2` recipe to `14B` (`~11.9B` pruned).
 
 ## Repository Structure
 
@@ -298,7 +330,7 @@ cognitive-core/
 ├── scripts/          # Training, evaluation, figure/card generators, HF release stager
 ├── tests/            # CPU verification suite (CI-verified green)
 ├── configs/          # Canonical v1.1 / v2 configs + reference baselines
-├── docs/             # Documentation hub, v1.1 & v1.0 Technical Report PDFs, hf_cards/, figures/
+├── docs/             # Documentation hub, v2.0/v1.2/v1.1/v1.0 Technical Report PDFs, hf_cards/, figures/, index.html
 ├── CONTRIBUTING.md   # Contributor setup & PR hygiene checklist
 └── SECURITY.md       # Local-first security & reporting policy
 ```
@@ -311,11 +343,11 @@ cognitive-core/
 ## Citation
 
 ```bibtex
-@misc{cogcore2026v11,
-  title={Cognitive Core v1.1: Multi-Hop Swappable-Cartridge Reasoning, Dynamic Abstention Calibration, and Disk-Paged Modular {KV} Preview},
+@misc{cogcore2026v20,
+  title={Cognitive Core v2.0: Disk-Paged Modular {KV} Scaling to {N = 1,000}, Multi-Shard Composition, and Native .kvcart Runtime with Parent Controls},
   author={{CogCore Team}},
   year={2026},
   howpublished={\url{https://github.com/cogcore-org/cognitive-core}},
-  note={Technical Report v1.1.0}
+  note={Technical Report v2.0.0}
 }
 ```
