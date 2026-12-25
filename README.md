@@ -330,7 +330,7 @@ cognitive-core/
 ├── scripts/          # Training, evaluation, figure/card generators, HF release stager
 ├── tests/            # CPU verification suite (CI-verified green)
 ├── configs/          # Canonical v1.1 / v2 configs + reference baselines
-├── docs/             # Documentation hub, v2.0/v1.2/v1.1/v1.0 Technical Report PDFs, hf_cards/, figures/, index.html
+├── docs/             # Documentation hub, v2.0/v1.2/v1.1/v1.0 Technical Report PDFs, hf_cards/, figures/
 ├── CONTRIBUTING.md   # Contributor setup & PR hygiene checklist
 └── SECURITY.md       # Local-first security & reporting policy
 ```

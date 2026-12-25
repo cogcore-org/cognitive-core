@@ -10,6 +10,25 @@ readme = "README.md"
 license = "Apache-2.0"
 authors = [{ name = "CogCore Team" }]
 requires-python = ">=3.12"
+keywords = [
+    "llm",
+    "rag",
+    "mcp",
+    "kv-cache",
+    "fact-checking",
+    "abstention",
+    "cartridges",
+    "pruning",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
 dependencies = [
     "torch>=2.5",
     "transformers>=4.50",
@@ -19,7 +38,7 @@ dependencies = [
 ]
 
 [project.urls]
-Homepage = "https://huggingface.co/cogcore"
+Homepage = "https://cogcore-org.github.io"
 Repository = "https://github.com/cogcore-org/cognitive-core"
 Documentation = "https://github.com/cogcore-org/cognitive-core/blob/v2.0.0/docs/Cognitive_Core_v2.0_Technical_Report.pdf"
 Models = "https://huggingface.co/cogcore"
