@@ -342,7 +342,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_diff = sub.add_parser("diff", help="Side-by-side strict-RAG faithfulness diff (Base vs. Cognitive Core).")
     p_diff.add_argument("--backend", default="http://127.0.0.1:11434/v1", help="OpenAI-compatible Ollama/vLLM endpoint.")
     p_diff.add_argument("--base-model", default="qwen3:4b", help="Unpruned baseline model name.")
-    p_diff.add_argument("--cogcore-model", default="hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M", help="Cognitive Core model name.")
+    p_diff.add_argument("--cogcore-model", default="hf.co/cogcore/CogCore-1.3-3.5B-Qwen3:Q4_K_M", help="Cognitive Core model name.")
     p_diff.add_argument("--max-tokens", type=int, default=512, help="Max generation tokens per prompt.")
     p_diff.add_argument("--allow-think", action="store_true", help="Leave reasoning/think mode enabled on supporting backends.")
     p_diff.add_argument("--dry-run", action="store_true", help="Print test cases and setup commands without calling the backend.")

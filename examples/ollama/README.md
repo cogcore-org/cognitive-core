@@ -6,14 +6,14 @@ Use Cognitive Core's pure-GQA `Q4_K_M` GGUF models directly in **Ollama** for ze
 
 | Ollama Tag | Params | Download | Best For |
 | :--- | :---: | :---: | :--- |
-| `hf.co/cogcore/CogCore-1.1-3.5B-Qwen3-Cal:Q4_K_M` | `3.46B` | `2.01 GiB` | **Default laptop pick** — balanced recall/honesty (`86%` GSM8K, `74%` FE-CF, `0%` FE override) |
+| `hf.co/cogcore/CogCore-1.3-3.5B-Qwen3:Q4_K_M` | `3.46B` | `2.01 GiB` | **Default laptop pick (`v2.1`)** — `100%` `SciFact` `FAE`, `75.0%` `AbstBench`, `60.0%` `FinBench` CoT, `89%` `BFCL`, `8/8` `cogcore diff` |
 | `hf.co/cogcore/CogCore-1.1-3.5B-Qwen3:Q4_K_M` | `3.46B` | `2.01 GiB` | **Strictest compliance** — lowest multi-hop override (`1.0%` override, `93%` missing-hop abstain) |
 | `hf.co/cogcore/CogCore-1.1-2.8B-Llama3.2:Q4_K_M` | `2.78B` | `1.73 GiB` | **Smallest edge footprint** — `<2 GB` RAM/disk (`2.0%` override, `77%` BFCL) |
 
 ## Option 1 — One-Line Direct Run
 
 ```bash
-ollama run hf.co/cogcore/CogCore-1.1-3.5B-Qwen3-Cal:Q4_K_M
+ollama run hf.co/cogcore/CogCore-1.3-3.5B-Qwen3:Q4_K_M
 ```
 
 ## Option 2 — Build With Recommended `Modelfile` (`temp=0`, `num_ctx=8192`)

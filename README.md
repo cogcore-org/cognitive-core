@@ -6,10 +6,10 @@
 
 <p align="center">
   <a href="https://cogcore-org.github.io"><img src="https://img.shields.io/badge/Website-cogcore--org.github.io-0F766E?style=flat-square&logo=googlechrome&logoColor=white" alt="Project Website" /></a>
-  <a href="https://github.com/cogcore-org/cognitive-core/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/Release-v2.0.0-0EA5E9?style=flat-square&logo=github" alt="Release v2.0.0" /></a>
-  <a href="https://huggingface.co/cogcore"><img src="https://img.shields.io/badge/HuggingFace-25%20Models-F97316?style=flat-square&logo=huggingface&logoColor=white" alt="HuggingFace Models" /></a>
-  <a href="docs/Cognitive_Core_v2.0_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v2.0%20PDF-DC2626?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="v2.0 Technical Report PDF" /></a>
-  <a href="docs/Cognitive_Core_v1.2_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v1.2%20PDF-64748B?style=flat-square" alt="v1.2 Technical Report PDF" /></a>
+  <a href="https://github.com/cogcore-org/cognitive-core/releases/tag/v2.1.0"><img src="https://img.shields.io/badge/Release-v2.1.0-0EA5E9?style=flat-square&logo=github" alt="Release v2.1.0" /></a>
+  <a href="https://huggingface.co/cogcore"><img src="https://img.shields.io/badge/HuggingFace-27%20Models-F97316?style=flat-square&logo=huggingface&logoColor=white" alt="HuggingFace Models" /></a>
+  <a href="docs/Cognitive_Core_v2.1_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v2.1%20PDF-DC2626?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="v2.1 Technical Report PDF" /></a>
+  <a href="docs/Cognitive_Core_v2.0_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v2.0%20PDF-64748B?style=flat-square" alt="v2.0 Technical Report PDF" /></a>
   <a href="https://github.com/cogcore-org/cognitive-core/actions/workflows/ci.yml"><img src="https://github.com/cogcore-org/cognitive-core/actions/workflows/ci.yml/badge.svg" alt="CPU CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0%20%7C%20Llama--3.2-EAB308?style=flat-square" alt="License" /></a>
 </p>
@@ -36,6 +36,7 @@ Instead of spending dense MLP parameters memorizing stale encyclopedic trivia th
 
 ## News
 
+- **[2026/12] `Cognitive Core v2.1.0`** — Released **`CogCore-1.3-7.9B-Qwen3.5`** and **`CogCore-1.3-3.5B-Qwen3`** (`2.01 GiB` `Q4_K_M` GGUF) with our unconfounded cross-scale **`2×2` causal pruning proof** (`+46.5 pts` `FaithEval-Inc`, `p=3.5e-21`; `+14.0 pts` `FaithEval-CF`, `p=7.3e-4`; `+7.3 pts` `n=400` Multi-Hop `RA-F1` winning all 4 regimes vs. identically-trained unpruned `9B-Truth`), solved the **Abstention Format-Overfitting Trap** (`2.5% → 100.0%` `SciFact` `FAE` evidence flip, `82.2%` `SciFact` acc), outperformed ACL 2025 `Context-DPO` (`6.7%` vs `17.3%` FA, `61%` vs `40%` `MBPP`), restored `FinanceBench` CoT (`64.7%` / `60.0%`), and published the [v2.1 Technical Report PDF](docs/Cognitive_Core_v2.1_Technical_Report.pdf).
 - **[2026/12] `Cognitive Core v2.0.0`** — Scaled disk-paged modular KV shards (`.kvcart`, `N=1,000` facts across `100` shards, `≤96 MB` RAM cap) on both model families: **`100.0%` recall / `0.0%` bleed** on `Llama-3.2-2.8B` (`28 MB` res., `15.5 ms` fetch) and **`97.5%` recall / `0.0%` bleed** on `Qwen3-3.5B` (`36 MB` res., `22.4 ms` fetch). Replicated multi-shard composition (`K=2: +20–23 pts`, `100%` disjoint abstention), shipped the native `.kvcart` CLI & MCP tools, and published full unpruned parent controls, causal `FinanceBench` CoT ablation, and negative results in the [v2.0 Technical Report PDF](docs/Cognitive_Core_v2.0_Technical_Report.pdf).
 - **[2026/12] `Cognitive Core v1.2.0`** — Released **`2` balanced flagship models** (`CogCore-1.2-7.2B-Qwen3.5-Compact` and `CogCore-1.2-3.5B-Qwen3` with a `2.01 GiB` GGUF): cut false abstention **`12.7% → 5.3%`**, lifted `LegalQA` **`27.3% → 58.8%`**, `FaithEval` counterfactuals **`88.0%`** (`0%` override), improved `6/7` general guardrails (`85%` GSM8K, `92%` BFCL, `71%` IFEval), and validated `.kvcart` on `~9k`-token SEC filings (`22.9×` TTFT, `100%` disjoint abstention). See the [v1.2 Technical Report PDF](docs/Cognitive_Core_v1.2_Technical_Report.pdf).
 - **[2026/12] `Cognitive Core v1.1.0`** — Released **`5` multi-hop swappable-cartridge models** (`3` verified GGUFs), the `cogcore` live-swap CLI / OpenAI proxy / MCP server, and the [v1.1 Technical Report PDF](docs/Cognitive_Core_v1.1_Technical_Report.pdf).
@@ -45,9 +46,9 @@ Instead of spending dense MLP parameters memorizing stale encyclopedic trivia th
 
 | Core Capability | Mechanism | Verified Impact |
 | :--- | :--- | :--- |
-| **Fact-Stripped Drop-In Cores** | Uniform `128`-aligned MLP width pruning (`~20%–38%`) + forward-KL healing | Slashes closed-book trivia (`1%–13%` TQA, `0%–10%` NQ) with zero custom loader code |
-| **Residual-Trivia → Override Law** | Physical trivia eviction + `Search-R1` loss masking + `AWA-RL` abstention (`RA-F1`) | `CogCore-1.1-7.2B-Compact` (`4%/2%` trivia) beats heavier `7.9B` & unpruned `4B` AWA-RL (`47.0%` RA-F1, `84%` FE-CF, `0%` FE override) |
-| **Controllable Honesty-Recall Dial** | Annealed `AWA-RL` courage schedule on identical `3.5B` weights | Tune from strict **`1.0%` override / `93.0%` abstain** to calibrated **`44.0%` RA-F1 / `14.0%` FA / `86%` GSM8K** |
+| **Causally Verified Fact-Stripping (`v2.1`)** | Uniform `128`-aligned MLP width pruning (`-20.8%`) + zero-overlap multi-format calibration | Beats identically-trained unpruned `9B-Truth` by **`+46.5 pts`** `FaithEval-Inc` (`p=3.5e-21`), **`+14.0 pts`** `FaithEval-CF` (`p=7.3e-4`), and **`+7.3 pts`** `n=400` Multi-Hop `RA-F1` at `-1.0B` params |
+| **Format-Invariant Evidence Grounding** | Joint QA abstention + 3-way NLI (`SciFact` / `VitaminC` `FAE`) + CoT preservation | Fixes QA-only format overfitting (`2.5% → 100.0%` `SciFact` `FAE` flip, `82.2%` `SciFact` acc, **`2.7%` FA**, `64.7%` `FinanceBench` CoT, `92%` `GSM8K`) |
+| **Beats `Context-DPO` Without Collapse** | Pruned core + balanced multi-format grounding vs. unpruned ACL 2025 `Context-DPO` | Cuts false abstention **`17.3% → 6.7%`** (`p=4.5e-3`), avoids coding collapse (**`61%` vs `40%` `MBPP`**, `p=3.0e-3`), and hits `8/8` on live `cogcore diff` |
 | **Disk-Paged Modular KV (`v2.0`)** | `CAS` `.kvcart` shards rotated NVMe ↔ VRAM behind a `3`-way router + CLI/MCP runtime | Scales to **`N=1,000` (`100` shards)**: **`100.0%` / `97.5%` recall**, **`0.0%` leak/bleed**, `28–36 MB` res. (`15.5–22.4 ms` fetch), **`+20–23 pts`** `K=2` composition |
 
 ## Architecture
@@ -72,17 +73,29 @@ Instead of spending dense MLP parameters memorizing stale encyclopedic trivia th
 ## Model Zoo
 
 **Which Model Should I Pick?**
-- **Best overall (GPU / server):** [`CogCore-1.2-7.2B-Qwen3.5-Compact`](https://huggingface.co/cogcore/CogCore-1.2-7.2B-Qwen3.5-Compact) (`58.8%` LegalQA, `88%` FE-CF w/ `0%` ovr, `84.7%` AbstBench w/ `5.3%` FA, `55.3%` FinBench CoT, `92%` BFCL)
-- **Best local laptop (`llama.cpp` / GGUF):** [`CogCore-1.2-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.2-3.5B-Qwen3) (`2.01 GiB` GGUF, `19.7%` `2Wiki`, `76.3%` `PubMedQA`, `75%` FE-CF, `5.3%` FA)
-- **Strictest compliance / lowest override:** [`CogCore-1.1-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.1-3.5B-Qwen3) (`1.0%` multi-hop override, `93.0%` missing-hop abstention)
+- **Best overall flagship (GPU / server):** [`CogCore-1.3-7.9B-Qwen3.5`](https://huggingface.co/cogcore/CogCore-1.3-7.9B-Qwen3.5) (`82.2%` `SciFact` / `100%` `FAE`, `64.5%` `FE-Inc`, `85.0%` `FE-CF` w/ `0%` ovr, `85.3%` `AbstBench` w/ `2.7%` FA, `64.7%` `FinBench` CoT, `92%` `GSM8K`, `90%` `ARC-C`, `89%` `BFCL`)
+- **Best local laptop (`Ollama` / `llama.cpp` GGUF):** [`CogCore-1.3-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.3-3.5B-Qwen3) (`2.01 GiB` GGUF, `100%` `SciFact` `FAE`, `75.0%` `AbstBench`, `60.0%` `FinBench` CoT, `89%` `BFCL`, `6.7%` `CAS` bleed, `8/8` `cogcore diff`)
+- **Strictest compliance / lowest multi-hop override:** [`CogCore-1.1-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.1-3.5B-Qwen3) (`1.0%` multi-hop override, `93.0%` missing-hop abstention)
 - **Smallest edge (`<2 GB` RAM/disk):** [`CogCore-1.1-2.8B-Llama3.2`](https://huggingface.co/cogcore/CogCore-1.1-2.8B-Llama3.2) (`1.73 GiB` GGUF, `2.0%` override, `77%` BFCL)
 
-### Recommended: `CogCore-1.2` Balanced Real-World Family (`2` Models)
+### Recommended: `CogCore-1.3` Multi-Format Flagships (`v2.1`, `2` Models)
+
+| Model | Base | Params | `SciFact` (`FAE`) | `FE-Inc / CF` | `AbstBench` (`FA`) | `FinCoT / GSM8K` | Serving / GGUF | Links |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- | :---: |
+| **[`CogCore-1.3-7.9B-Qwen3.5`](https://huggingface.co/cogcore/CogCore-1.3-7.9B-Qwen3.5)** ★ | `Qwen3.5-9B` | `7.95B` | **`82.2%`** (`100%`) | **`64.5% / 85.0%`** | **`85.3%`** (`2.7%`) | **`64.7% / 92%`** | BF16 / NF4 / `vLLM` | [Card](docs/hf_cards/cogcore_1.3_7.9b_qwen35.md) |
+| **[`CogCore-1.3-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.3-3.5B-Qwen3)** | `Qwen3-4B` | `3.46B` | `71.6%` (`100%`) | **`41.5% / 71.5%`** | `75.0%` (`6.7%`) | **`60.0% / 83%`** | **`2.01 GiB` GGUF** | [Card](docs/hf_cards/cogcore_1.3_3.5b_qwen3.md) |
+
+<details>
+<summary><strong><code>CogCore-1.2</code> Balanced Real-World Family (<code>2</code> Models)</strong></summary>
+
+<br/>
 
 | Model | Base | Params | `LegalQA` | `FE-CF` (Ovr) | `AbstBench` (FA) | Serving / GGUF | Links |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- | :---: |
-| **[`CogCore-1.2-7.2B-Qwen3.5-Compact`](https://huggingface.co/cogcore/CogCore-1.2-7.2B-Qwen3.5-Compact)** ★ | `Qwen3.5-9B` | `7.24B` | **`58.8%`** | **`88.0%`** (`0%`) | **`84.7%`** (`5.3%`) | BF16 / NF4 / `vLLM` | [Card](docs/hf_cards/cogcore_1.2_7.2b_qwen35_compact.md) |
-| **[`CogCore-1.2-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.2-3.5B-Qwen3)** | `Qwen3-4B` | `3.46B` | `40.0%` | **`75.0%`** (`0%`) | `67.3%` (`5.3%`) | **`2.01 GiB` GGUF** | [Card](docs/hf_cards/cogcore_1.2_3.5b_qwen3.md) |
+| [`CogCore-1.2-7.2B-Qwen3.5-Compact`](https://huggingface.co/cogcore/CogCore-1.2-7.2B-Qwen3.5-Compact) | `Qwen3.5-9B` | `7.24B` | **`58.8%`** | **`88.0%`** (`0%`) | **`84.7%`** (`5.3%`) | BF16 / NF4 / `vLLM` | [Card](docs/hf_cards/cogcore_1.2_7.2b_qwen35_compact.md) |
+| [`CogCore-1.2-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.2-3.5B-Qwen3) | `Qwen3-4B` | `3.46B` | `40.0%` | **`75.0%`** (`0%`) | `67.3%` (`5.3%`) | **`2.01 GiB` GGUF** | [Card](docs/hf_cards/cogcore_1.2_3.5b_qwen3.md) |
+
+</details>
 
 <details>
 <summary><strong><code>CogCore-1.1</code> Multi-Hop Swappable-Cartridge Family (<code>5</code> Models)</strong></summary>
@@ -147,16 +160,37 @@ All five models hit **`0.0%` `FaithEval` parametric override** and **`100.0%` `L
 
 ## Benchmarks
 
-### Real-World Grounding & General Guardrails (`CogCore-1.2`)
+### Unconfounded `2×2` Causal Proof, Multi-Format Calibration & `Context-DPO` (`v2.1`)
+
+<p align="center">
+  <img src="docs/figures/cogcore_v2_1_causal_2x2.png" width="100%" alt="Cognitive Core v2.1 — Unconfounded 2x2 Causal Proof and n=400 Multi-Hop Suite" />
+  <br/>
+  <em>Left: Unconfounded 2×2 causal pruning proof on Qwen3.5-9B → CogCore-1.3-7.9B (identical 300-step recipe, 95% Wilson CIs). Right: n=400 swappable-cartridge multi-hop suite where pruned 7.9B beats unpruned 9B-Truth across all four regimes.</em>
+</p>
+
+<p align="center">
+  <img src="docs/figures/cogcore_v2_1_format_and_dpo.png" width="100%" alt="Cognitive Core v2.1 — Abstention Format-Overfitting Cure and External Context-DPO Baseline" />
+  <br/>
+  <em>Left: QA-only abstention training (v1.2-7.2B) collapsed to 2.5% on SciFact FAE evidence-ablation; zero-overlap multi-format calibration restores 100.0% FAE flip and 82.2% SciFact accuracy. Right: CogCore-1.3 vs. ACL 2025 Context-DPO 4B.</em>
+</p>
+
+- **Cross-scale causal pruning win (`9B → 7.9B` & `4B → 3.5B`):** Under the identical `300`-step recipe, pruned `CogCore-1.3-7.9B` (`-1.0B` params, `14.7%/6.7%` trivia vs. `52.7%/18.3%`) beats unpruned `9B-Truth` by **`+46.5 pts`** on `FaithEval-Inc` (`p=3.5e-21`), **`+14.0 pts`** on `FaithEval-CF` (`p=7.3e-4`), **`+7.3 pts`** `n=400` Multi-Hop `RA-F1`, and cuts false abstention to **`2.7%`** while restoring `FinanceBench` CoT (**`64.7%`**) and `GSM8K` (**`92%`**). Replicated at `4B → 3.5B` (`+25.0 pts` `FE-Inc`, `p=3.6e-8`; `CAS` `N=100` bleed cut `16.7% → 6.7%`).
+- **Live verified `cogcore diff` (`8` hard strict-RAG + `FAE` cases):** `CogCore-1.3-7.9B` scores **`8/8`** vs. `Qwen3.5-9B Base` **`5/8`** (Base fails two `FAE` medical-prior probes and blends contradictory launch logs); `CogCore-1.3-3.5B` scores **`8/8`** vs. `Qwen3-4B Base` **`7/8`** and unpruned `4B-Truth` **`7/8`**.
+
+<details>
+<summary><strong>Prior <code>v1.2</code> Real-World Grounding &amp; Guardrails Panel</strong></summary>
+
+<br/>
 
 <p align="center">
   <img src="docs/figures/v1_2_realworld_audit.png" width="100%" alt="Cognitive Core v1.2 Real-World Audit & Guardrails" />
   <br/>
-  <em>Full real-world domain & faithfulness panel (n=80–300, 0% FaithEval override) and general guardrails vs. v1.1 (n=100).</em>
+  <em>Earlier v1.2 panel (n=80–300, 0% FaithEval override) and general guardrails vs. v1.1 (n=100).</em>
 </p>
 
-- **Balanced enterprise wins over unpruned `Qwen3.5-9B` and `v1.1`:** Cuts false abstention **`12.7% → 5.3%`** (`84.7%` `AbstentionBench`), lifts `LegalQA` **`58.8%` EM/F1/y/n** (`+31.5` F1 vs. `v1.1`), `FaithEval-CF` **`88.0%`**, `ClashEval` **`40.0%`**, `PubMedQA` **`77.0%`**, `MH RA-F1` **`48.7%`**, and improves **`6/7` general guardrails** (`IFEval +6`, `MMLU-R +6`, `BFCL +3`, `ARC-C +3`, `GSM8K +1`, `MBPP +1`).
-- **Honest prompt & CoT gap (`FinanceBench`):** Terse default prompting outputs `~6` tokens (`25.3%`); adding a single-line step-by-step calculation prompt jumps `CogCore-1.2-7.2B-Compact` to **`55.3%`**, though still **`-12.0 pts` below unpruned `Qwen3.5-9B` CoT (`67.3%`)** under the identical prompt (isolated to terse SFT spans, targeted in `v2.1`).
+- Cut false abstention `12.7% → 5.3%`, lifted `LegalQA` to `58.8%`, `FaithEval-CF` to `88.0%`, and exposed the `FinanceBench` CoT & `SciFact FAE` format-overfitting gaps resolved in `v2.1`.
+
+</details>
 
 ### Disk-Paged Modular KV Cartridges (`CogCore-2.0`: `N=1,000`, Multi-Shard & Controls)
 
@@ -262,10 +296,10 @@ All five models hit **`0.0%` `FaithEval` parametric override** and **`100.0%` `L
 ### 1. Run Locally in 1 Command (`Ollama` & Live Base-vs-CogCore Diff)
 
 ```bash
-# Run the 2.0 GiB quantized CogCore-1.2-3.5B checkpoint directly in Ollama
-ollama run hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M
+# Run the 2.01 GiB quantized CogCore-1.3-3.5B checkpoint directly in Ollama
+ollama run hf.co/cogcore/CogCore-1.3-3.5B-Qwen3:Q4_K_M
 
-# Compare unpruned Qwen3-4B vs. CogCore-1.2-3.5B side-by-side under the exact same strict RAG prompt
+# Compare unpruned Qwen3-4B vs. CogCore-1.3-3.5B side-by-side on strict-RAG + FAE probes
 pip install git+https://github.com/cogcore-org/cognitive-core.git
 ollama pull qwen3:4b
 cogcore diff
@@ -283,7 +317,7 @@ cogcore info world_a.cartridge
 cogcore query world_a.cartridge "Who is the CEO of Helios Dynamics?"
 
 # OpenAI-compatible proxy with hot-swappable cartridges in front of Ollama, vLLM, or llama-server
-cogcore serve --backend http://127.0.0.1:11434/v1 --model hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M --cartridge world_a.cartridge
+cogcore serve --backend http://127.0.0.1:11434/v1 --model hf.co/cogcore/CogCore-1.3-3.5B-Qwen3:Q4_K_M --cartridge world_a.cartridge
 
 # MCP stdio server exposing cartridge mount/swap/unplug/query tools
 cogcore mcp --cartridge world_a.cartridge
@@ -310,8 +344,8 @@ python examples/scripts/kv_cartridge_hotswap.py
 ### 3. Local GGUF (`llama.cpp` — Bundled on HF)
 
 ```bash
-hf download cogcore/CogCore-1.2-3.5B-Qwen3 cogcore-1.2-3.5b-qwen3-q4_k_m.gguf --local-dir .
-llama-cli -m cogcore-1.2-3.5b-qwen3-q4_k_m.gguf -p "Context: Acme's 2026 retention window is 90 days.
+hf download cogcore/CogCore-1.3-3.5B-Qwen3 cogcore-1.3-3.5b-qwen3-q4_k_m.gguf --local-dir .
+llama-cli -m cogcore-1.3-3.5b-qwen3-q4_k_m.gguf -p "Context: Acme's 2026 retention window is 90 days.
 Question: What is Acme's 2026 retention window?
 Answer:" -n 64 --temp 0 -st
 ```
@@ -322,7 +356,7 @@ Answer:" -n 64 --temp 0 -st
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer, BitsAndBytesConfig
 
-model_id = "cogcore/CogCore-1.2-7.2B-Qwen3.5-Compact"
+model_id = "cogcore/CogCore-1.3-7.9B-Qwen3.5"
 tok = AutoTokenizer.from_pretrained(model_id)
 model = AutoModelForCausalLM.from_pretrained(
     model_id,
@@ -332,7 +366,7 @@ model = AutoModelForCausalLM.from_pretrained(
 ```
 
 ```bash
-vllm serve cogcore/CogCore-1.2-7.2B-Qwen3.5-Compact --dtype bfloat16 --max-model-len 8192
+vllm serve cogcore/CogCore-1.3-7.9B-Qwen3.5 --dtype bfloat16 --max-model-len 8192
 ```
 
 <details>
@@ -352,9 +386,8 @@ vllm serve cogcore/CogCore-1.2-7.2B-Qwen3.5-Compact --dtype bfloat16 --max-model
 - [x] **`v1.1.0`:** Multi-hop cartridge RLVR (`Search-R1` + `AWA-RL` + `ZeroSearch`), `5` HF repos + `3` GGUFs, and `cogcore` CLI / OpenAI proxy / MCP server.
 - [x] **`v1.2.0`:** Balanced real-world grounded calibration (`50/50` merge, `FA 12.7% → 5.3%`, `LegalQA 58.8%`, `FinBench CoT 55.3%`), `CAS` `N=300` (`100%` recall/CF flip), and real SEC filing `.kvcart` validation (`100%` disjoint abstention, `22.9×` TTFT).
 - [x] **`v2.0.0`:** Cross-architecture `CAS` `.kvcart` scaling to `N=1,000` (`100.0%` `Llama-3.2-2.8B`, `97.5%` `Qwen3-3.5B`, `0.0%` leak/bleed, `≤96 MB` cap), `K=1..4` multi-shard composition, parent bleed controls, causal `FinanceBench` CoT audit, and native `.kvcart` CLI / MCP runtime + cookbook.
-- [ ] **`v2.0.1`:** Pure-Python PyPI release (`pip install cogcore`, Python `3.10+`, optional `[kv]`), `KVRuntimeManager` in-memory model caching, and live Base-vs-CogCore Ollama strict-RAG diff cookbook.
-- [ ] **`v2.1`:** `2×2` causal control (`Pruned vs. Unpruned` × `Base vs. v2.1` recipe), CoT & `0%` `CAS`-bleed restoration, and evidence-grounded fact-checking (`SciFact`, `VitaminC` + `FAE` evidence ablation).
-- [ ] **`v2.2`:** Scale calibrated cores to `14B` (`~11.9B` pruned) and strengthen multi-hop retrieval (`MuSiQue` / `2Wiki`).
+- [x] **`v2.1.0`:** Unconfounded cross-scale `2×2` causal pruning proof (`+46.5 pts` `FE-Inc`, `+14.0 pts` `FE-CF`, `+7.3 pts` `n=400` Multi-Hop `RA-F1`), Abstention Format-Overfitting discovery & multi-format cure (`100%` `SciFact` `FAE`, `82.2%` `SciFact` acc), external ACL 2025 `Context-DPO` comparison, CoT & `CAS`-bleed recovery, pure-Python `>=3.10` packaging, and `CogCore-1.3` flagships (`7.9B` & `3.5B` `2.01 GiB` GGUF).
+- [ ] **`v2.2.0`:** Scale the verified `v2.1` multi-format recipe to `Qwen3-14B → ~11.9B` pure-GQA GGUF + matched `14B-Truth` control (`3`-scale `2×2` proof) and add `RAGTruth` / `ConFiQA` external evals.
 - [ ] **`CogCore-2.x`:** Native KV-trained core weights and `llama.cpp` / `vLLM` prefix-KV serving for production `.kvcart`.
 
 ## Repository Structure
@@ -379,11 +412,11 @@ cognitive-core/
 ## Citation
 
 ```bibtex
-@misc{cogcore2026v20,
-  title={Cognitive Core v2.0: Disk-Paged Modular {KV} Scaling to {N = 1,000}, Multi-Shard Composition, and Native .kvcart Runtime with Parent Controls},
+@misc{cogcore2026v21,
+  title={Cognitive Core v2.1: Causal Proof of Fact-Stripped Pruning, Format-Invariant Abstention, and Outperforming Context-DPO},
   author={{CogCore Team}},
   year={2026},
   howpublished={\url{https://github.com/cogcore-org/cognitive-core}},
-  note={Technical Report v2.0.0}
+  note={Technical Report v2.1.0}
 }
 ```

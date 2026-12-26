@@ -199,7 +199,7 @@ def run_claim_verification_audit(*, backend: str = "demo://offline", model: str 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backend", default="demo://offline", help="OpenAI-compatible backend URL or demo://offline.")
-    parser.add_argument("--model", default="cogcore-1.2")
+    parser.add_argument("--model", default="cogcore-1.3")
     parser.add_argument("--json", action="store_true", help="Emit full JSON report.")
     args = parser.parse_args()
 
@@ -215,7 +215,7 @@ def main() -> int:
         print(f"\n=== 3-Way Claim Verification & FAE Audit ({res['passed']}/{res['total']} passed) ===")
         print(f"Mode: {mode_note}")
         if res["mode"] == "demo":
-            print("Tip: pass --backend http://127.0.0.1:11434/v1 --model hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M for a real model audit.")
+            print("Tip: pass --backend http://127.0.0.1:11434/v1 --model hf.co/cogcore/CogCore-1.3-3.5B-Qwen3:Q4_K_M for a real model audit.")
         for c in res["checks"]:
             badge = "PASS" if c["ok"] else "FAIL"
             print(f"  [{badge}] {c['step']:<24} | exp={c['expected']:<15} got={c['verdict']:<15} | {c['route']}")

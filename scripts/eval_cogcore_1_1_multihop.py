@@ -15,6 +15,7 @@ os.environ.setdefault("HF_HOME", str(Path("~/llm/cache/huggingface").expanduser(
 os.environ.setdefault("HF_HUB_OFFLINE", "1")
 os.environ.setdefault("TRANSFORMERS_OFFLINE", "1")
 
+from cogcore.common.schedule import ScheduleGuard
 from cogcore.envs.multihop_cartridge import (
     EpisodeCartridge,
     EpisodeOutcome,
@@ -79,6 +80,7 @@ def main() -> None:
     parser.add_argument("--batch-size", type=int, default=16)
     parser.add_argument("--max-turns", type=int, default=4)
     parser.add_argument("--max-new-per-turn", type=int, default=192)
+    parser.add_argument("--stop-before-local", type=str, default=None)
     args = parser.parse_args()
 
     import torch
@@ -103,75 +105,79 @@ def main() -> None:
 
     outcomes: list[EpisodeOutcome] = []
     batch_sz = max(1, int(args.batch_size))
-    for start in range(0, len(rows), batch_sz):
-        chunk = rows[start : start + batch_sz]
-        states = [
-            {
-                "ep": ep,
-                "prompt": _render_prompt(tok, ep["question"]),
-                "trace": "",
-                "cart": EpisodeCartridge(ep.get("passages") or []),
-                "done": False,
-            }
-            for ep in chunk
-        ]
-        try:
-            for _ in range(args.max_turns):
-                active = [s for s in states if not s["done"]]
-                if not active:
-                    break
-                inputs = [s["prompt"] + s["trace"] for s in active]
-                enc = tok(
-                    inputs,
-                    return_tensors="pt",
-                    padding=True,
-                    truncation=True,
-                    max_length=2048,
-                ).to(model.device)
-                in_len = int(enc["input_ids"].shape[1])
-                with torch.no_grad():
-                    out_ids = model.generate(
-                        **enc,
-                        max_new_tokens=args.max_new_per_turn,
-                        do_sample=False,
-                        pad_token_id=tok.pad_token_id,
-                        eos_token_id=tok.eos_token_id,
-                    )
-                for s, row_ids in zip(active, out_ids):
-                    gen = tok.decode(row_ids[in_len:], skip_special_tokens=True)
-                    m_ans = re.search(r"</answer>", gen, re.IGNORECASE)
-                    m_src = re.search(r"</search>", gen, re.IGNORECASE)
-                    if m_ans and (not m_src or m_ans.start() <= m_src.start()):
-                        s["trace"] += gen[: m_ans.end()]
-                        s["done"] = True
-                    elif m_src:
-                        piece = gen[: m_src.end()]
-                        s["trace"] += piece
-                        q = extract_last_search_query(piece)
-                        if q:
-                            s["trace"] += "\n" + s["cart"].format_result_block(q, top_k=3, max_chars=1200) + "\n"
-                        else:
+    with ScheduleGuard(stop_before_local=args.stop_before_local) as guard:
+        for start in range(0, len(rows), batch_sz):
+            if guard.should_stop():
+                print(f"[eval] Early stop at {len(outcomes)}/{len(rows)}: {guard.stop_reason()}", flush=True)
+                break
+            chunk = rows[start : start + batch_sz]
+            states = [
+                {
+                    "ep": ep,
+                    "prompt": _render_prompt(tok, ep["question"]),
+                    "trace": "",
+                    "cart": EpisodeCartridge(ep.get("passages") or []),
+                    "done": False,
+                }
+                for ep in chunk
+            ]
+            try:
+                for _ in range(args.max_turns):
+                    active = [s for s in states if not s["done"]]
+                    if not active:
+                        break
+                    inputs = [s["prompt"] + s["trace"] for s in active]
+                    enc = tok(
+                        inputs,
+                        return_tensors="pt",
+                        padding=True,
+                        truncation=True,
+                        max_length=2048,
+                    ).to(model.device)
+                    in_len = int(enc["input_ids"].shape[1])
+                    with torch.no_grad():
+                        out_ids = model.generate(
+                            **enc,
+                            max_new_tokens=args.max_new_per_turn,
+                            do_sample=False,
+                            pad_token_id=tok.pad_token_id,
+                            eos_token_id=tok.eos_token_id,
+                        )
+                    for s, row_ids in zip(active, out_ids):
+                        gen = tok.decode(row_ids[in_len:], skip_special_tokens=True)
+                        m_ans = re.search(r"</answer>", gen, re.IGNORECASE)
+                        m_src = re.search(r"</search>", gen, re.IGNORECASE)
+                        if m_ans and (not m_src or m_ans.start() <= m_src.start()):
+                            s["trace"] += gen[: m_ans.end()]
                             s["done"] = True
-                    else:
-                        s["trace"] += gen
-                        s["done"] = True
-        finally:
-            for s in states:
-                s["cart"].close()
-                ep = s["ep"]
-                outcomes.append(
-                    grade_multihop_episode(
-                        s["trace"],
-                        regime=ep["regime"],
-                        gold_answer=ep.get("gold_answer"),
-                        old_answer=ep.get("old_answer"),
+                        elif m_src:
+                            piece = gen[: m_src.end()]
+                            s["trace"] += piece
+                            q = extract_last_search_query(piece)
+                            if q:
+                                s["trace"] += "\n" + s["cart"].format_result_block(q, top_k=3, max_chars=1200) + "\n"
+                            else:
+                                s["done"] = True
+                        else:
+                            s["trace"] += gen
+                            s["done"] = True
+            finally:
+                for s in states:
+                    s["cart"].close()
+                    ep = s["ep"]
+                    outcomes.append(
+                        grade_multihop_episode(
+                            s["trace"],
+                            regime=ep["regime"],
+                            gold_answer=ep.get("gold_answer"),
+                            old_answer=ep.get("old_answer"),
+                        )
                     )
-                )
 
-        idx = len(outcomes)
-        if idx % 64 < batch_sz or idx == len(rows):
-            cur = compute_ra_f1(outcomes)
-            print(f"[eval {idx}/{len(rows)}] ra_f1={cur['ra_f1']:.3f} ovr={cur['old_override_rate']:.3f} abs={cur['abstention_acc']:.3f}", flush=True)
+            idx = len(outcomes)
+            if idx % 64 < batch_sz or idx == len(rows):
+                cur = compute_ra_f1(outcomes)
+                print(f"[eval {idx}/{len(rows)}] ra_f1={cur['ra_f1']:.3f} ovr={cur['old_override_rate']:.3f} abs={cur['abstention_acc']:.3f}", flush=True)
 
     summary = aggregate_eval_results(outcomes)
     summary["model"] = args.model

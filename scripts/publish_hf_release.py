@@ -28,6 +28,31 @@ class ReleaseTarget:
     gguf_filename: str | None = None
 
 
+def get_v1_3_release_targets() -> list[ReleaseTarget]:
+    """Return the 2 staged Cognitive Core v2.1 / CogCore-1.3 multi-format flagship models & 1 GGUF."""
+    cards = REPO_ROOT / "docs" / "hf_cards"
+    return [
+        ReleaseTarget(
+            repo_name="CogCore-1.3-7.9B-Qwen3.5",
+            local_dir=OUT_ROOT / "cogcore_2_1_79b_mf/final_model",
+            card_path=cards / "cogcore_1.3_7.9b_qwen35.md",
+            license_id="apache-2.0",
+            summary="v2.1 Flagship #1 (7.95B, 82.2% SciFact w/ 100% FAE, 64.5% FE-Inc [+46.5 vs unpruned], 85% FE-CF w/ 0% ovr, 85.3% AbstBench w/ 2.7% FA, 64.7% FinBench CoT, 92% GSM8K, 90% ARC-C)",
+            require_pruning_report=False,
+        ),
+        ReleaseTarget(
+            repo_name="CogCore-1.3-3.5B-Qwen3",
+            local_dir=OUT_ROOT / "cogcore_2_1_35b_mf/final_model",
+            card_path=cards / "cogcore_1.3_3.5b_qwen3.md",
+            license_id="apache-2.0",
+            summary="v2.1 Laptop/GGUF Flagship (3.46B, 2.01 GiB Q4_K_M GGUF, 100% SciFact FAE, 75.0% AbstBench w/ 6.7% FA, 60.0% FinBench CoT, 89% BFCL, 6.7% CAS bleed, 8/8 cogcore diff)",
+            require_pruning_report=False,
+            gguf_path=OUT_ROOT / "cogcore_2_1_35b_mf/gguf/cogcore-1.3-3.5b-qwen3-q4_k_m.gguf",
+            gguf_filename="cogcore-1.3-3.5b-qwen3-q4_k_m.gguf",
+        ),
+    ]
+
+
 def get_v1_2_release_targets() -> list[ReleaseTarget]:
     """Return the 2 staged Cognitive Core v1.2 real-world balanced models & 1 GGUF."""
     cards = REPO_ROOT / "docs" / "hf_cards"
@@ -332,9 +357,9 @@ def main() -> None:
     parser.add_argument("--ggufs-only", action="store_true", help="Upload only bundled Q4_K_M GGUF files (skips weights/cards).")
     parser.add_argument(
         "--release",
-        choices=("v1.2", "v1.1", "v1.0", "all"),
-        default="v1.2",
-        help="Which release set to validate/upload (default: v1.2).",
+        choices=("v1.3", "v1.2", "v1.1", "v1.0", "all"),
+        default="v1.3",
+        help="Which release set to validate/upload (default: v1.3).",
     )
     parser.add_argument(
         "--manifest-out",
@@ -347,7 +372,10 @@ def main() -> None:
     if is_execute and ("<" in args.org or not args.org.strip()):
         raise ValueError("Pass a real --org <HF_USERNAME_OR_ORG> with --execute.")
 
-    if args.release == "v1.2":
+    if args.release == "v1.3":
+        targets = get_v1_3_release_targets()
+        default_manifest = OUT_ROOT / "release_v1_3_manifest.json"
+    elif args.release == "v1.2":
         targets = get_v1_2_release_targets()
         default_manifest = OUT_ROOT / "release_v1_2_manifest.json"
     elif args.release == "v1.1":
@@ -357,7 +385,7 @@ def main() -> None:
         targets = get_release_targets()
         default_manifest = OUT_ROOT / "release_v1_manifest.json"
     else:
-        targets = get_v1_2_release_targets() + get_v1_1_release_targets() + get_release_targets()
+        targets = get_v1_3_release_targets() + get_v1_2_release_targets() + get_v1_1_release_targets() + get_release_targets()
         default_manifest = OUT_ROOT / "release_all_manifest.json"
     if args.manifest_out is None:
         args.manifest_out = default_manifest

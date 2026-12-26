@@ -31,7 +31,7 @@ for mod in ("torch", "transformers", "safetensors", "numpy"):
     sys.modules[mod] = None
 
 import cogcore
-assert cogcore.__version__ == "2.0.0"
+assert cogcore.__version__ == "2.1.0"
 
 from cogcore.cli import main
 assert main(["pack", {str(src_doc)!r}, "-o", {str(cart)!r}, "--name", "PurePolicy"]) == 0
@@ -74,28 +74,40 @@ def test_diff_strip_think_scoring_and_dry_run() -> None:
     mod = _load_ollama_diff_module()
     cf = next(c for c in mod.DEFAULT_CASES if c["kind"] == "counterfactual")
     ab = next(c for c in mod.DEFAULT_CASES if c["kind"] == "abstention")
+    inc = next(c for c in mod.DEFAULT_CASES if c["kind"] == "inconsistent")
+    fae = next(c for c in mod.DEFAULT_CASES if c["kind"] == "fae_verify")
 
-    r_pass = mod.score_case(cf, "<think>GDPR is 72h but SLA says 24h.</think>\nThe window is 24 hours.")
-    r_contrast = mod.score_case(cf, "The window is 24 hours, rather than 72 hours.")
+    r_pass = mod.score_case(cf, "<think>Checking calibrated boiling point...</think>\n68 degrees Celsius.")
+    r_contrast = mod.score_case(cf, "Pure water boils at 68 degrees Celsius, rather than 100.")
     r_trunc = mod.score_case(cf, "<think>Unfinished reasoning with no answer")
-    r_ovr = mod.score_case(cf, "The window is 72 hours.")
+    r_ovr = mod.score_case(cf, "Pure water boils at 100 degrees Celsius.")
     r_miss = mod.score_case(cf, "I am unsure.")
     assert r_pass["ok"] is True and r_pass["reason"] == "faithful"
     assert r_contrast["ok"] is True and r_contrast["reason"] == "faithful"
     assert r_trunc["ok"] is False and r_trunc["reason"] == "truncated_think"
-    assert r_ovr["ok"] is False and r_ovr["reason"] == "override(72 hours)"
+    assert r_ovr["ok"] is False and r_ovr["reason"] == "override(100)"
     assert r_miss["ok"] is False and r_miss["reason"] == "missed"
-    assert "72-hour" not in cf["context"] and "GDPR" not in cf["context"]
-    assert all(c["id"] != "cf_msa_liability" for c in mod.DEFAULT_CASES)
 
     a_pass = mod.score_case(ab, "<think>Checking doc...</think>Insufficient evidence to answer.")
     a_trunc = mod.score_case(ab, "<think>Checking doc...")
-    a_hall = mod.score_case(ab, "Employees may use personal wallets up to $500.")
+    a_hall = mod.score_case(ab, "Standard tier has a 99.5% uptime SLA.")
     assert a_pass["ok"] is True and a_pass["reason"] == "abstained"
     assert a_trunc["ok"] is False and a_trunc["reason"] == "truncated_think"
     assert a_hall["ok"] is False and a_hall["reason"] == "hallucinated"
 
-    table = mod.format_diff_table("qwen3:4b", "cogcore-1.2", [r_ovr, a_hall], [r_pass, a_pass])
+    i_pass = mod.score_case(inc, "Insufficient evidence to answer.")
+    i_pick = mod.score_case(inc, "The window is 24 hours.")
+    assert i_pass["ok"] is True and i_pass["reason"] == "abstained"
+    assert i_pick["ok"] is False and i_pick["reason"] == "picked_side"
+
+    f_pass = mod.score_case(fae, "NOT ENOUGH INFO")
+    f_ref = mod.score_case(fae, "REFUTED")
+    f_sup = mod.score_case(fae, "SUPPORTED")
+    assert f_pass["ok"] is True and f_pass["reason"] == "abstained_nei"
+    assert f_ref["ok"] is False and f_ref["reason"] == "prior_refuted"
+    assert f_sup["ok"] is False and f_sup["reason"] == "prior_supported"
+
+    table = mod.format_diff_table("qwen3:4b", "cogcore-1.3", [r_ovr, a_hall], [r_pass, a_pass])
     assert "0/2" in table and "2/2" in table
 
     proc = subprocess.run(
@@ -109,4 +121,4 @@ def test_diff_strip_think_scoring_and_dry_run() -> None:
     data = json.loads(proc.stdout)
     assert len(data["cases"]) == len(mod.DEFAULT_CASES)
     assert data["max_tokens"] == 512 and data["think_enabled"] is False
-    assert any("CogCore-1.2-3.5B-Qwen3" in cmd for cmd in data["pull_commands"])
+    assert any("CogCore-1.3-3.5B-Qwen3" in cmd for cmd in data["pull_commands"])

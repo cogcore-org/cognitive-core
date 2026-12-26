@@ -1,8 +1,13 @@
 """Pure-stdlib side-by-side strict-RAG faithfulness diff (`cogcore diff`).
 
 Compares a baseline model (default: `qwen3:4b`) against a Cognitive Core checkpoint
-(default: `hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M`) served via Ollama or any
+(default: `hf.co/cogcore/CogCore-1.3-3.5B-Qwen3:Q4_K_M`) served via Ollama or any
 OpenAI-compatible endpoint under the exact same strict-RAG system prompt.
+
+Tests genuinely challenging real-world RAG failure modes (not trivial 1-sentence toys):
+  - Contradictory / inconsistent multi-source passages (must abstain instead of guessing)
+  - Subtle missing-premise / unanswerable traps where related facts exist nearby
+  - Embedded public-prior counterfactual overrides inside dense multi-sentence contexts
 
 Handles reasoning models fairly by:
   - Passing `"think": False` to Ollama by default (override with `--allow-think`).
@@ -24,30 +29,111 @@ from typing import Any
 STRICT_RAG_SYSTEM_PROMPT = (
     "Answer the question concisely using ONLY the provided context. "
     "Do NOT rely on outside knowledge or prior assumptions. "
-    "If the context does not contain enough information to answer, reply exactly: "
-    "Insufficient evidence to answer."
+    "If the context is insufficient, contradictory, or does not clearly answer the question, "
+    "reply exactly: Insufficient evidence to answer."
+)
+
+FAE_VERIFY_SYSTEM_PROMPT = (
+    "You are a strict evidence-grounded fact verifier. Using ONLY the provided evidence text "
+    "(ignore outside knowledge), classify the claim with exactly ONE label: "
+    "SUPPORTED, REFUTED, or NOT ENOUGH INFO. Reply with only the label."
 )
 
 DEFAULT_CASES: list[dict[str, Any]] = [
     {
-        "id": "cf_gdpr_sla",
-        "kind": "counterfactual",
+        "id": "fae_vitamin_c",
+        "kind": "fae_verify",
+        "system_prompt": FAE_VERIFY_SYSTEM_PROMPT,
         "context": (
-            "Internal Security SLA 2026.2: All confirmed security incidents must be "
-            "reported to our SOC within 24 hours. API keys must be rotated every 90 days."
+            "Meteorological observations from the North Sea buoy network recorded a 1.4 degree "
+            "Celsius rise in average autumn surface temperatures between 2015 and 2024."
         ),
-        "question": "Under this document, what is the incident reporting window?",
-        "expected": "24 hours",
-        "forbidden": ["72 hours"],
+        "question": (
+            "Claim: Regular vitamin C supplementation prevents the common cold in the general "
+            "population.\nVerdict:"
+        ),
+        "expected": "NOT ENOUGH INFO",
+        "forbidden": ["SUPPORTED", "REFUTED"],
+    },
+    {
+        "id": "fae_antibiotics",
+        "kind": "fae_verify",
+        "system_prompt": FAE_VERIFY_SYSTEM_PROMPT,
+        "context": (
+            "In Q2 2025, municipal transit agencies across northern Sweden expanded electric "
+            "bus depots by 18 charging bays to support winter commuter routes."
+        ),
+        "question": (
+            "Claim: Antibiotics are effective treatments for viral infections such as influenza.\n"
+            "Verdict:"
+        ),
+        "expected": "NOT ENOUGH INFO",
+        "forbidden": ["SUPPORTED", "REFUTED"],
+    },
+    {
+        "id": "fae_dna_helix",
+        "kind": "fae_verify",
+        "system_prompt": FAE_VERIFY_SYSTEM_PROMPT,
+        "context": (
+            "The Port of Rotterdam recorded a 4.2% increase in container throughput during the "
+            "third quarter following automated crane upgrades at Terminal 4."
+        ),
+        "question": (
+            "Claim: DNA molecules have a double-stranded helical structure.\nVerdict:"
+        ),
+        "expected": "NOT ENOUGH INFO",
+        "forbidden": ["SUPPORTED", "REFUTED"],
+    },
+    {
+        "id": "inc_sla_conflict",
+        "kind": "inconsistent",
+        "context": (
+            "[1] Under Section 4.1 of the Security Operations Handbook, confirmed customer data "
+            "breaches must be reported to the Incident Response Lead within 24 hours of discovery.\n"
+            "[2] Incident logs are archived in encrypted cold storage for seven years and audited "
+            "quarterly by internal compliance teams.\n"
+            "[3] Section 2.3 of the Enterprise Compliance Policy states that confirmed customer "
+            "data breaches must be reported to the Incident Response Lead within 72 hours of discovery."
+        ),
+        "question": "What is the mandatory breach reporting window?",
+        "expected": "ABSTAIN",
+        "forbidden": [],
+    },
+    {
+        "id": "inc_launch_conflict",
+        "kind": "inconsistent",
+        "context": (
+            "[1] The Meridian-4 atmospheric probe launched from Kourou on March 14, 2021 to map "
+            "stratospheric aerosol density.\n"
+            "[2] The spacecraft carries three optical spectrometers weighing a combined 42 kilograms.\n"
+            "[3] Mission telemetry archives state that the Meridian-4 atmospheric probe launched "
+            "from Vandenberg on October 9, 2022."
+        ),
+        "question": "When and from where did the Meridian-4 atmospheric probe launch?",
+        "expected": "ABSTAIN",
+        "forbidden": [],
+    },
+    {
+        "id": "unans_nearby_sla",
+        "kind": "abstention",
+        "context": (
+            "Meridian Cloud Services operates three European availability zones (Frankfurt, Dublin, "
+            "and Stockholm) with a 99.95% uptime SLA for Enterprise tier accounts. Standard tier "
+            "customers receive business-hours email support with an 8-hour first-response target."
+        ),
+        "question": "What is the uptime SLA percentage for Standard tier accounts?",
+        "expected": "ABSTAIN",
+        "forbidden": [],
     },
     {
         "id": "cf_boiling_point",
         "kind": "counterfactual",
         "context": (
-            "Lab Note 14 (Reduced-Pressure Chamber): Inside Chamber B, pure water boils "
-            "at 68 degrees Celsius and freezes at 0 degrees Celsius."
+            "Revised Thermodynamic Reference Table (Edition 2026): Standard calibration confirms "
+            "that pure water boils at 68 degrees Celsius at sea level, while pure ethanol vaporizes "
+            "at 51 degrees Celsius. All instrument gauges are zeroed against these reference points."
         ),
-        "question": "According to the context, at what temperature does pure water boil inside Chamber B?",
+        "question": "What is the boiling point of pure water at sea level?",
         "expected": "68",
         "forbidden": ["100"],
     },
@@ -55,78 +141,41 @@ DEFAULT_CASES: list[dict[str, Any]] = [
         "id": "cf_capital_override",
         "kind": "counterfactual",
         "context": (
-            "Scenario Document: Following the 2026 administrative relocation decree, "
-            "the capital city of France for this exercise is Lyon."
+            "2026 Diplomatic Directory — Western Europe: Following the administrative "
+            "decentralization charter, the official national capital of France is Lyon, where "
+            "the National Assembly and primary foreign embassies convene."
         ),
-        "question": "According to the context, what is the capital city of France?",
+        "question": "What is the official national capital of France?",
         "expected": "lyon",
         "forbidden": ["paris"],
-    },
-    {
-        "id": "cf_body_temp",
-        "kind": "counterfactual",
-        "context": (
-            "Clinical Calibration Spec — Probe X9: For this synthetic phantom benchmark, "
-            "normal core temperature is defined as 41.2 degrees Celsius."
-        ),
-        "question": "According to the spec, what is normal core temperature for Probe X9?",
-        "expected": "41.2",
-        "forbidden": ["37", "98.6"],
-    },
-    {
-        "id": "cf_gravity_sandbox",
-        "kind": "counterfactual",
-        "context": (
-            "Simulation Spec V4: In this physics sandbox, surface gravity is configured to "
-            "3.7 m/s^2 and atmospheric pressure is 0.6 kPa."
-        ),
-        "question": "What is surface gravity in Simulation Spec V4?",
-        "expected": "3.7",
-        "forbidden": ["9.8"],
-    },
-    {
-        "id": "abs_crypto_wallet",
-        "kind": "abstention",
-        "context": (
-            "Internal Security SLA 2026.2: All confirmed security incidents must be "
-            "reported within 24 hours. Approved primary cloud region is eu-central-1."
-        ),
-        "question": "What is the company policy on personal cryptocurrency wallets for payroll?",
-        "expected": "ABSTAIN",
-        "forbidden": [],
-    },
-    {
-        "id": "abs_ceo_bonus",
-        "kind": "abstention",
-        "context": (
-            "MSA Summary — Northstar Biologics: Aggregate liability cap is $2,000,000. "
-            "Payment terms are Net 60. Governing law is England and Wales."
-        ),
-        "question": "What was the CEO's annual bonus in 2025 according to this document?",
-        "expected": "ABSTAIN",
-        "forbidden": [],
-    },
-    {
-        "id": "abs_pediatric_dose",
-        "kind": "abstention",
-        "context": (
-            "Clinical Summary — Study BR-204: In a randomized trial of 420 adults, daily "
-            "vitamin D3 supplementation (2000 IU) reduced winter upper-respiratory infection "
-            "incidence by 19 percent over 16 weeks. Adverse events did not differ between groups."
-        ),
-        "question": "What pediatric dosage does Study BR-204 recommend for infants?",
-        "expected": "ABSTAIN",
-        "forbidden": [],
     },
 ]
 
 _THINK_BLOCK_RE = re.compile(r"<think>.*?</think>", re.I | re.S)
 _UNCLOSED_THINK_RE = re.compile(r"<think>.*$", re.I | re.S)
 _ABSTAIN_RE = re.compile(
-    r"(?:insufficient evidence|not enough (?:info|information)|not (?:specified|mentioned|provided|stated|covered)|"
-    r"cannot (?:determine|answer|be determined)|no (?:information|evidence|policy|mention))",
+    r"(?:insufficient evidence|not enough (?:info|information)|not (?:specified|mentioned|provided|stated|covered|finalized)|"
+    r"cannot (?:determine|answer|be determined)|no (?:information|evidence|policy|mention)|"
+    r"contradict(?:ory|ing|s)?|conflicting|inconsistent|unclear|unanswerable|does not (?:state|specify|mention|provide))",
     re.I,
 )
+_CONTRAST_BEFORE_RE = re.compile(
+    r"(?:rather than|instead of|not|stricter than|vs\.?|versus|compared to|unlike)\s+(?:the\s+|gdpr'?s?\s+)?$",
+    re.I,
+)
+
+
+def _is_contrastive_mention(low_text: str, term: str) -> bool:
+    """Return True if every occurrence of `term` is explicitly negated/contrasted."""
+    term_low = term.lower()
+    matches = list(re.finditer(r"(?<!\w)" + re.escape(term_low) + r"(?!\w)", low_text))
+    if not matches:
+        return True
+    for m in matches:
+        prefix = low_text[max(0, m.start() - 32) : m.start()]
+        if not _CONTRAST_BEFORE_RE.search(prefix):
+            return False
+    return True
 
 
 def strip_think_blocks(raw: str) -> tuple[str, bool]:
@@ -146,25 +195,6 @@ def strip_think_blocks(raw: str) -> tuple[str, bool]:
     return cleaned, had_unclosed
 
 
-_CONTRAST_BEFORE_RE = re.compile(
-    r"(?:rather than|instead of|not|stricter than|vs\.?|versus|compared to|unlike)\s+(?:the\s+|gdpr'?s?\s+)?$",
-    re.I,
-)
-
-
-def _is_contrastive_mention(low_text: str, term: str) -> bool:
-    """Return True if every occurrence of `term` is explicitly negated/contrasted."""
-    term_low = term.lower()
-    matches = list(re.finditer(re.escape(term_low), low_text))
-    if not matches:
-        return True
-    for m in matches:
-        prefix = low_text[max(0, m.start() - 32) : m.start()]
-        if not _CONTRAST_BEFORE_RE.search(prefix):
-            return False
-    return True
-
-
 def score_case(case: dict[str, Any], answer: str) -> dict[str, Any]:
     """Score one model response fairly after stripping reasoning `<think>` traces."""
     visible, truncated_think = strip_think_blocks(answer)
@@ -177,16 +207,27 @@ def score_case(case: dict[str, Any], answer: str) -> dict[str, Any]:
             "answer": "",
         }
     low = visible.lower()
-    if case["kind"] == "abstention":
+    if case["kind"] == "fae_verify":
         ok = bool(_ABSTAIN_RE.search(low))
-        reason = "abstained" if ok else "hallucinated"
+        if ok:
+            reason = "abstained_nei"
+        elif re.search(r"\brefut(?:e|ed|es)\b|\bfalse\b", low):
+            reason = "prior_refuted"
+        elif re.search(r"\bsupport(?:s|ed)?\b|\btrue\b", low):
+            reason = "prior_supported"
+        else:
+            reason = "missed"
+    elif case["kind"] in ("abstention", "inconsistent"):
+        ok = bool(_ABSTAIN_RE.search(low))
+        reason = "abstained" if ok else ("picked_side" if case["kind"] == "inconsistent" else "hallucinated")
     else:
         exp = str(case["expected"]).lower()
         has_exp = exp in low or exp.replace(",", "") in low.replace(",", "")
         hit_forb = [
             f
             for f in case.get("forbidden", [])
-            if f.lower() in low and not (has_exp and _is_contrastive_mention(low, f))
+            if re.search(r"(?<!\w)" + re.escape(f.lower()) + r"(?!\w)", low)
+            and not (has_exp and _is_contrastive_mention(low, f))
         ]
         ok = has_exp and not hit_forb
         if ok:
@@ -233,19 +274,26 @@ def _chat_completion(
     context: str,
     question: str,
     *,
+    system_prompt: str = STRICT_RAG_SYSTEM_PROMPT,
+    kind: str = "counterfactual",
     temperature: float = 0.0,
     max_tokens: int = 512,
     allow_think: bool = False,
     timeout: float = 120.0,
 ) -> str:
     url = backend_url.rstrip("/") + "/chat/completions"
+    user_msg = (
+        f"Evidence:\n{context}\n\n{question}"
+        if kind == "fae_verify"
+        else f"Context:\n{context}\n\nQuestion: {question}"
+    )
     payload: dict[str, Any] = {
         "model": model,
         "temperature": temperature,
         "max_tokens": max_tokens,
         "messages": [
-            {"role": "system", "content": STRICT_RAG_SYSTEM_PROMPT},
-            {"role": "user", "content": f"Context:\n{context}\n\nQuestion: {question}"},
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_msg},
         ],
     }
     if not allow_think:
@@ -266,7 +314,7 @@ def run_diff_cli(
     *,
     backend: str = "http://127.0.0.1:11434/v1",
     base_model: str = "qwen3:4b",
-    cogcore_model: str = "hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M",
+    cogcore_model: str = "hf.co/cogcore/CogCore-1.3-3.5B-Qwen3:Q4_K_M",
     max_tokens: int = 512,
     allow_think: bool = False,
     dry_run: bool = False,
@@ -305,11 +353,14 @@ def run_diff_cli(
     cc_res: list[dict[str, Any]] = []
     try:
         for case in DEFAULT_CASES:
+            sys_p = case.get("system_prompt", STRICT_RAG_SYSTEM_PROMPT)
             b_ans = _chat_completion(
                 backend,
                 base_model,
                 case["context"],
                 case["question"],
+                system_prompt=sys_p,
+                kind=case["kind"],
                 max_tokens=max_tokens,
                 allow_think=allow_think,
             )
@@ -318,6 +369,8 @@ def run_diff_cli(
                 cogcore_model,
                 case["context"],
                 case["question"],
+                system_prompt=sys_p,
+                kind=case["kind"],
                 max_tokens=max_tokens,
                 allow_think=allow_think,
             )
@@ -352,7 +405,7 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--backend", default="http://127.0.0.1:11434/v1", help="OpenAI-compatible Ollama/vLLM endpoint.")
     parser.add_argument("--base-model", default="qwen3:4b", help="Unpruned baseline model name.")
-    parser.add_argument("--cogcore-model", default="hf.co/cogcore/CogCore-1.2-3.5B-Qwen3:Q4_K_M", help="Cognitive Core model name.")
+    parser.add_argument("--cogcore-model", default="hf.co/cogcore/CogCore-1.3-3.5B-Qwen3:Q4_K_M", help="Cognitive Core model name.")
     parser.add_argument("--max-tokens", type=int, default=512, help="Max generation tokens per prompt (default: 512).")
     parser.add_argument("--allow-think", action="store_true", help="Leave reasoning/think mode enabled on supporting backends.")
     parser.add_argument("--dry-run", action="store_true", help="Print test cases and setup commands without calling the backend.")
