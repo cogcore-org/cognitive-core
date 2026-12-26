@@ -21,7 +21,7 @@ tags:
 
 **Compact `3.46B` laptop-ready reasoning engine with bundled `2.01 GiB` `Q4_K_M` GGUF — `19.7%` `2Wiki` EM, `76.3%` `PubMedQA` (`+47.3 pts`), `75.0%` `FaithEval-CF` (`0%` override), `5.3%` false abstain, and `40.0%` `LegalQA` F1.**
 
-> **`Cognitive Core v1.2`** · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [v1.2 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.2.0/docs/Cognitive_Core_v1.2_Technical_Report.pdf) · [v1.1 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.1.0/docs/Cognitive_Core_v1.1_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
+> **`Cognitive Core v1.2`** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [v1.2 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.2.0/docs/Cognitive_Core_v1.2_Technical_Report.pdf) · [v1.1 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.1.0/docs/Cognitive_Core_v1.1_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
 
 ## Overview
 

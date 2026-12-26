@@ -18,7 +18,7 @@ tags:
 
 **Early v0.1 2.15B Llama-3.2 prototype (1.66 GB NF4, 2.0% empty-RAG leak, 88% FaithEval-CF).**
 
-> **CogCore v0.1 · Early Non-Uniform Prototype** · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.0.0/docs/Cognitive_Core_v1.0_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
+> **CogCore v0.1 · Early Non-Uniform Prototype** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.0.0/docs/Cognitive_Core_v1.0_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
 
 ## Overview
 

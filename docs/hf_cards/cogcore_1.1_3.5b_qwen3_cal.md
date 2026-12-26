@@ -19,7 +19,7 @@ tags:
 
 **Calibrated recall-vs-honesty dial on 3.5B: RA-F1 44.0%, FE-CF 74.0% (+24 pts vs. strict), false abstain 14.0% (-24 pts), GSM8K 86%, bundled 2.01 GiB Q4_K_M GGUF.**
 
-> **`Cognitive Core v1.1`** · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [v1.1 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.1.0/docs/Cognitive_Core_v1.1_Technical_Report.pdf) · [v1.0 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.0.0/docs/Cognitive_Core_v1.0_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
+> **`Cognitive Core v1.1`** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [v1.1 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.1.0/docs/Cognitive_Core_v1.1_Technical_Report.pdf) · [v1.0 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.0.0/docs/Cognitive_Core_v1.0_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
 
 ## Overview
 

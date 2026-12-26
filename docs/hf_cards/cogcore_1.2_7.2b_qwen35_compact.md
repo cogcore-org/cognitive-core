@@ -20,7 +20,7 @@ tags:
 
 **Balanced flagship reasoning engine for versioned policies, multi-client legal/finance docs, and local MCP/RAG stacks — `58.8%` LegalQA, `88.0%` FaithEval-CF (`0%` override), `84.7%` AbstentionBench (`5.3%` false abstain), `55.3%` FinanceBench (CoT), and `85%` GSM8K / `92%` BFCL.**
 
-> **`Cognitive Core v1.2`** · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [v1.2 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.2.0/docs/Cognitive_Core_v1.2_Technical_Report.pdf) · [v1.1 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.1.0/docs/Cognitive_Core_v1.1_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
+> **`Cognitive Core v1.2`** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [v1.2 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.2.0/docs/Cognitive_Core_v1.2_Technical_Report.pdf) · [v1.1 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.1.0/docs/Cognitive_Core_v1.1_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
 
 ## Overview
 

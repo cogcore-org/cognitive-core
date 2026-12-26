@@ -19,7 +19,7 @@ tags:
 
 **Compact 3.00B pure-GQA core with 1.84 GB Q4_K_M GGUF, 79.0% FaithEval-CF, and 0.0% NQ trivia.**
 
-> **CogCore v1.0 · Uniform Drop-In** · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.0.0/docs/Cognitive_Core_v1.0_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
+> **CogCore v1.0 · Uniform Drop-In** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.0.0/docs/Cognitive_Core_v1.0_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
 
 ## Overview
 

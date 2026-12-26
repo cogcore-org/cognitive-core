@@ -2,6 +2,8 @@
 
 All technical documentation, visual figures, and model cards for **Cognitive Core**.
 
+> **Project Website:** [cogcore-org.github.io](https://cogcore-org.github.io)
+
 ## Technical Reports (NeurIPS-Style PDFs)
 
 - [**Cognitive Core v2.0 Technical Report (PDF)**](Cognitive_Core_v2.0_Technical_Report.pdf) — Cross-architecture disk-paged modular KV (`CAS` `.kvcart`) scaling to `N=1,000` (`97.5%–100.0%` under `96 MB` RAM cap), multi-shard composition (`K=1..4`), native CLI/MCP `.kvcart` runtime, parent bleed controls, causal `FinanceBench` CoT audit, and honest negative results.

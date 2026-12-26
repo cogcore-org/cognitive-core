@@ -5,6 +5,7 @@
 <br/>
 
 <p align="center">
+  <a href="https://cogcore-org.github.io"><img src="https://img.shields.io/badge/Website-cogcore--org.github.io-0F766E?style=flat-square&logo=googlechrome&logoColor=white" alt="Project Website" /></a>
   <a href="https://github.com/cogcore-org/cognitive-core/releases/tag/v2.0.0"><img src="https://img.shields.io/badge/Release-v2.0.0-0EA5E9?style=flat-square&logo=github" alt="Release v2.0.0" /></a>
   <a href="https://huggingface.co/cogcore"><img src="https://img.shields.io/badge/HuggingFace-25%20Models-F97316?style=flat-square&logo=huggingface&logoColor=white" alt="HuggingFace Models" /></a>
   <a href="docs/Cognitive_Core_v2.0_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v2.0%20PDF-DC2626?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="v2.0 Technical Report PDF" /></a>
@@ -14,6 +15,7 @@
 </p>
 
 <p align="center">
+  <a href="https://cogcore-org.github.io">Website</a> •
   <a href="#news">News</a> •
   <a href="#why-cognitive-core">Why Cognitive Core</a> •
   <a href="#architecture">Architecture</a> •

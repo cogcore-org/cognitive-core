@@ -2,6 +2,8 @@
 
 Practical, end-to-end recipes for **local RAG, MCP agents, versioned policy docs, and confidential multi-client workflows** — all running 100% locally with zero telemetry.
 
+> **Project Website:** [cogcore-org.github.io](https://cogcore-org.github.io)
+
 ## Cookbook Matrix
 
 | Recipe | Real-World Use Case | Stack | Hardware | Time |
