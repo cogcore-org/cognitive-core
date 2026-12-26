@@ -9,6 +9,7 @@
   <a href="https://github.com/cogcore-org/cognitive-core/releases/tag/v2.1.0"><img src="https://img.shields.io/badge/Release-v2.1.0-0EA5E9?style=flat-square&logo=github" alt="Release v2.1.0" /></a>
   <a href="https://huggingface.co/cogcore"><img src="https://img.shields.io/badge/HuggingFace-27%20Models-F97316?style=flat-square&logo=huggingface&logoColor=white" alt="HuggingFace Models" /></a>
   <a href="docs/Cognitive_Core_v2.1_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v2.1%20PDF-DC2626?style=flat-square&logo=adobeacrobatreader&logoColor=white" alt="v2.1 Technical Report PDF" /></a>
+  <a href="ROADMAP.md"><img src="https://img.shields.io/badge/Roadmap-v2.2%20%26%20Beyond-1E40AF?style=flat-square" alt="Project Roadmap" /></a>
   <a href="docs/Cognitive_Core_v2.0_Technical_Report.pdf"><img src="https://img.shields.io/badge/Technical%20Report-v2.0%20PDF-64748B?style=flat-square" alt="v2.0 Technical Report PDF" /></a>
   <a href="https://github.com/cogcore-org/cognitive-core/actions/workflows/ci.yml"><img src="https://github.com/cogcore-org/cognitive-core/actions/workflows/ci.yml/badge.svg" alt="CPU CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache--2.0%20%7C%20Llama--3.2-EAB308?style=flat-square" alt="License" /></a>
@@ -22,7 +23,7 @@
   <a href="#model-zoo">Models</a> •
   <a href="#benchmarks">Benchmarks</a> •
   <a href="#quickstart">Quickstart</a> •
-  <a href="#roadmap">Roadmap</a> •
+  <a href="ROADMAP.md">Roadmap</a> •
   <a href="#citation">Citation</a>
 </p>
 
@@ -381,6 +382,8 @@ vllm serve cogcore/CogCore-1.3-7.9B-Qwen3.5 --dtype bfloat16 --max-model-len 819
 </details>
 
 ## Roadmap
+
+> **Full Roadmap & Graduation Criteria:** See [**`ROADMAP.md`**](ROADMAP.md) for the complete milestone matrix, `v2.2` `14B → ~11.9B` plan, and `CogCore-2.x` decision gate.
 
 - [x] **`v1.0.0`:** Cross-scale `~20%` uniform MLP pruning family (`18` HF repos + `5` GGUFs + NeurIPS Technical Report).
 - [x] **`v1.1.0`:** Multi-hop cartridge RLVR (`Search-R1` + `AWA-RL` + `ZeroSearch`), `5` HF repos + `3` GGUFs, and `cogcore` CLI / OpenAI proxy / MCP server.
