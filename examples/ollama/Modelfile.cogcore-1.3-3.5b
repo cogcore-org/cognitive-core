@@ -1,0 +1,11 @@
+# Modelfile for CogCore-1.3-3.5B-Qwen3 (2.01 GiB Q4_K_M GGUF)
+# Build locally after downloading the GGUF from HuggingFace:
+#   hf download cogcore/CogCore-1.3-3.5B-Qwen3 cogcore-1.3-3.5b-qwen3-q4_k_m.gguf --local-dir .
+#   ollama create cogcore-1.3 -f examples/ollama/Modelfile.cogcore-1.3-3.5b
+
+FROM ./cogcore-1.3-3.5b-qwen3-q4_k_m.gguf
+
+PARAMETER temperature 0
+PARAMETER num_ctx 8192
+
+SYSTEM """You are a grounded reasoning engine. Answer concisely using ONLY the provided context. Do not rely on outside knowledge or prior assumptions. If the context is insufficient or contradictory, reply exactly: Insufficient evidence to answer."""

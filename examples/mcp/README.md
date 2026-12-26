@@ -11,6 +11,17 @@
 | `cartridge_status` | *(none)* | Returns active cartridge metadata, chunk count, and cumulative swap count |
 | `query_cartridge` | `query: string`, `top_k: int = 4` | Searches the active cartridge and returns ranked passages with scores & citations |
 
+### Optional Research Preview Tools (`.kvcart`)
+
+When started with `cogcore mcp --kv-cartridge policy.kvcart` (requires `pip install "cogcore[kv]"`), four additional modular KV tools are exposed (kept hidden from `tools/list` in default `.cartridge` mode):
+
+| Tool | Parameters | Purpose |
+| :--- | :--- | :--- |
+| `kv_mount` | `path: string` | Registers and mounts a `.kvcart` disk-paged KV cartridge under the resident RAM cap |
+| `kv_swap` | `path: string` | Atomically evicts the previous `.kvcart` shard and mounts an updated version |
+| `kv_unplug` | *(none)* | Unmounts active `.kvcart` shards from resident memory |
+| `kv_status` | *(none)* | Reports active `.kvcart` metadata, resident MB, and eviction count |
+
 ## Step 1 — Pack Your Confidential Documents Locally
 
 ```bash

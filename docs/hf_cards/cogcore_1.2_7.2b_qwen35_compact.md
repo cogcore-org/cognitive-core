@@ -18,7 +18,9 @@ tags:
 ---
 # `CogCore-1.2-7.2B-Qwen3.5-Compact`
 
-**Balanced flagship reasoning engine for versioned policies, multi-client legal/finance docs, and local MCP/RAG stacks — `58.8%` LegalQA, `88.0%` FaithEval-CF (`0%` override), `84.7%` AbstentionBench (`5.3%` false abstain), `55.3%` FinanceBench (CoT), and `85%` GSM8K / `92%` BFCL.**
+> **Newer Flagship Available (`v2.1`):** For most workloads (fact verification, contradictory RAG, `FinanceBench` CoT, and general reasoning), upgrade to **[`CogCore-1.3-7.9B-Qwen3.5`](https://huggingface.co/cogcore/CogCore-1.3-7.9B-Qwen3.5)** (`82.2%` `SciFact` / `100%` `FAE`, `64.5%` `FaithEval-Inc`, `85.3%` `AbstentionBench` @ `2.7%` FA, `92%` `GSM8K`). Keep `1.2-7.2B` only if specifically targeting `LegalQA` (`58.8%`) or the tighter `7.24B` footprint.
+
+**Prior balanced reasoning engine (`v1.2`) for versioned policies, multi-client legal/finance docs, and local MCP/RAG stacks — `58.8%` LegalQA, `88.0%` FaithEval-CF (`0%` override), `84.7%` AbstentionBench (`5.3%` false abstain), `55.3%` FinanceBench (CoT), and `85%` GSM8K / `92%` BFCL.**
 
 > **`Cognitive Core v1.2`** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [v1.2 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.2.0/docs/Cognitive_Core_v1.2_Technical_Report.pdf) · [v1.1 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.1.0/docs/Cognitive_Core_v1.1_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
 

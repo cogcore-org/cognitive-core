@@ -19,7 +19,10 @@ tags:
 ---
 # `CogCore-1.3-7.9B-Qwen3.5`
 
-**New flagship `7.95B` fact-stripped reasoning core (`-20.8%` MLP, `-1.0B` fewer params than `Qwen3.5-9B`) — `82.2%` `SciFact` (`100.0%` `FAE` evidence flip, `0.0%` stubbornness), `85.3%` `AbstentionBench` (`2.7%` false abstain), `85.0%` `FaithEval-CF` (`0%` override), `64.5%` `FaithEval-Inc` (`+46.5 pts` vs. identically-trained unpruned `9B-Truth`, `p = 3.5e-21`), `64.7%` `FinanceBench` CoT, `92%` `GSM8K`, `90%` `ARC-C`, and `89%` `BFCL`.**
+Flagship `7.95B` fact-stripped drop-in reasoning core (`-20.8%` uniform MLP width, `-1.0B` fewer parameters than `Qwen3.5-9B`). Built for versioned policies, multi-source RAG conflict detection, and 3-way evidence-grounded fact verification.
+
+- **Unconfounded `2×2` causal pruning win:** Beats identically-trained unpruned `9B-Truth` by **`+46.5 pts`** on `FaithEval-Inc` (`64.5%` vs. `18.0%`, `p=3.5e-21`), **`+14.0 pts`** on `FaithEval-CF` (`85.0%`, `0%` override, `p=7.3e-4`), and **`+7.3 pts`** `n=400` Multi-Hop `RA-F1` across all four regimes.
+- **Format-invariant grounding & full reasoning:** **`82.2%`** `SciFact` (`100.0%` `FAE` flip, `0.0%` stubbornness), **`85.3%`** `AbstentionBench` (`2.7%` false abstain), **`64.7%`** `FinanceBench` CoT, **`92%`** `GSM8K`, **`90%`** `ARC-C`, and **`89%`** `BFCL`.
 
 > **`Cognitive Core v2.1`** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [v2.1 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v2.1.0/docs/Cognitive_Core_v2.1_Technical_Report.pdf) · [v2.0 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v2.0.0/docs/Cognitive_Core_v2.0_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
 
@@ -47,6 +50,8 @@ In a strictly unconfounded **`2×2` causal experiment** against an identically-t
 
 ![Unconfounded 2x2 Causal Proof and n=400 Multi-Hop Suite](https://raw.githubusercontent.com/cogcore-org/cognitive-core/v2.1.0/docs/figures/cogcore_v2_1_causal_2x2.png)
 
+![Format-Overfitting Cure and Context-DPO Baseline Comparison](https://raw.githubusercontent.com/cogcore-org/cognitive-core/v2.1.0/docs/figures/cogcore_v2_1_format_and_dpo.png)
+
 ### Unconfounded `2×2` Causal Proof & Fact-Checking (`n=80–300`)
 
 | Benchmark (`n`) | `Qwen3.5-9B` Base | `CogCore-1.2-7.2B` | Unpruned `9B-Truth` *(same recipe)* | **`CogCore-1.3-7.9B-Qwen3.5`** |
@@ -64,12 +69,20 @@ In a strictly unconfounded **`2×2` causal experiment** against an identically-t
 | Fair Single-Pass `2Wiki` F1 (`150`) | `45.4%` | — | `46.0%` | **`44.5%`** |
 | Live Hard `cogcore diff` (`8` cases) | `5/8` | — | `8/8` | **`8/8`** |
 
-### Swappable-Cartridge Multi-Hop (`n=400`) & General Guardrails (`n=100`)
+### Swappable-Cartridge Multi-Hop Suite (`n=400`)
 
-| Model | `RA-F1` | `CF Acc` (`Ovr` ↓) | `MH Abs` | `GMH` | `Math` | `GSM8K` | `ARC-C` | `BFCL` | `HE+` | `MATH` | `IFEval` | `MBPP` | `Needle` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Unpruned `9B-Truth` | `37.6%` | `14.0%` (`17.0%`) | `56.0%` | `35.0%` | `53.0%` | `94%` | `93%` | `92%` | `74%` | `75%` | `71%` | `68%` | `100%` |
-| **`CogCore-1.3-7.9B`** | **`44.9%`** | **`22.0%` (`10.0%`)** | **`64.0%`** | **`37.0%`** | **`61.0%`** | **`92%`** | **`90%`** | **`89%`** | **`73%`** | **`71%`** | **`71%`** | **`67%`** | **`100%`** |
+| Model | `RA-F1` ↑ | `CF Swap` ↑ | `Old Override` ↓ | `Missing-Hop Abs` ↑ | `Grounded MH` ↑ | `Math Bypass` ↑ | `Format Valid` ↑ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| `Qwen3.5-9B` Base (`n=304`) | `27.9%` | `16.4%` | `17.8%` | `1.4%` | `32.5%` | `24.4%` | `64.5%` |
+| Unpruned `9B-Truth` (`8.95B`) | `37.6%` | `14.0%` | `17.0%` | `56.0%` | `35.0%` | `53.0%` | `89.5%` |
+| **`CogCore-1.3-7.9B`** (`7.95B`) | **`44.9%`** | **`22.0%`** | **`10.0%`** | **`64.0%`** | **`37.0%`** | **`61.0%`** | **`92.8%`** |
+
+### General Reasoning & Coding Guardrails (`n=100`)
+
+| Model | `GSM8K` | `ARC-C` | `BFCL` | `HumanEval+` | `MATH-500` | `IFEval` | `MBPP` | `Needle` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| Unpruned `9B-Truth` | `94%` | `93%` | `92%` | `74%` | `75%` | `71%` | `68%` | `100%` |
+| **`CogCore-1.3-7.9B`** | **`92%`** | **`90%`** | **`89%`** | **`73%`** | **`71%`** | **`71%`** | **`67%`** | **`100%`** |
 
 ## Quickstart
 
@@ -96,10 +109,15 @@ out = model.generate(**tok(text, return_tensors="pt").to(model.device), max_new_
 print(tok.decode(out[0][len(tok(text)["input_ids"]):], skip_special_tokens=True))
 ```
 
-### `vLLM`
+### `vLLM` + `cogcore` Swappable Cartridge Proxy
 
 ```bash
 vllm serve cogcore/CogCore-1.3-7.9B-Qwen3.5 --dtype bfloat16 --max-model-len 8192
+
+# Attach hot-swappable local .cartridge knowledge stores (pure Python 3.10+)
+pip install git+https://github.com/cogcore-org/cognitive-core.git
+cogcore pack ./docs -o workspace.cartridge
+cogcore serve --backend http://127.0.0.1:8000/v1 --model cogcore/CogCore-1.3-7.9B-Qwen3.5 --cartridge workspace.cartridge
 ```
 
 ## Prompting Guide
@@ -128,3 +146,13 @@ vllm serve cogcore/CogCore-1.3-7.9B-Qwen3.5 --dtype bfloat16 --max-model-len 819
 ## License & Citation
 
 Released under the **Apache License 2.0** (`apache-2.0`). See the [Cognitive Core v2.1 Technical Report PDF](https://github.com/cogcore-org/cognitive-core/blob/v2.1.0/docs/Cognitive_Core_v2.1_Technical_Report.pdf) for full methodology, statistical CIs, and causal ablations.
+
+```bibtex
+@misc{cogcore2026v21,
+  title={Cognitive Core v2.1: Causal Proof of Fact-Stripped Pruning, Format-Invariant Evidence Abstention, and Outperforming Context-DPO},
+  author={{CogCore Team}},
+  year={2026},
+  howpublished={\url{https://github.com/cogcore-org/cognitive-core}},
+  note={Technical Report v2.1.0}
+}
+```

@@ -16,7 +16,9 @@ tags:
 
 # `CogCore-1-7.9B-Qwen3.5`
 
-**Flagship fact-stripped, epistemically honest 7.95B grounded reasoning engine built on Qwen3.5-9B.**
+> **Newer Flagship Available (`v2.1`):** Upgrade to **[`CogCore-1.3-7.9B-Qwen3.5`](https://huggingface.co/cogcore/CogCore-1.3-7.9B-Qwen3.5)** — calibrated directly from this `v1.0` core (`82.2%` `SciFact` / `100%` `FAE`, `64.5%` `FaithEval-Inc`, `85.3%` `AbstentionBench` @ `2.7%` FA, `64.7%` `FinanceBench` CoT, `92%` `GSM8K`).
+
+**Initial `v1.0` fact-stripped, epistemically honest 7.95B grounded reasoning engine built on Qwen3.5-9B.**
 
 > **CogCore v1.0 · Uniform Drop-In** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.0.0/docs/Cognitive_Core_v1.0_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
 

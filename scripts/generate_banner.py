@@ -77,11 +77,11 @@ def generate_banner(out_path: Path = OUT_PATH) -> Path:
         fontfamily="DejaVu Sans", va="center", ha="left", zorder=4,
     )
 
-    # 3 sleek stat pills
+    # 3 sleek stat pills (verified v2.1 / CogCore-1.3 numbers)
     pills = [
-        (0.78, 1.98, "0.0% FaithEval Override", "#10B981", "#064E3B"),
-        (2.88, 1.94, "47.0% Multi-Hop RA-F1", "#38BDF8", "#0C4A6E"),
-        (4.94, 2.12, "95.0% Disk-Paged KV", "#A78BFA", "#2E1065"),
+        (0.78, 2.02, "+46.5 pts 2×2 Causal Proof", "#10B981", "#064E3B"),
+        (2.90, 1.92, "100% SciFact FAE Flip", "#38BDF8", "#0C4A6E"),
+        (4.92, 2.18, "97.5–100% KV (N=1,000)", "#A78BFA", "#2E1065"),
     ]
     for px, pw, label, fg, bg in pills:
         _rounded(ax, px, 0.56, pw, 0.36, fc=bg, ec=fg, lw=1.0, r=0.14, alpha=0.92, zorder=3)

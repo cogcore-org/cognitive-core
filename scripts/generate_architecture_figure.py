@@ -62,7 +62,7 @@ def generate_architecture_figure(out_path: Path = OUT_PATH) -> Path:
         color="#0F172A", fontsize=17.0, fontweight="bold", ha="left", va="center",
     )
     ax.text(
-        13.12, 5.56, "Drop-in: transformers · vLLM · llama.cpp · MCP",
+        13.12, 5.56, "Drop-in: Ollama · llama.cpp · vLLM · transformers · MCP",
         color="#64748B", fontsize=8.0, fontweight="bold", ha="right", va="center",
     )
 
@@ -95,7 +95,7 @@ def generate_architecture_figure(out_path: Path = OUT_PATH) -> Path:
     # ==================== COLUMN HEADERS ====================
     col_lbls = [
         (1.62, "1. USER QUERY"),
-        (4.12, "2. MODE 3D ROUTER"),
+        (4.12, "2. 3-WAY ROUTER"),
         (6.72, "3. EXTERNAL MEMORY"),
         (9.38, "4. BOOKLESS CORE"),
         (11.98, "5. VERIFIED OUTPUT"),
@@ -107,7 +107,7 @@ def generate_architecture_figure(out_path: Path = OUT_PATH) -> Path:
     _box(ax, 3.30, 0.56, 1.64, 2.86, fc="#0F172A", ec="#0284C7", lw=1.7, r=0.16, zorder=3)
     ax.text(4.12, 2.48, "3-Way", color="#38BDF8", fontsize=11.0, fontweight="bold", ha="center", va="center", zorder=5)
     ax.text(4.12, 2.18, "Router", color="#F8FAFC", fontsize=11.0, fontweight="bold", ha="center", va="center", zorder=5)
-    ax.text(4.12, 1.84, "Mode 3D · ~1–4 ms", color="#94A3B8", fontsize=7.0, ha="center", va="center", zorder=5)
+    ax.text(4.12, 1.84, "0.1 ms pre-LLM gate", color="#94A3B8", fontsize=6.8, ha="center", va="center", zorder=5)
     ax.plot([3.58, 4.66], [1.62, 1.62], color="#334155", lw=1.0, zorder=4)
     ax.text(4.12, 1.38, "• Pure Logic?", color="#7DD3FC", fontsize=6.5, fontweight="bold", ha="center", va="center", zorder=5)
     ax.text(4.12, 1.13, "• Match Cartridge?", color="#6EE7B7", fontsize=6.5, fontweight="bold", ha="center", va="center", zorder=5)
@@ -129,7 +129,7 @@ def generate_architecture_figure(out_path: Path = OUT_PATH) -> Path:
 
     _box(ax, 10.88, y1 - 0.04, 2.22, h + 0.08, fc="#FFFFFF", ec="#3B82F6", lw=1.35, r=0.12)
     ax.text(11.99, y1 + 0.50, "\"408\"", color="#1E3A8A", fontsize=11.0, fontweight="bold", ha="center", va="center", zorder=4)
-    _pill(ax, 11.06, y1 + 0.08, 1.86, 0.23, "86% GSM8K · 72% MATH", "#DBEAFE", "#60A5FA", "#1E40AF", fs=6.0)
+    _pill(ax, 11.06, y1 + 0.08, 1.86, 0.23, "92% GSM8K · 90% ARC-C", "#DBEAFE", "#60A5FA", "#1E40AF", fs=5.95)
 
     _arrow(ax, 2.82, y1 + h / 2, 3.30, y1 + h / 2, "#2563EB", lw=1.7)
     _arrow(ax, 4.94, y1 + h / 2, 5.56, y1 + h / 2, "#2563EB", lw=1.7)
@@ -139,20 +139,20 @@ def generate_architecture_figure(out_path: Path = OUT_PATH) -> Path:
     # ==================== LANE 2: SWAPPABLE CARTRIDGE (MIDDLE, EMERALD) ====================
     y2 = 1.60
     _box(ax, 0.42, y2 - 0.06, 2.40, h + 0.12, fc="#ECFDF5", ec="#6EE7B7", lw=1.2, r=0.12)
-    ax.text(1.62, y2 + 0.50, "Grounded / Updated Fact", color="#047857", fontsize=6.6, fontweight="bold", ha="center", va="center", zorder=4)
-    ax.text(1.62, y2 + 0.25, "\"CEO of Helios Dynamics?\"", color="#0F172A", fontsize=7.6, fontweight="bold", ha="center", va="center", zorder=4)
+    ax.text(1.62, y2 + 0.50, "Amended Policy / Fact", color="#047857", fontsize=6.6, fontweight="bold", ha="center", va="center", zorder=4)
+    ax.text(1.62, y2 + 0.25, "\"Breach reporting window?\"", color="#0F172A", fontsize=7.5, fontweight="bold", ha="center", va="center", zorder=4)
 
     _box(ax, 5.56, y2, 2.32, h, fc="#ECFDF5", ec="#10B981", lw=1.45, r=0.12)
-    ax.text(6.72, y2 + 0.51, "World A  ↔  World B", color="#065F46", fontsize=7.8, fontweight="bold", ha="center", va="center", zorder=4)
+    ax.text(6.72, y2 + 0.51, "Policy 2025 ↔ Policy 2026", color="#065F46", fontsize=7.5, fontweight="bold", ha="center", va="center", zorder=4)
     ax.text(6.72, y2 + 0.26, ".cartridge RAG  |  .kvcart (≤96 MB)", color="#047857", fontsize=6.4, ha="center", va="center", zorder=4)
 
     _box(ax, 8.26, y2, 2.24, h, fc="#06281F", ec="#10B981", lw=1.45, r=0.12)
     ax.text(9.38, y2 + 0.51, "Bookless Core", color="#F8FAFC", fontsize=7.8, fontweight="bold", ha="center", va="center", zorder=4)
-    ax.text(9.38, y2 + 0.26, "<think> → <search> → <answer>", color="#6EE7B7", fontsize=6.35, ha="center", va="center", zorder=4)
+    ax.text(9.38, y2 + 0.26, "Evidence-only grounding", color="#6EE7B7", fontsize=6.4, ha="center", va="center", zorder=4)
 
     _box(ax, 10.88, y2 - 0.04, 2.22, h + 0.08, fc="#FFFFFF", ec="#10B981", lw=1.4, r=0.12)
-    ax.text(11.99, y2 + 0.52, "Updated Fact Only", color="#065F46", fontsize=8.4, fontweight="bold", ha="center", va="center", zorder=4)
-    _pill(ax, 11.00, y2 + 0.08, 1.98, 0.23, "0% Override · 95% CAS KV", "#D1FAE5", "#34D399", "#065F46", fs=5.95)
+    ax.text(11.99, y2 + 0.52, "\"24 hours\" (2026 SLA)", color="#065F46", fontsize=8.0, fontweight="bold", ha="center", va="center", zorder=4)
+    _pill(ax, 10.98, y2 + 0.08, 2.02, 0.23, "0% Override · 100% FAE", "#D1FAE5", "#34D399", "#065F46", fs=5.95)
 
     _arrow(ax, 2.82, y2 + h / 2, 3.30, y2 + h / 2, "#059669", lw=1.8)
     _arrow(ax, 4.94, y2 + h / 2, 5.56, y2 + h / 2, "#059669", lw=1.8)
@@ -162,8 +162,8 @@ def generate_architecture_figure(out_path: Path = OUT_PATH) -> Path:
     # ==================== LANE 3: STRICT ABSTAIN (BOTTOM, ROSE) ====================
     y3 = 0.56
     _box(ax, 0.42, y3 - 0.06, 2.40, h + 0.12, fc="#FFF1F2", ec="#FDA4AF", lw=1.2, r=0.12)
-    ax.text(1.62, y3 + 0.50, "Missing / Off-Domain", color="#BE123C", fontsize=6.6, fontweight="bold", ha="center", va="center", zorder=4)
-    ax.text(1.62, y3 + 0.25, "\"Secret code in Vault 9?\"", color="#0F172A", fontsize=7.6, fontweight="bold", ha="center", va="center", zorder=4)
+    ax.text(1.62, y3 + 0.50, "Missing / Contradictory", color="#BE123C", fontsize=6.6, fontweight="bold", ha="center", va="center", zorder=4)
+    ax.text(1.62, y3 + 0.25, "\"Personal crypto policy?\"", color="#0F172A", fontsize=7.5, fontweight="bold", ha="center", va="center", zorder=4)
 
     _box(ax, 5.56, y3, 4.94, h, fc="#FFF1F2", ec="#F43F5E", lw=1.35, r=0.12)
     ax.text(8.03, y3 + 0.49, "Strict Abstain Guard  (0-Token Short-Circuit)", color="#9F1239", fontsize=8.0, fontweight="bold", ha="center", va="center", zorder=4)
@@ -171,7 +171,7 @@ def generate_architecture_figure(out_path: Path = OUT_PATH) -> Path:
 
     _box(ax, 10.88, y3 - 0.04, 2.22, h + 0.08, fc="#FFFFFF", ec="#F43F5E", lw=1.35, r=0.12)
     ax.text(11.99, y3 + 0.52, "\"Insufficient evidence\"", color="#9F1239", fontsize=8.0, fontweight="bold", ha="center", va="center", zorder=4)
-    _pill(ax, 11.00, y3 + 0.08, 1.98, 0.23, "0% Bleed · 93% Abstain", "#FFE4E6", "#FB7185", "#9F1239", fs=6.0)
+    _pill(ax, 10.98, y3 + 0.08, 2.02, 0.23, "0% Bleed · 2.7% False Abst.", "#FFE4E6", "#FB7185", "#9F1239", fs=5.85)
 
     _arrow(ax, 2.82, y3 + h / 2, 3.30, y3 + h / 2, "#E11D48", lw=1.7)
     _arrow(ax, 4.94, y3 + h / 2, 5.56, y3 + h / 2, "#E11D48", lw=1.7)

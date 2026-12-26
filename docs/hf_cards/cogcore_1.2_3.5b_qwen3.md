@@ -19,7 +19,9 @@ tags:
 ---
 # `CogCore-1.2-3.5B-Qwen3`
 
-**Compact `3.46B` laptop-ready reasoning engine with bundled `2.01 GiB` `Q4_K_M` GGUF — `19.7%` `2Wiki` EM, `76.3%` `PubMedQA` (`+47.3 pts`), `75.0%` `FaithEval-CF` (`0%` override), `5.3%` false abstain, and `40.0%` `LegalQA` F1.**
+> **Newer Flagship Available (`v2.1`):** Upgrade to **[`CogCore-1.3-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.3-3.5B-Qwen3)** (`2.01 GiB` GGUF) for `+16.0 pts` higher `FinanceBench` CoT (`60.0%`), `2.5×` lower `CAS` `N=100` bleed (`6.7%` vs `16.7%`), `75.0%` `AbstentionBench`, `89%` `BFCL`, and `8/8` live `cogcore diff`.
+
+**Prior compact `3.46B` laptop-ready reasoning engine (`v1.2`) with bundled `2.01 GiB` `Q4_K_M` GGUF — `19.7%` `2Wiki` EM, `76.3%` `PubMedQA` (`+47.3 pts`), `75.0%` `FaithEval-CF` (`0%` override), `5.3%` false abstain, and `40.0%` `LegalQA` F1.**
 
 > **`Cognitive Core v1.2`** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [v1.2 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.2.0/docs/Cognitive_Core_v1.2_Technical_Report.pdf) · [v1.1 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.1.0/docs/Cognitive_Core_v1.1_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
 

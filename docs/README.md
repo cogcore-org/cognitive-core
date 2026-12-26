@@ -20,6 +20,7 @@ All technical documentation, visual figures, and model cards for **Cognitive Cor
 | [`cogcore_architecture.png`](figures/cogcore_architecture.png) | 3-lane "Bookless CPU + Swappable Hard Drive" architecture diagram |
 | [`cogcore_v2_1_causal_2x2.png`](figures/cogcore_v2_1_causal_2x2.png) | Unconfounded `2×2` causal pruning proof (`95%` Wilson CIs) & `n=400` Multi-Hop comparison (`v2.1`) |
 | [`cogcore_v2_1_format_and_dpo.png`](figures/cogcore_v2_1_format_and_dpo.png) | Abstention Format-Overfitting Trap (`SciFact` `FAE`) & ACL 2025 `Context-DPO` comparison (`v2.1`) |
+| [`cogcore_diff_terminal.png`](figures/cogcore_diff_terminal.png) | Verified live `cogcore diff` terminal output (`Qwen3.5-9B Base 5/8` vs. `CogCore-1.3-7.9B 8/8`) |
 | [`cogcore_2_n1000_cross_arch.png`](figures/cogcore_2_n1000_cross_arch.png) | Cross-architecture `CAS` `N=1,000` scaling (`Qwen3-3.5B` & `Llama-3.2-2.8B`) and `K=1..4` multi-shard composition |
 | [`cogcore_2_controls_and_cot.png`](figures/cogcore_2_controls_and_cot.png) | Parent bleed controls (`N=100`), cross-arch composition (`K=1..4`), and causal `FinanceBench` CoT audit (`v2.0`) |
 | [`v1_2_realworld_audit.png`](figures/v1_2_realworld_audit.png) | Real-world domain & faithfulness panel (`n=80–300`) and `7.2B` guardrails (`v1.2`) |

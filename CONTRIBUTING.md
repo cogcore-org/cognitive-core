@@ -7,33 +7,36 @@ Thank you for contributing to **Cognitive Core**! We welcome bug fixes, document
 ```bash
 git clone https://github.com/cogcore-org/cognitive-core.git
 cd cognitive-core
-pip install -e ".[quant,eval]" pytest
+
+# Pure-Python core (.cartridge CLI, OpenAI proxy, MCP, cogcore diff — Python 3.10+)
+pip install -e . pytest
+
+# Optional: install PyTorch/Transformers extras for full KV/eval tests
+pip install -e ".[kv]" matplotlib pytest
 ```
 
 ## Running Tests & Cookbooks
 
-Run the self-contained CPU test suite matching GitHub Actions CI:
+Run the core pure-Python verification tests (zero PyTorch required):
 
 ```bash
-pytest -q \
-  tests/test_cartridge_runtime.py \
-  tests/test_cas_cartridges.py \
-  tests/test_cogcore_1_1_multihop.py \
-  tests/test_cogcore_1_1_trainer_smoke.py \
-  tests/test_memory_fts.py \
-  tests/test_checkpoint_resume.py \
-  tests/test_wp3_rlvr.py \
-  tests/test_pruning_compact.py \
-  tests/test_slot22_kv_cartridges.py \
-  tests/test_slot23_cartridges_pp.py \
-  tests/test_slot24_router_and_scaling.py
+pytest -q tests/test_pure_python_core.py tests/test_cartridge_runtime.py tests/test_memory_fts.py tests/test_claim_verification.py
 ```
 
-Verify the end-to-end developer cookbooks (zero GPU required):
+Or run the full CPU test suite (requires `.[kv]`):
+
+```bash
+pytest -q
+```
+
+Verify the end-to-end developer cookbooks (zero GPU required, also verified in CI):
 
 ```bash
 python examples/scripts/policy_amendment_hotswap.py
 python examples/scripts/multi_client_isolation_audit.py
+python examples/scripts/claim_verification_audit.py
+python examples/scripts/kv_cartridge_hotswap.py
+python examples/scripts/ollama_faithfulness_diff.py --dry-run
 ```
 
 ## Pull Request Checklist

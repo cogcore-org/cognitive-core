@@ -17,7 +17,9 @@ tags:
 ---
 # `CogCore-1.1-7.2B-Qwen3.5-Compact`
 
-**#1 Cognitive Core v1.1 model: highest RA-F1 (47.0%), highest counterfactual swap accuracy (21.0%), 0% FaithEval override, and 85.0% AbstentionBench (8% false abstain).**
+> **Newer Flagship Available (`v2.1`):** For most workloads (fact verification, contradictory RAG, `FinanceBench` CoT, and general reasoning), upgrade to **[`CogCore-1.3-7.9B-Qwen3.5`](https://huggingface.co/cogcore/CogCore-1.3-7.9B-Qwen3.5)** (`82.2%` `SciFact` / `100%` `FAE`, `64.5%` `FaithEval-Inc`, `85.3%` `AbstentionBench` @ `2.7%` FA, `64.7%` `FinanceBench` CoT, `92%` `GSM8K`).
+
+**Prior `v1.1` multi-hop model: highest `v1.1` RA-F1 (47.0%), counterfactual swap accuracy (21.0%), 0% FaithEval override, and 85.0% AbstentionBench (8% false abstain).**
 
 > **`Cognitive Core v1.1`** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [v1.1 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.1.0/docs/Cognitive_Core_v1.1_Technical_Report.pdf) · [v1.0 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v1.0.0/docs/Cognitive_Core_v1.0_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
 

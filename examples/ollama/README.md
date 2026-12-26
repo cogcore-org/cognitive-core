@@ -19,12 +19,12 @@ ollama run hf.co/cogcore/CogCore-1.3-3.5B-Qwen3:Q4_K_M
 ## Option 2 — Build With Recommended `Modelfile` (`temp=0`, `num_ctx=8192`)
 
 ```bash
-hf download cogcore/CogCore-1.1-3.5B-Qwen3-Cal cogcore-1.1-3.5b-qwen3-cal-q4_k_m.gguf --local-dir .
-ollama create cogcore-cal -f examples/ollama/Modelfile.cogcore-1.1-3.5b-cal
-ollama run cogcore-cal
+hf download cogcore/CogCore-1.3-3.5B-Qwen3 cogcore-1.3-3.5b-qwen3-q4_k_m.gguf --local-dir .
+ollama create cogcore-1.3 -f examples/ollama/Modelfile.cogcore-1.3-3.5b
+ollama run cogcore-1.3
 ```
 
-Equivalent Modelfiles are provided for [`Modelfile.cogcore-1.1-3.5b-strict`](Modelfile.cogcore-1.1-3.5b-strict) and [`Modelfile.cogcore-1.1-2.8b-llama32`](Modelfile.cogcore-1.1-2.8b-llama32).
+Additional Modelfiles are provided for [`Modelfile.cogcore-1.1-3.5b-strict`](Modelfile.cogcore-1.1-3.5b-strict), [`Modelfile.cogcore-1.1-3.5b-cal`](Modelfile.cogcore-1.1-3.5b-cal), and [`Modelfile.cogcore-1.1-2.8b-llama32`](Modelfile.cogcore-1.1-2.8b-llama32).
 
 ## Pair Ollama With Hot-Swappable Cartridges
 
@@ -37,7 +37,7 @@ Equivalent Modelfiles are provided for [`Modelfile.cogcore-1.1-3.5b-strict`](Mod
    ```bash
    cogcore serve \
      --backend http://127.0.0.1:11434/v1 \
-     --model cogcore-cal \
+     --model cogcore-1.3 \
      --cartridge policy_2026.cartridge \
      --port 8765
    ```
@@ -58,8 +58,8 @@ Equivalent Modelfiles are provided for [`Modelfile.cogcore-1.1-3.5b-strict`](Mod
 
    client = OpenAI(base_url="http://127.0.0.1:8765/v1", api_key="local")
    resp = client.chat.completions.create(
-       model="cogcore-cal",
-       messages=[{"role": "user", "content": "What is the policy on personal cryptocurrency wallets?"}],
+       model="cogcore-1.3",
+       messages=[{"role":"user","content":"What is the policy on personal cryptocurrency wallets?"}],
    )
    print(resp.choices[0].message.content)
    # -> Insufficient evidence to answer.

@@ -41,3 +41,11 @@ jobs:
             tests/test_kv_runtime.py \
             tests/test_claim_verification.py \
             tests/test_pure_python_core.py
+
+      - name: Verify offline cookbook scripts end-to-end
+        run: |
+          python examples/scripts/policy_amendment_hotswap.py
+          python examples/scripts/multi_client_isolation_audit.py
+          python examples/scripts/claim_verification_audit.py
+          python examples/scripts/kv_cartridge_hotswap.py
+          python examples/scripts/ollama_faithfulness_diff.py --dry-run --json > /dev/null

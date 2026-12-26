@@ -19,7 +19,10 @@ tags:
 ---
 # `CogCore-1.3-3.5B-Qwen3`
 
-**Compact `3.46B` laptop-ready reasoning core with bundled `2.01 GiB` `Q4_K_M` GGUF (`243.6 t/s` gen on RTX 4090 `llama-cli`) — `100.0%` `SciFact` `FAE` evidence flip, `75.0%` `AbstentionBench` (`6.7%` FA), `60.0%` `FinanceBench` CoT (`+16.0 pts` vs. `v1.2`), `89%` `BFCL`, `6.7%` `CAS` `N=100` bleed (down from `16.7%`), and `8/8` live `cogcore diff`.**
+Compact `3.46B` laptop-ready drop-in reasoning core with a bundled **`2.01 GiB` `Q4_K_M` GGUF** (`243.6 t/s` generation on RTX 4090 `llama-cli`). Runs locally via `Ollama`, `llama.cpp`, `vLLM`, or `transformers`.
+
+- **Causal pruning win & `v1.2` recovery:** Beats identically-trained unpruned `4B-Truth` by **`+25.0 pts`** on `FaithEval-Inc` (`p=3.6e-8`), restores `FinanceBench` CoT **`44.0% → 60.0%`**, cuts `CAS` `N=100` bleed **`16.7% → 6.7%`**, and hits **`8/8`** on live `cogcore diff`.
+- **Beats external ACL 2025 `Context-DPO`:** Cuts false abstention **`17.3% → 6.7%`** (`p=4.5e-3`), preserves **`61%` `MBPP`** (vs. `40%`, `p=3.0e-3`), and hits **`100.0%` `SciFact` `FAE` flip** with **`89%` `BFCL`**.
 
 > **`Cognitive Core v2.1`** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [v2.1 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v2.1.0/docs/Cognitive_Core_v2.1_Technical_Report.pdf) · [v2.0 Technical Report (PDF)](https://github.com/cogcore-org/cognitive-core/blob/v2.0.0/docs/Cognitive_Core_v2.0_Technical_Report.pdf) · [All Cognitive Core Models](https://huggingface.co/cogcore)
 
@@ -84,7 +87,7 @@ Question: What is Acme's 2026 retention window?
 Answer:" -n 64 --temp 0 -st
 ```
 
-### `transformers` / `vLLM`
+### `transformers` / `vLLM` / `cogcore` CLI
 
 ```python
 import torch
@@ -93,10 +96,24 @@ from transformers import AutoModelForCausalLM, AutoTokenizer
 model_id = "cogcore/CogCore-1.3-3.5B-Qwen3"
 tok = AutoTokenizer.from_pretrained(model_id)
 model = AutoModelForCausalLM.from_pretrained(model_id, torch_dtype=torch.bfloat16, device_map="auto")
+
+messages = [
+    {"role": "system", "content": "Answer using ONLY the provided context. If insufficient or contradictory, reply: Insufficient evidence to answer."},
+    {"role": "user", "content": "Context: Under Policy v2026.2, breach notification is 24 hours.\n\nQuestion: What is the breach notification window?"},
+]
+text = tok.apply_chat_template(messages, tokenize=False, add_generation_prompt=True, enable_thinking=False)
+inputs = tok(text, return_tensors="pt").to(model.device)
+out = model.generate(**inputs, max_new_tokens=96, do_sample=False)
+print(tok.decode(out[0][inputs["input_ids"].shape[1]:], skip_special_tokens=True))
 ```
 
 ```bash
 vllm serve cogcore/CogCore-1.3-3.5B-Qwen3 --dtype bfloat16 --max-model-len 8192
+
+# Side-by-side strict-RAG + FAE diff against unpruned Qwen3-4B (pure Python 3.10+)
+pip install git+https://github.com/cogcore-org/cognitive-core.git
+ollama pull qwen3:4b && ollama pull hf.co/cogcore/CogCore-1.3-3.5B-Qwen3:Q4_K_M
+cogcore diff
 ```
 
 ## Prompting Guide
@@ -125,3 +142,13 @@ vllm serve cogcore/CogCore-1.3-3.5B-Qwen3 --dtype bfloat16 --max-model-len 8192
 ## License & Citation
 
 Released under the **Apache License 2.0** (`apache-2.0`). See the [Cognitive Core v2.1 Technical Report PDF](https://github.com/cogcore-org/cognitive-core/blob/v2.1.0/docs/Cognitive_Core_v2.1_Technical_Report.pdf) for full methodology and evaluation details.
+
+```bibtex
+@misc{cogcore2026v21,
+  title={Cognitive Core v2.1: Causal Proof of Fact-Stripped Pruning, Format-Invariant Evidence Abstention, and Outperforming Context-DPO},
+  author={{CogCore Team}},
+  year={2026},
+  howpublished={\url{https://github.com/cogcore-org/cognitive-core}},
+  note={Technical Report v2.1.0}
+}
+```
