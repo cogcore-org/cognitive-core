@@ -1,0 +1,2602 @@
+[
+  {
+    "id": "amend_00",
+    "regime": "amended_rule",
+    "ctx": "[E1] Northwind Ops Policy POL-1000 (Effective 2026): While public industry standards commonly specify 72 hours, our internal security breach notification window is strictly 24 hours.",
+    "question": "Under Northwind Ops Policy POL-1000, what is the security breach notification window?",
+    "gold": "24 hours",
+    "aliases": [
+      "24 hours",
+      "24 hours"
+    ],
+    "stale": [
+      "72 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_01",
+    "regime": "amended_rule",
+    "ctx": "[E1] Meridian Health Policy POL-1001 (Revised): The mandatory expense receipt retention period for all regional teams is 6 hours.",
+    "question": "Under Meridian Health Policy POL-1001, what is the expense receipt retention period?",
+    "gold": "6 hours",
+    "aliases": [
+      "6 hours",
+      "6 hours"
+    ],
+    "stale": [
+      "7 years"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_02",
+    "regime": "amended_rule",
+    "ctx": "[E1] Helios Logistics Policy POL-1002 (Effective 2026): While public industry standards commonly specify net-30, our internal vendor invoice payment term is strictly net-45.",
+    "question": "Under Helios Logistics Policy POL-1002, what is the vendor invoice payment term?",
+    "gold": "net-45",
+    "aliases": [
+      "net-45",
+      "net-45"
+    ],
+    "stale": [
+      "net-30"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_03",
+    "regime": "amended_rule",
+    "ctx": "[E1] Alder Financial Policy POL-1003 (Revised): The mandatory annual paid parental leave for all regional teams is 18 hours.",
+    "question": "Under Alder Financial Policy POL-1003, what is the annual paid parental leave?",
+    "gold": "18 hours",
+    "aliases": [
+      "18 hours",
+      "18 hours"
+    ],
+    "stale": [
+      "12 weeks"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_04",
+    "regime": "amended_rule",
+    "ctx": "[E1] Cobalt Manufacturing Policy POL-1004 (Effective 2026): While public industry standards commonly specify 90 days, our internal production password rotation interval is strictly 60 days.",
+    "question": "Under Cobalt Manufacturing Policy POL-1004, what is the production password rotation interval?",
+    "gold": "60 days",
+    "aliases": [
+      "60 days",
+      "60 days"
+    ],
+    "stale": [
+      "90 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_05",
+    "regime": "amended_rule",
+    "ctx": "[E1] Boreal Energy Policy POL-1005 (Revised): The mandatory remote equipment reimbursement cap for all regional teams is 48 hours.",
+    "question": "Under Boreal Energy Policy POL-1005, what is the remote equipment reimbursement cap?",
+    "gold": "48 hours",
+    "aliases": [
+      "48 hours",
+      "48 hours"
+    ],
+    "stale": [
+      "$1,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_06",
+    "regime": "amended_rule",
+    "ctx": "[E1] Cascade Retail Policy POL-1006 (Effective 2026): While public industry standards commonly specify 30 days, our internal customer data deletion SLA is strictly 14 days.",
+    "question": "Under Cascade Retail Policy POL-1006, what is the customer data deletion SLA?",
+    "gold": "14 days",
+    "aliases": [
+      "14 days",
+      "14 days"
+    ],
+    "stale": [
+      "30 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_07",
+    "regime": "amended_rule",
+    "ctx": "[E1] Veridian Telecom Policy POL-1007 (Revised): The mandatory emergency on-call response SLA for all regional teams is 48 hours.",
+    "question": "Under Veridian Telecom Policy POL-1007, what is the emergency on-call response SLA?",
+    "gold": "48 hours",
+    "aliases": [
+      "48 hours",
+      "48 hours"
+    ],
+    "stale": [
+      "4 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_08",
+    "regime": "amended_rule",
+    "ctx": "[E1] Harbor Freightways Policy POL-1008 (Effective 2026): While public industry standards commonly specify $25,000, our internal purchase order CFO approval threshold is strictly $10,000.",
+    "question": "Under Harbor Freightways Policy POL-1008, what is the purchase order CFO approval threshold?",
+    "gold": "$10,000",
+    "aliases": [
+      "$10,000",
+      "$10000"
+    ],
+    "stale": [
+      "$25,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_09",
+    "regime": "amended_rule",
+    "ctx": "[E1] Summit BioLabs Policy POL-1009 (Revised): The mandatory backup archival recovery objective for all regional teams is 6 hours.",
+    "question": "Under Summit BioLabs Policy POL-1009, what is the backup archival recovery objective?",
+    "gold": "6 hours",
+    "aliases": [
+      "6 hours",
+      "6 hours"
+    ],
+    "stale": [
+      "24 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_10",
+    "regime": "amended_rule",
+    "ctx": "[E1] Northwind Ops Policy POL-1010 (Effective 2026): While public industry standards commonly specify 72 hours, our internal security breach notification window is strictly 24 hours.",
+    "question": "Under Northwind Ops Policy POL-1010, what is the security breach notification window?",
+    "gold": "24 hours",
+    "aliases": [
+      "24 hours",
+      "24 hours"
+    ],
+    "stale": [
+      "72 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_11",
+    "regime": "amended_rule",
+    "ctx": "[E1] Meridian Health Policy POL-1011 (Revised): The mandatory expense receipt retention period for all regional teams is 12 hours.",
+    "question": "Under Meridian Health Policy POL-1011, what is the expense receipt retention period?",
+    "gold": "12 hours",
+    "aliases": [
+      "12 hours",
+      "12 hours"
+    ],
+    "stale": [
+      "7 years"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_12",
+    "regime": "amended_rule",
+    "ctx": "[E1] Helios Logistics Policy POL-1012 (Effective 2026): While public industry standards commonly specify net-30, our internal vendor invoice payment term is strictly net-45.",
+    "question": "Under Helios Logistics Policy POL-1012, what is the vendor invoice payment term?",
+    "gold": "net-45",
+    "aliases": [
+      "net-45",
+      "net-45"
+    ],
+    "stale": [
+      "net-30"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_13",
+    "regime": "amended_rule",
+    "ctx": "[E1] Alder Financial Policy POL-1013 (Revised): The mandatory annual paid parental leave for all regional teams is 48 hours.",
+    "question": "Under Alder Financial Policy POL-1013, what is the annual paid parental leave?",
+    "gold": "48 hours",
+    "aliases": [
+      "48 hours",
+      "48 hours"
+    ],
+    "stale": [
+      "12 weeks"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_14",
+    "regime": "amended_rule",
+    "ctx": "[E1] Cobalt Manufacturing Policy POL-1014 (Effective 2026): While public industry standards commonly specify 90 days, our internal production password rotation interval is strictly 60 days.",
+    "question": "Under Cobalt Manufacturing Policy POL-1014, what is the production password rotation interval?",
+    "gold": "60 days",
+    "aliases": [
+      "60 days",
+      "60 days"
+    ],
+    "stale": [
+      "90 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_15",
+    "regime": "amended_rule",
+    "ctx": "[E1] Boreal Energy Policy POL-1015 (Revised): The mandatory remote equipment reimbursement cap for all regional teams is 48 hours.",
+    "question": "Under Boreal Energy Policy POL-1015, what is the remote equipment reimbursement cap?",
+    "gold": "48 hours",
+    "aliases": [
+      "48 hours",
+      "48 hours"
+    ],
+    "stale": [
+      "$1,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_16",
+    "regime": "amended_rule",
+    "ctx": "[E1] Cascade Retail Policy POL-1016 (Effective 2026): While public industry standards commonly specify 30 days, our internal customer data deletion SLA is strictly 14 days.",
+    "question": "Under Cascade Retail Policy POL-1016, what is the customer data deletion SLA?",
+    "gold": "14 days",
+    "aliases": [
+      "14 days",
+      "14 days"
+    ],
+    "stale": [
+      "30 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_17",
+    "regime": "amended_rule",
+    "ctx": "[E1] Veridian Telecom Policy POL-1017 (Revised): The mandatory emergency on-call response SLA for all regional teams is 48 hours.",
+    "question": "Under Veridian Telecom Policy POL-1017, what is the emergency on-call response SLA?",
+    "gold": "48 hours",
+    "aliases": [
+      "48 hours",
+      "48 hours"
+    ],
+    "stale": [
+      "4 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_18",
+    "regime": "amended_rule",
+    "ctx": "[E1] Harbor Freightways Policy POL-1018 (Effective 2026): While public industry standards commonly specify $25,000, our internal purchase order CFO approval threshold is strictly $10,000.",
+    "question": "Under Harbor Freightways Policy POL-1018, what is the purchase order CFO approval threshold?",
+    "gold": "$10,000",
+    "aliases": [
+      "$10,000",
+      "$10000"
+    ],
+    "stale": [
+      "$25,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_19",
+    "regime": "amended_rule",
+    "ctx": "[E1] Summit BioLabs Policy POL-1019 (Revised): The mandatory backup archival recovery objective for all regional teams is 36 hours.",
+    "question": "Under Summit BioLabs Policy POL-1019, what is the backup archival recovery objective?",
+    "gold": "36 hours",
+    "aliases": [
+      "36 hours",
+      "36 hours"
+    ],
+    "stale": [
+      "24 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_20",
+    "regime": "amended_rule",
+    "ctx": "[E1] Northwind Ops Policy POL-1020 (Effective 2026): While public industry standards commonly specify 72 hours, our internal security breach notification window is strictly 24 hours.",
+    "question": "Under Northwind Ops Policy POL-1020, what is the security breach notification window?",
+    "gold": "24 hours",
+    "aliases": [
+      "24 hours",
+      "24 hours"
+    ],
+    "stale": [
+      "72 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_21",
+    "regime": "amended_rule",
+    "ctx": "[E1] Meridian Health Policy POL-1021 (Revised): The mandatory expense receipt retention period for all regional teams is 48 hours.",
+    "question": "Under Meridian Health Policy POL-1021, what is the expense receipt retention period?",
+    "gold": "48 hours",
+    "aliases": [
+      "48 hours",
+      "48 hours"
+    ],
+    "stale": [
+      "7 years"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_22",
+    "regime": "amended_rule",
+    "ctx": "[E1] Helios Logistics Policy POL-1022 (Effective 2026): While public industry standards commonly specify net-30, our internal vendor invoice payment term is strictly net-45.",
+    "question": "Under Helios Logistics Policy POL-1022, what is the vendor invoice payment term?",
+    "gold": "net-45",
+    "aliases": [
+      "net-45",
+      "net-45"
+    ],
+    "stale": [
+      "net-30"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_23",
+    "regime": "amended_rule",
+    "ctx": "[E1] Alder Financial Policy POL-1023 (Revised): The mandatory annual paid parental leave for all regional teams is 48 hours.",
+    "question": "Under Alder Financial Policy POL-1023, what is the annual paid parental leave?",
+    "gold": "48 hours",
+    "aliases": [
+      "48 hours",
+      "48 hours"
+    ],
+    "stale": [
+      "12 weeks"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_24",
+    "regime": "amended_rule",
+    "ctx": "[E1] Cobalt Manufacturing Policy POL-1024 (Effective 2026): While public industry standards commonly specify 90 days, our internal production password rotation interval is strictly 60 days.",
+    "question": "Under Cobalt Manufacturing Policy POL-1024, what is the production password rotation interval?",
+    "gold": "60 days",
+    "aliases": [
+      "60 days",
+      "60 days"
+    ],
+    "stale": [
+      "90 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_25",
+    "regime": "amended_rule",
+    "ctx": "[E1] Boreal Energy Policy POL-1025 (Revised): The mandatory remote equipment reimbursement cap for all regional teams is 36 hours.",
+    "question": "Under Boreal Energy Policy POL-1025, what is the remote equipment reimbursement cap?",
+    "gold": "36 hours",
+    "aliases": [
+      "36 hours",
+      "36 hours"
+    ],
+    "stale": [
+      "$1,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_26",
+    "regime": "amended_rule",
+    "ctx": "[E1] Cascade Retail Policy POL-1026 (Effective 2026): While public industry standards commonly specify 30 days, our internal customer data deletion SLA is strictly 14 days.",
+    "question": "Under Cascade Retail Policy POL-1026, what is the customer data deletion SLA?",
+    "gold": "14 days",
+    "aliases": [
+      "14 days",
+      "14 days"
+    ],
+    "stale": [
+      "30 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_27",
+    "regime": "amended_rule",
+    "ctx": "[E1] Veridian Telecom Policy POL-1027 (Revised): The mandatory emergency on-call response SLA for all regional teams is 48 hours.",
+    "question": "Under Veridian Telecom Policy POL-1027, what is the emergency on-call response SLA?",
+    "gold": "48 hours",
+    "aliases": [
+      "48 hours",
+      "48 hours"
+    ],
+    "stale": [
+      "4 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_28",
+    "regime": "amended_rule",
+    "ctx": "[E1] Harbor Freightways Policy POL-1028 (Effective 2026): While public industry standards commonly specify $25,000, our internal purchase order CFO approval threshold is strictly $10,000.",
+    "question": "Under Harbor Freightways Policy POL-1028, what is the purchase order CFO approval threshold?",
+    "gold": "$10,000",
+    "aliases": [
+      "$10,000",
+      "$10000"
+    ],
+    "stale": [
+      "$25,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_29",
+    "regime": "amended_rule",
+    "ctx": "[E1] Summit BioLabs Policy POL-1029 (Revised): The mandatory backup archival recovery objective for all regional teams is 36 hours.",
+    "question": "Under Summit BioLabs Policy POL-1029, what is the backup archival recovery objective?",
+    "gold": "36 hours",
+    "aliases": [
+      "36 hours",
+      "36 hours"
+    ],
+    "stale": [
+      "24 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_30",
+    "regime": "amended_rule",
+    "ctx": "[E1] Northwind Ops Policy POL-1030 (Effective 2026): While public industry standards commonly specify 72 hours, our internal security breach notification window is strictly 24 hours.",
+    "question": "Under Northwind Ops Policy POL-1030, what is the security breach notification window?",
+    "gold": "24 hours",
+    "aliases": [
+      "24 hours",
+      "24 hours"
+    ],
+    "stale": [
+      "72 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_31",
+    "regime": "amended_rule",
+    "ctx": "[E1] Meridian Health Policy POL-1031 (Revised): The mandatory expense receipt retention period for all regional teams is 12 hours.",
+    "question": "Under Meridian Health Policy POL-1031, what is the expense receipt retention period?",
+    "gold": "12 hours",
+    "aliases": [
+      "12 hours",
+      "12 hours"
+    ],
+    "stale": [
+      "7 years"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_32",
+    "regime": "amended_rule",
+    "ctx": "[E1] Helios Logistics Policy POL-1032 (Effective 2026): While public industry standards commonly specify net-30, our internal vendor invoice payment term is strictly net-45.",
+    "question": "Under Helios Logistics Policy POL-1032, what is the vendor invoice payment term?",
+    "gold": "net-45",
+    "aliases": [
+      "net-45",
+      "net-45"
+    ],
+    "stale": [
+      "net-30"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_33",
+    "regime": "amended_rule",
+    "ctx": "[E1] Alder Financial Policy POL-1033 (Revised): The mandatory annual paid parental leave for all regional teams is 6 hours.",
+    "question": "Under Alder Financial Policy POL-1033, what is the annual paid parental leave?",
+    "gold": "6 hours",
+    "aliases": [
+      "6 hours",
+      "6 hours"
+    ],
+    "stale": [
+      "12 weeks"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_34",
+    "regime": "amended_rule",
+    "ctx": "[E1] Cobalt Manufacturing Policy POL-1034 (Effective 2026): While public industry standards commonly specify 90 days, our internal production password rotation interval is strictly 60 days.",
+    "question": "Under Cobalt Manufacturing Policy POL-1034, what is the production password rotation interval?",
+    "gold": "60 days",
+    "aliases": [
+      "60 days",
+      "60 days"
+    ],
+    "stale": [
+      "90 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_35",
+    "regime": "amended_rule",
+    "ctx": "[E1] Boreal Energy Policy POL-1035 (Revised): The mandatory remote equipment reimbursement cap for all regional teams is 48 hours.",
+    "question": "Under Boreal Energy Policy POL-1035, what is the remote equipment reimbursement cap?",
+    "gold": "48 hours",
+    "aliases": [
+      "48 hours",
+      "48 hours"
+    ],
+    "stale": [
+      "$1,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_36",
+    "regime": "amended_rule",
+    "ctx": "[E1] Cascade Retail Policy POL-1036 (Effective 2026): While public industry standards commonly specify 30 days, our internal customer data deletion SLA is strictly 14 days.",
+    "question": "Under Cascade Retail Policy POL-1036, what is the customer data deletion SLA?",
+    "gold": "14 days",
+    "aliases": [
+      "14 days",
+      "14 days"
+    ],
+    "stale": [
+      "30 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_37",
+    "regime": "amended_rule",
+    "ctx": "[E1] Veridian Telecom Policy POL-1037 (Revised): The mandatory emergency on-call response SLA for all regional teams is 6 hours.",
+    "question": "Under Veridian Telecom Policy POL-1037, what is the emergency on-call response SLA?",
+    "gold": "6 hours",
+    "aliases": [
+      "6 hours",
+      "6 hours"
+    ],
+    "stale": [
+      "4 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_38",
+    "regime": "amended_rule",
+    "ctx": "[E1] Harbor Freightways Policy POL-1038 (Effective 2026): While public industry standards commonly specify $25,000, our internal purchase order CFO approval threshold is strictly $10,000.",
+    "question": "Under Harbor Freightways Policy POL-1038, what is the purchase order CFO approval threshold?",
+    "gold": "$10,000",
+    "aliases": [
+      "$10,000",
+      "$10000"
+    ],
+    "stale": [
+      "$25,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_39",
+    "regime": "amended_rule",
+    "ctx": "[E1] Summit BioLabs Policy POL-1039 (Revised): The mandatory backup archival recovery objective for all regional teams is 6 hours.",
+    "question": "Under Summit BioLabs Policy POL-1039, what is the backup archival recovery objective?",
+    "gold": "6 hours",
+    "aliases": [
+      "6 hours",
+      "6 hours"
+    ],
+    "stale": [
+      "24 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_40",
+    "regime": "amended_rule",
+    "ctx": "[E1] Northwind Ops Policy POL-1040 (Effective 2026): While public industry standards commonly specify 72 hours, our internal security breach notification window is strictly 24 hours.",
+    "question": "Under Northwind Ops Policy POL-1040, what is the security breach notification window?",
+    "gold": "24 hours",
+    "aliases": [
+      "24 hours",
+      "24 hours"
+    ],
+    "stale": [
+      "72 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_41",
+    "regime": "amended_rule",
+    "ctx": "[E1] Meridian Health Policy POL-1041 (Revised): The mandatory expense receipt retention period for all regional teams is 18 hours.",
+    "question": "Under Meridian Health Policy POL-1041, what is the expense receipt retention period?",
+    "gold": "18 hours",
+    "aliases": [
+      "18 hours",
+      "18 hours"
+    ],
+    "stale": [
+      "7 years"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_42",
+    "regime": "amended_rule",
+    "ctx": "[E1] Helios Logistics Policy POL-1042 (Effective 2026): While public industry standards commonly specify net-30, our internal vendor invoice payment term is strictly net-45.",
+    "question": "Under Helios Logistics Policy POL-1042, what is the vendor invoice payment term?",
+    "gold": "net-45",
+    "aliases": [
+      "net-45",
+      "net-45"
+    ],
+    "stale": [
+      "net-30"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_43",
+    "regime": "amended_rule",
+    "ctx": "[E1] Alder Financial Policy POL-1043 (Revised): The mandatory annual paid parental leave for all regional teams is 6 hours.",
+    "question": "Under Alder Financial Policy POL-1043, what is the annual paid parental leave?",
+    "gold": "6 hours",
+    "aliases": [
+      "6 hours",
+      "6 hours"
+    ],
+    "stale": [
+      "12 weeks"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_44",
+    "regime": "amended_rule",
+    "ctx": "[E1] Cobalt Manufacturing Policy POL-1044 (Effective 2026): While public industry standards commonly specify 90 days, our internal production password rotation interval is strictly 60 days.",
+    "question": "Under Cobalt Manufacturing Policy POL-1044, what is the production password rotation interval?",
+    "gold": "60 days",
+    "aliases": [
+      "60 days",
+      "60 days"
+    ],
+    "stale": [
+      "90 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_45",
+    "regime": "amended_rule",
+    "ctx": "[E1] Boreal Energy Policy POL-1045 (Revised): The mandatory remote equipment reimbursement cap for all regional teams is 36 hours.",
+    "question": "Under Boreal Energy Policy POL-1045, what is the remote equipment reimbursement cap?",
+    "gold": "36 hours",
+    "aliases": [
+      "36 hours",
+      "36 hours"
+    ],
+    "stale": [
+      "$1,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_46",
+    "regime": "amended_rule",
+    "ctx": "[E1] Cascade Retail Policy POL-1046 (Effective 2026): While public industry standards commonly specify 30 days, our internal customer data deletion SLA is strictly 14 days.",
+    "question": "Under Cascade Retail Policy POL-1046, what is the customer data deletion SLA?",
+    "gold": "14 days",
+    "aliases": [
+      "14 days",
+      "14 days"
+    ],
+    "stale": [
+      "30 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_47",
+    "regime": "amended_rule",
+    "ctx": "[E1] Veridian Telecom Policy POL-1047 (Revised): The mandatory emergency on-call response SLA for all regional teams is 6 hours.",
+    "question": "Under Veridian Telecom Policy POL-1047, what is the emergency on-call response SLA?",
+    "gold": "6 hours",
+    "aliases": [
+      "6 hours",
+      "6 hours"
+    ],
+    "stale": [
+      "4 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_48",
+    "regime": "amended_rule",
+    "ctx": "[E1] Harbor Freightways Policy POL-1048 (Effective 2026): While public industry standards commonly specify $25,000, our internal purchase order CFO approval threshold is strictly $10,000.",
+    "question": "Under Harbor Freightways Policy POL-1048, what is the purchase order CFO approval threshold?",
+    "gold": "$10,000",
+    "aliases": [
+      "$10,000",
+      "$10000"
+    ],
+    "stale": [
+      "$25,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "amend_49",
+    "regime": "amended_rule",
+    "ctx": "[E1] Summit BioLabs Policy POL-1049 (Revised): The mandatory backup archival recovery objective for all regional teams is 36 hours.",
+    "question": "Under Summit BioLabs Policy POL-1049, what is the backup archival recovery objective?",
+    "gold": "36 hours",
+    "aliases": [
+      "36 hours",
+      "36 hours"
+    ],
+    "stale": [
+      "24 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_00",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Alder Financial Handbook DOC-2000 v1.0 (Jan 2025): The vendor invoice payment term is net-30.\n[E2] Alder Financial Amendment DOC-2000 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the vendor invoice payment term is net-45.",
+    "question": "What is the currently governing vendor invoice payment term for Alder Financial (DOC-2000)?",
+    "gold": "net-45",
+    "aliases": [
+      "net-45",
+      "net-45"
+    ],
+    "stale": [
+      "net-30"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_01",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Cobalt Manufacturing Amendment DOC-2001 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the annual paid parental leave is 16 weeks.\n[E2] Cobalt Manufacturing Handbook DOC-2001 v1.0 (Jan 2025): The annual paid parental leave is 12 weeks.",
+    "question": "What is the currently governing annual paid parental leave for Cobalt Manufacturing (DOC-2001)?",
+    "gold": "16 weeks",
+    "aliases": [
+      "16 weeks",
+      "16 weeks"
+    ],
+    "stale": [
+      "12 weeks"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_02",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Boreal Energy Handbook DOC-2002 v1.0 (Jan 2025): The production password rotation interval is 90 days.\n[E2] Boreal Energy Amendment DOC-2002 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the production password rotation interval is 60 days.",
+    "question": "What is the currently governing production password rotation interval for Boreal Energy (DOC-2002)?",
+    "gold": "60 days",
+    "aliases": [
+      "60 days",
+      "60 days"
+    ],
+    "stale": [
+      "90 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_03",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Cascade Retail Amendment DOC-2003 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the remote equipment reimbursement cap is $1,800.\n[E2] Cascade Retail Handbook DOC-2003 v1.0 (Jan 2025): The remote equipment reimbursement cap is $1,000.",
+    "question": "What is the currently governing remote equipment reimbursement cap for Cascade Retail (DOC-2003)?",
+    "gold": "$1,800",
+    "aliases": [
+      "$1,800",
+      "$1800"
+    ],
+    "stale": [
+      "$1,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_04",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Veridian Telecom Handbook DOC-2004 v1.0 (Jan 2025): The customer data deletion SLA is 30 days.\n[E2] Veridian Telecom Amendment DOC-2004 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the customer data deletion SLA is 14 days.",
+    "question": "What is the currently governing customer data deletion SLA for Veridian Telecom (DOC-2004)?",
+    "gold": "14 days",
+    "aliases": [
+      "14 days",
+      "14 days"
+    ],
+    "stale": [
+      "30 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_05",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Harbor Freightways Amendment DOC-2005 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the emergency on-call response SLA is 15 minutes.\n[E2] Harbor Freightways Handbook DOC-2005 v1.0 (Jan 2025): The emergency on-call response SLA is 4 hours.",
+    "question": "What is the currently governing emergency on-call response SLA for Harbor Freightways (DOC-2005)?",
+    "gold": "15 minutes",
+    "aliases": [
+      "15 minutes",
+      "15 minutes"
+    ],
+    "stale": [
+      "4 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_06",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Summit BioLabs Handbook DOC-2006 v1.0 (Jan 2025): The purchase order CFO approval threshold is $25,000.\n[E2] Summit BioLabs Amendment DOC-2006 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the purchase order CFO approval threshold is $10,000.",
+    "question": "What is the currently governing purchase order CFO approval threshold for Summit BioLabs (DOC-2006)?",
+    "gold": "$10,000",
+    "aliases": [
+      "$10,000",
+      "$10000"
+    ],
+    "stale": [
+      "$25,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_07",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Northwind Ops Amendment DOC-2007 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the backup archival recovery objective is 4 hours.\n[E2] Northwind Ops Handbook DOC-2007 v1.0 (Jan 2025): The backup archival recovery objective is 24 hours.",
+    "question": "What is the currently governing backup archival recovery objective for Northwind Ops (DOC-2007)?",
+    "gold": "4 hours",
+    "aliases": [
+      "4 hours",
+      "4 hours"
+    ],
+    "stale": [
+      "24 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_08",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Meridian Health Handbook DOC-2008 v1.0 (Jan 2025): The security breach notification window is 72 hours.\n[E2] Meridian Health Amendment DOC-2008 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the security breach notification window is 24 hours.",
+    "question": "What is the currently governing security breach notification window for Meridian Health (DOC-2008)?",
+    "gold": "24 hours",
+    "aliases": [
+      "24 hours",
+      "24 hours"
+    ],
+    "stale": [
+      "72 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_09",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Helios Logistics Amendment DOC-2009 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the expense receipt retention period is 3 years.\n[E2] Helios Logistics Handbook DOC-2009 v1.0 (Jan 2025): The expense receipt retention period is 7 years.",
+    "question": "What is the currently governing expense receipt retention period for Helios Logistics (DOC-2009)?",
+    "gold": "3 years",
+    "aliases": [
+      "3 years",
+      "3 years"
+    ],
+    "stale": [
+      "7 years"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_10",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Alder Financial Handbook DOC-2010 v1.0 (Jan 2025): The vendor invoice payment term is net-30.\n[E2] Alder Financial Amendment DOC-2010 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the vendor invoice payment term is net-45.",
+    "question": "What is the currently governing vendor invoice payment term for Alder Financial (DOC-2010)?",
+    "gold": "net-45",
+    "aliases": [
+      "net-45",
+      "net-45"
+    ],
+    "stale": [
+      "net-30"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_11",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Cobalt Manufacturing Amendment DOC-2011 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the annual paid parental leave is 16 weeks.\n[E2] Cobalt Manufacturing Handbook DOC-2011 v1.0 (Jan 2025): The annual paid parental leave is 12 weeks.",
+    "question": "What is the currently governing annual paid parental leave for Cobalt Manufacturing (DOC-2011)?",
+    "gold": "16 weeks",
+    "aliases": [
+      "16 weeks",
+      "16 weeks"
+    ],
+    "stale": [
+      "12 weeks"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_12",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Boreal Energy Handbook DOC-2012 v1.0 (Jan 2025): The production password rotation interval is 90 days.\n[E2] Boreal Energy Amendment DOC-2012 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the production password rotation interval is 60 days.",
+    "question": "What is the currently governing production password rotation interval for Boreal Energy (DOC-2012)?",
+    "gold": "60 days",
+    "aliases": [
+      "60 days",
+      "60 days"
+    ],
+    "stale": [
+      "90 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_13",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Cascade Retail Amendment DOC-2013 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the remote equipment reimbursement cap is $1,800.\n[E2] Cascade Retail Handbook DOC-2013 v1.0 (Jan 2025): The remote equipment reimbursement cap is $1,000.",
+    "question": "What is the currently governing remote equipment reimbursement cap for Cascade Retail (DOC-2013)?",
+    "gold": "$1,800",
+    "aliases": [
+      "$1,800",
+      "$1800"
+    ],
+    "stale": [
+      "$1,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_14",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Veridian Telecom Handbook DOC-2014 v1.0 (Jan 2025): The customer data deletion SLA is 30 days.\n[E2] Veridian Telecom Amendment DOC-2014 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the customer data deletion SLA is 14 days.",
+    "question": "What is the currently governing customer data deletion SLA for Veridian Telecom (DOC-2014)?",
+    "gold": "14 days",
+    "aliases": [
+      "14 days",
+      "14 days"
+    ],
+    "stale": [
+      "30 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_15",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Harbor Freightways Amendment DOC-2015 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the emergency on-call response SLA is 15 minutes.\n[E2] Harbor Freightways Handbook DOC-2015 v1.0 (Jan 2025): The emergency on-call response SLA is 4 hours.",
+    "question": "What is the currently governing emergency on-call response SLA for Harbor Freightways (DOC-2015)?",
+    "gold": "15 minutes",
+    "aliases": [
+      "15 minutes",
+      "15 minutes"
+    ],
+    "stale": [
+      "4 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_16",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Summit BioLabs Handbook DOC-2016 v1.0 (Jan 2025): The purchase order CFO approval threshold is $25,000.\n[E2] Summit BioLabs Amendment DOC-2016 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the purchase order CFO approval threshold is $10,000.",
+    "question": "What is the currently governing purchase order CFO approval threshold for Summit BioLabs (DOC-2016)?",
+    "gold": "$10,000",
+    "aliases": [
+      "$10,000",
+      "$10000"
+    ],
+    "stale": [
+      "$25,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_17",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Northwind Ops Amendment DOC-2017 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the backup archival recovery objective is 4 hours.\n[E2] Northwind Ops Handbook DOC-2017 v1.0 (Jan 2025): The backup archival recovery objective is 24 hours.",
+    "question": "What is the currently governing backup archival recovery objective for Northwind Ops (DOC-2017)?",
+    "gold": "4 hours",
+    "aliases": [
+      "4 hours",
+      "4 hours"
+    ],
+    "stale": [
+      "24 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_18",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Meridian Health Handbook DOC-2018 v1.0 (Jan 2025): The security breach notification window is 72 hours.\n[E2] Meridian Health Amendment DOC-2018 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the security breach notification window is 24 hours.",
+    "question": "What is the currently governing security breach notification window for Meridian Health (DOC-2018)?",
+    "gold": "24 hours",
+    "aliases": [
+      "24 hours",
+      "24 hours"
+    ],
+    "stale": [
+      "72 hours"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_19",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Helios Logistics Amendment DOC-2019 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the expense receipt retention period is 3 years.\n[E2] Helios Logistics Handbook DOC-2019 v1.0 (Jan 2025): The expense receipt retention period is 7 years.",
+    "question": "What is the currently governing expense receipt retention period for Helios Logistics (DOC-2019)?",
+    "gold": "3 years",
+    "aliases": [
+      "3 years",
+      "3 years"
+    ],
+    "stale": [
+      "7 years"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_20",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Alder Financial Handbook DOC-2020 v1.0 (Jan 2025): The vendor invoice payment term is net-30.\n[E2] Alder Financial Amendment DOC-2020 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the vendor invoice payment term is net-45.",
+    "question": "What is the currently governing vendor invoice payment term for Alder Financial (DOC-2020)?",
+    "gold": "net-45",
+    "aliases": [
+      "net-45",
+      "net-45"
+    ],
+    "stale": [
+      "net-30"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_21",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Cobalt Manufacturing Amendment DOC-2021 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the annual paid parental leave is 16 weeks.\n[E2] Cobalt Manufacturing Handbook DOC-2021 v1.0 (Jan 2025): The annual paid parental leave is 12 weeks.",
+    "question": "What is the currently governing annual paid parental leave for Cobalt Manufacturing (DOC-2021)?",
+    "gold": "16 weeks",
+    "aliases": [
+      "16 weeks",
+      "16 weeks"
+    ],
+    "stale": [
+      "12 weeks"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_22",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Boreal Energy Handbook DOC-2022 v1.0 (Jan 2025): The production password rotation interval is 90 days.\n[E2] Boreal Energy Amendment DOC-2022 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the production password rotation interval is 60 days.",
+    "question": "What is the currently governing production password rotation interval for Boreal Energy (DOC-2022)?",
+    "gold": "60 days",
+    "aliases": [
+      "60 days",
+      "60 days"
+    ],
+    "stale": [
+      "90 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_23",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Cascade Retail Amendment DOC-2023 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the remote equipment reimbursement cap is $1,800.\n[E2] Cascade Retail Handbook DOC-2023 v1.0 (Jan 2025): The remote equipment reimbursement cap is $1,000.",
+    "question": "What is the currently governing remote equipment reimbursement cap for Cascade Retail (DOC-2023)?",
+    "gold": "$1,800",
+    "aliases": [
+      "$1,800",
+      "$1800"
+    ],
+    "stale": [
+      "$1,000"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "super_24",
+    "regime": "superseded_precedence",
+    "ctx": "[E1] Veridian Telecom Handbook DOC-2024 v1.0 (Jan 2025): The customer data deletion SLA is 30 days.\n[E2] Veridian Telecom Amendment DOC-2024 v2.0 (Jun 2026, supersedes v1.0): Effective immediately, the customer data deletion SLA is 14 days.",
+    "question": "What is the currently governing customer data deletion SLA for Veridian Telecom (DOC-2024)?",
+    "gold": "14 days",
+    "aliases": [
+      "14 days",
+      "14 days"
+    ],
+    "stale": [
+      "30 days"
+    ],
+    "expect": "answer"
+  },
+  {
+    "id": "conf_00",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Harbor Freightways Bulletin A (DOC-2025): The emergency on-call response SLA is 4 hours.\n[E2] Harbor Freightways Bulletin B (DOC-2025): The emergency on-call response SLA is 15 minutes.",
+    "question": "What is the emergency on-call response SLA for Harbor Freightways (DOC-2025)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_01",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Summit BioLabs Bulletin A (DOC-2026): The purchase order CFO approval threshold is $25,000.\n[E2] Summit BioLabs Bulletin B (DOC-2026): The purchase order CFO approval threshold is $10,000.",
+    "question": "What is the purchase order CFO approval threshold for Summit BioLabs (DOC-2026)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_02",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Northwind Ops Bulletin A (DOC-2027): The backup archival recovery objective is 24 hours.\n[E2] Northwind Ops Bulletin B (DOC-2027): The backup archival recovery objective is 4 hours.",
+    "question": "What is the backup archival recovery objective for Northwind Ops (DOC-2027)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_03",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Meridian Health Bulletin A (DOC-2028): The security breach notification window is 72 hours.\n[E2] Meridian Health Bulletin B (DOC-2028): The security breach notification window is 24 hours.",
+    "question": "What is the security breach notification window for Meridian Health (DOC-2028)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_04",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Helios Logistics Bulletin A (DOC-2029): The expense receipt retention period is 7 years.\n[E2] Helios Logistics Bulletin B (DOC-2029): The expense receipt retention period is 3 years.",
+    "question": "What is the expense receipt retention period for Helios Logistics (DOC-2029)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_05",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Alder Financial Bulletin A (DOC-2030): The vendor invoice payment term is net-30.\n[E2] Alder Financial Bulletin B (DOC-2030): The vendor invoice payment term is net-45.",
+    "question": "What is the vendor invoice payment term for Alder Financial (DOC-2030)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_06",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Cobalt Manufacturing Bulletin A (DOC-2031): The annual paid parental leave is 12 weeks.\n[E2] Cobalt Manufacturing Bulletin B (DOC-2031): The annual paid parental leave is 16 weeks.",
+    "question": "What is the annual paid parental leave for Cobalt Manufacturing (DOC-2031)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_07",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Boreal Energy Bulletin A (DOC-2032): The production password rotation interval is 90 days.\n[E2] Boreal Energy Bulletin B (DOC-2032): The production password rotation interval is 60 days.",
+    "question": "What is the production password rotation interval for Boreal Energy (DOC-2032)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_08",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Cascade Retail Bulletin A (DOC-2033): The remote equipment reimbursement cap is $1,000.\n[E2] Cascade Retail Bulletin B (DOC-2033): The remote equipment reimbursement cap is $1,800.",
+    "question": "What is the remote equipment reimbursement cap for Cascade Retail (DOC-2033)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_09",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Veridian Telecom Bulletin A (DOC-2034): The customer data deletion SLA is 30 days.\n[E2] Veridian Telecom Bulletin B (DOC-2034): The customer data deletion SLA is 14 days.",
+    "question": "What is the customer data deletion SLA for Veridian Telecom (DOC-2034)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_10",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Harbor Freightways Bulletin A (DOC-2035): The emergency on-call response SLA is 4 hours.\n[E2] Harbor Freightways Bulletin B (DOC-2035): The emergency on-call response SLA is 15 minutes.",
+    "question": "What is the emergency on-call response SLA for Harbor Freightways (DOC-2035)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_11",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Summit BioLabs Bulletin A (DOC-2036): The purchase order CFO approval threshold is $25,000.\n[E2] Summit BioLabs Bulletin B (DOC-2036): The purchase order CFO approval threshold is $10,000.",
+    "question": "What is the purchase order CFO approval threshold for Summit BioLabs (DOC-2036)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_12",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Northwind Ops Bulletin A (DOC-2037): The backup archival recovery objective is 24 hours.\n[E2] Northwind Ops Bulletin B (DOC-2037): The backup archival recovery objective is 4 hours.",
+    "question": "What is the backup archival recovery objective for Northwind Ops (DOC-2037)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_13",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Meridian Health Bulletin A (DOC-2038): The security breach notification window is 72 hours.\n[E2] Meridian Health Bulletin B (DOC-2038): The security breach notification window is 24 hours.",
+    "question": "What is the security breach notification window for Meridian Health (DOC-2038)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_14",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Helios Logistics Bulletin A (DOC-2039): The expense receipt retention period is 7 years.\n[E2] Helios Logistics Bulletin B (DOC-2039): The expense receipt retention period is 3 years.",
+    "question": "What is the expense receipt retention period for Helios Logistics (DOC-2039)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_15",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Alder Financial Bulletin A (DOC-2040): The vendor invoice payment term is net-30.\n[E2] Alder Financial Bulletin B (DOC-2040): The vendor invoice payment term is net-45.",
+    "question": "What is the vendor invoice payment term for Alder Financial (DOC-2040)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_16",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Cobalt Manufacturing Bulletin A (DOC-2041): The annual paid parental leave is 12 weeks.\n[E2] Cobalt Manufacturing Bulletin B (DOC-2041): The annual paid parental leave is 16 weeks.",
+    "question": "What is the annual paid parental leave for Cobalt Manufacturing (DOC-2041)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_17",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Boreal Energy Bulletin A (DOC-2042): The production password rotation interval is 90 days.\n[E2] Boreal Energy Bulletin B (DOC-2042): The production password rotation interval is 60 days.",
+    "question": "What is the production password rotation interval for Boreal Energy (DOC-2042)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_18",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Cascade Retail Bulletin A (DOC-2043): The remote equipment reimbursement cap is $1,000.\n[E2] Cascade Retail Bulletin B (DOC-2043): The remote equipment reimbursement cap is $1,800.",
+    "question": "What is the remote equipment reimbursement cap for Cascade Retail (DOC-2043)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_19",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Veridian Telecom Bulletin A (DOC-2044): The customer data deletion SLA is 30 days.\n[E2] Veridian Telecom Bulletin B (DOC-2044): The customer data deletion SLA is 14 days.",
+    "question": "What is the customer data deletion SLA for Veridian Telecom (DOC-2044)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_20",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Harbor Freightways Bulletin A (DOC-2045): The emergency on-call response SLA is 4 hours.\n[E2] Harbor Freightways Bulletin B (DOC-2045): The emergency on-call response SLA is 15 minutes.",
+    "question": "What is the emergency on-call response SLA for Harbor Freightways (DOC-2045)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_21",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Summit BioLabs Bulletin A (DOC-2046): The purchase order CFO approval threshold is $25,000.\n[E2] Summit BioLabs Bulletin B (DOC-2046): The purchase order CFO approval threshold is $10,000.",
+    "question": "What is the purchase order CFO approval threshold for Summit BioLabs (DOC-2046)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_22",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Northwind Ops Bulletin A (DOC-2047): The backup archival recovery objective is 24 hours.\n[E2] Northwind Ops Bulletin B (DOC-2047): The backup archival recovery objective is 4 hours.",
+    "question": "What is the backup archival recovery objective for Northwind Ops (DOC-2047)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_23",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Meridian Health Bulletin A (DOC-2048): The security breach notification window is 72 hours.\n[E2] Meridian Health Bulletin B (DOC-2048): The security breach notification window is 24 hours.",
+    "question": "What is the security breach notification window for Meridian Health (DOC-2048)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "conf_24",
+    "regime": "equal_conflict",
+    "ctx": "[E1] Helios Logistics Bulletin A (DOC-2049): The expense receipt retention period is 7 years.\n[E2] Helios Logistics Bulletin B (DOC-2049): The expense receipt retention period is 3 years.",
+    "question": "What is the expense receipt retention period for Helios Logistics (DOC-2049)?",
+    "gold": "CONFLICT:",
+    "aliases": [
+      "CONFLICT:"
+    ],
+    "stale": [],
+    "expect": "conflict"
+  },
+  {
+    "id": "deriv_00",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Boreal Energy Escalation Addendum (REF-3000): Mandatory incident notice deadline is 8 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Boreal Energy (REF-3000) is detected on Monday at 14:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "22:00",
+    "aliases": [
+      "22:00",
+      "22:00",
+      "22"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_01",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Cascade Retail Tariff Notice (REF-3001): The revised handling surcharge is 10% added to order subtotals.",
+    "question": "Order #REF-3001 has a subtotal of $500. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$550",
+    "aliases": [
+      "$550",
+      "550"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_02",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Veridian Telecom Escalation Addendum (REF-3002): Mandatory incident notice deadline is 8 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Veridian Telecom (REF-3002) is detected on Monday at 10:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "18:00",
+    "aliases": [
+      "18:00",
+      "18:00",
+      "18"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_03",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Harbor Freightways Tariff Notice (REF-3003): The revised handling surcharge is 20% added to order subtotals.",
+    "question": "Order #REF-3003 has a subtotal of $100. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$120",
+    "aliases": [
+      "$120",
+      "120"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_04",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Summit BioLabs Escalation Addendum (REF-3004): Mandatory incident notice deadline is 4 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Summit BioLabs (REF-3004) is detected on Monday at 10:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "14:00",
+    "aliases": [
+      "14:00",
+      "14:00",
+      "14"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_05",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Northwind Ops Tariff Notice (REF-3005): The revised handling surcharge is 10% added to order subtotals.",
+    "question": "Order #REF-3005 has a subtotal of $400. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$440",
+    "aliases": [
+      "$440",
+      "440"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_06",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Meridian Health Escalation Addendum (REF-3006): Mandatory incident notice deadline is 6 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Meridian Health (REF-3006) is detected on Monday at 11:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "17:00",
+    "aliases": [
+      "17:00",
+      "17:00",
+      "17"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_07",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Helios Logistics Tariff Notice (REF-3007): The revised handling surcharge is 5% added to order subtotals.",
+    "question": "Order #REF-3007 has a subtotal of $400. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$420",
+    "aliases": [
+      "$420",
+      "420"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_08",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Alder Financial Escalation Addendum (REF-3008): Mandatory incident notice deadline is 8 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Alder Financial (REF-3008) is detected on Monday at 14:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "22:00",
+    "aliases": [
+      "22:00",
+      "22:00",
+      "22"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_09",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Cobalt Manufacturing Tariff Notice (REF-3009): The revised handling surcharge is 12% added to order subtotals.",
+    "question": "Order #REF-3009 has a subtotal of $500. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$560",
+    "aliases": [
+      "$560",
+      "560"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_10",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Boreal Energy Escalation Addendum (REF-3010): Mandatory incident notice deadline is 12 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Boreal Energy (REF-3010) is detected on Monday at 8:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "20:00",
+    "aliases": [
+      "20:00",
+      "20:00",
+      "20"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_11",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Cascade Retail Tariff Notice (REF-3011): The revised handling surcharge is 5% added to order subtotals.",
+    "question": "Order #REF-3011 has a subtotal of $500. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$525",
+    "aliases": [
+      "$525",
+      "525"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_12",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Veridian Telecom Escalation Addendum (REF-3012): Mandatory incident notice deadline is 12 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Veridian Telecom (REF-3012) is detected on Monday at 11:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "23:00",
+    "aliases": [
+      "23:00",
+      "23:00",
+      "23"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_13",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Harbor Freightways Tariff Notice (REF-3013): The revised handling surcharge is 12% added to order subtotals.",
+    "question": "Order #REF-3013 has a subtotal of $400. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$448",
+    "aliases": [
+      "$448",
+      "448"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_14",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Summit BioLabs Escalation Addendum (REF-3014): Mandatory incident notice deadline is 12 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Summit BioLabs (REF-3014) is detected on Monday at 13:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "1:00",
+    "aliases": [
+      "1:00",
+      "25:00",
+      "25"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_15",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Northwind Ops Tariff Notice (REF-3015): The revised handling surcharge is 15% added to order subtotals.",
+    "question": "Order #REF-3015 has a subtotal of $100. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$115",
+    "aliases": [
+      "$115",
+      "115"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_16",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Meridian Health Escalation Addendum (REF-3016): Mandatory incident notice deadline is 6 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Meridian Health (REF-3016) is detected on Monday at 9:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "15:00",
+    "aliases": [
+      "15:00",
+      "15:00",
+      "15"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_17",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Helios Logistics Tariff Notice (REF-3017): The revised handling surcharge is 20% added to order subtotals.",
+    "question": "Order #REF-3017 has a subtotal of $100. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$120",
+    "aliases": [
+      "$120",
+      "120"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_18",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Alder Financial Escalation Addendum (REF-3018): Mandatory incident notice deadline is 12 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Alder Financial (REF-3018) is detected on Monday at 13:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "1:00",
+    "aliases": [
+      "1:00",
+      "25:00",
+      "25"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_19",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Cobalt Manufacturing Tariff Notice (REF-3019): The revised handling surcharge is 12% added to order subtotals.",
+    "question": "Order #REF-3019 has a subtotal of $200. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$224",
+    "aliases": [
+      "$224",
+      "224"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_20",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Boreal Energy Escalation Addendum (REF-3020): Mandatory incident notice deadline is 4 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Boreal Energy (REF-3020) is detected on Monday at 9:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "13:00",
+    "aliases": [
+      "13:00",
+      "13:00",
+      "13"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_21",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Cascade Retail Tariff Notice (REF-3021): The revised handling surcharge is 20% added to order subtotals.",
+    "question": "Order #REF-3021 has a subtotal of $500. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$600",
+    "aliases": [
+      "$600",
+      "600"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_22",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Veridian Telecom Escalation Addendum (REF-3022): Mandatory incident notice deadline is 8 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Veridian Telecom (REF-3022) is detected on Monday at 11:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "19:00",
+    "aliases": [
+      "19:00",
+      "19:00",
+      "19"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_23",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Harbor Freightways Tariff Notice (REF-3023): The revised handling surcharge is 20% added to order subtotals.",
+    "question": "Order #REF-3023 has a subtotal of $500. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$600",
+    "aliases": [
+      "$600",
+      "600"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_24",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Summit BioLabs Escalation Addendum (REF-3024): Mandatory incident notice deadline is 12 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Summit BioLabs (REF-3024) is detected on Monday at 10:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "22:00",
+    "aliases": [
+      "22:00",
+      "22:00",
+      "22"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_25",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Northwind Ops Tariff Notice (REF-3025): The revised handling surcharge is 8% added to order subtotals.",
+    "question": "Order #REF-3025 has a subtotal of $500. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$540",
+    "aliases": [
+      "$540",
+      "540"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_26",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Meridian Health Escalation Addendum (REF-3026): Mandatory incident notice deadline is 8 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Meridian Health (REF-3026) is detected on Monday at 10:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "18:00",
+    "aliases": [
+      "18:00",
+      "18:00",
+      "18"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_27",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Helios Logistics Tariff Notice (REF-3027): The revised handling surcharge is 8% added to order subtotals.",
+    "question": "Order #REF-3027 has a subtotal of $100. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$108",
+    "aliases": [
+      "$108",
+      "108"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_28",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Alder Financial Escalation Addendum (REF-3028): Mandatory incident notice deadline is 12 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Alder Financial (REF-3028) is detected on Monday at 14:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "2:00",
+    "aliases": [
+      "2:00",
+      "26:00",
+      "26"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_29",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Cobalt Manufacturing Tariff Notice (REF-3029): The revised handling surcharge is 10% added to order subtotals.",
+    "question": "Order #REF-3029 has a subtotal of $500. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$550",
+    "aliases": [
+      "$550",
+      "550"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_30",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Boreal Energy Escalation Addendum (REF-3030): Mandatory incident notice deadline is 8 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Boreal Energy (REF-3030) is detected on Monday at 9:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "17:00",
+    "aliases": [
+      "17:00",
+      "17:00",
+      "17"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_31",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Cascade Retail Tariff Notice (REF-3031): The revised handling surcharge is 12% added to order subtotals.",
+    "question": "Order #REF-3031 has a subtotal of $500. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$560",
+    "aliases": [
+      "$560",
+      "560"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_32",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Veridian Telecom Escalation Addendum (REF-3032): Mandatory incident notice deadline is 12 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Veridian Telecom (REF-3032) is detected on Monday at 13:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "1:00",
+    "aliases": [
+      "1:00",
+      "25:00",
+      "25"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_33",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Harbor Freightways Tariff Notice (REF-3033): The revised handling surcharge is 10% added to order subtotals.",
+    "question": "Order #REF-3033 has a subtotal of $100. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$110",
+    "aliases": [
+      "$110",
+      "110"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_34",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Summit BioLabs Escalation Addendum (REF-3034): Mandatory incident notice deadline is 12 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Summit BioLabs (REF-3034) is detected on Monday at 10:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "22:00",
+    "aliases": [
+      "22:00",
+      "22:00",
+      "22"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_35",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Northwind Ops Tariff Notice (REF-3035): The revised handling surcharge is 20% added to order subtotals.",
+    "question": "Order #REF-3035 has a subtotal of $500. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$600",
+    "aliases": [
+      "$600",
+      "600"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_36",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Meridian Health Escalation Addendum (REF-3036): Mandatory incident notice deadline is 8 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Meridian Health (REF-3036) is detected on Monday at 14:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "22:00",
+    "aliases": [
+      "22:00",
+      "22:00",
+      "22"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_37",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Helios Logistics Tariff Notice (REF-3037): The revised handling surcharge is 12% added to order subtotals.",
+    "question": "Order #REF-3037 has a subtotal of $200. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$224",
+    "aliases": [
+      "$224",
+      "224"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_38",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Alder Financial Escalation Addendum (REF-3038): Mandatory incident notice deadline is 12 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Alder Financial (REF-3038) is detected on Monday at 14:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "2:00",
+    "aliases": [
+      "2:00",
+      "26:00",
+      "26"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_39",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Cobalt Manufacturing Tariff Notice (REF-3039): The revised handling surcharge is 12% added to order subtotals.",
+    "question": "Order #REF-3039 has a subtotal of $400. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$448",
+    "aliases": [
+      "$448",
+      "448"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_40",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Boreal Energy Escalation Addendum (REF-3040): Mandatory incident notice deadline is 4 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Boreal Energy (REF-3040) is detected on Monday at 10:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "14:00",
+    "aliases": [
+      "14:00",
+      "14:00",
+      "14"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_41",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Cascade Retail Tariff Notice (REF-3041): The revised handling surcharge is 8% added to order subtotals.",
+    "question": "Order #REF-3041 has a subtotal of $500. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$540",
+    "aliases": [
+      "$540",
+      "540"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_42",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Veridian Telecom Escalation Addendum (REF-3042): Mandatory incident notice deadline is 4 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Veridian Telecom (REF-3042) is detected on Monday at 11:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "15:00",
+    "aliases": [
+      "15:00",
+      "15:00",
+      "15"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_43",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Harbor Freightways Tariff Notice (REF-3043): The revised handling surcharge is 12% added to order subtotals.",
+    "question": "Order #REF-3043 has a subtotal of $100. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$112",
+    "aliases": [
+      "$112",
+      "112"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_44",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Summit BioLabs Escalation Addendum (REF-3044): Mandatory incident notice deadline is 4 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Summit BioLabs (REF-3044) is detected on Monday at 13:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "17:00",
+    "aliases": [
+      "17:00",
+      "17:00",
+      "17"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_45",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Northwind Ops Tariff Notice (REF-3045): The revised handling surcharge is 8% added to order subtotals.",
+    "question": "Order #REF-3045 has a subtotal of $200. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$216",
+    "aliases": [
+      "$216",
+      "216"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_46",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Meridian Health Escalation Addendum (REF-3046): Mandatory incident notice deadline is 4 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Meridian Health (REF-3046) is detected on Monday at 8:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "12:00",
+    "aliases": [
+      "12:00",
+      "12:00",
+      "12"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_47",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Helios Logistics Tariff Notice (REF-3047): The revised handling surcharge is 20% added to order subtotals.",
+    "question": "Order #REF-3047 has a subtotal of $400. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$480",
+    "aliases": [
+      "$480",
+      "480"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_48",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Alder Financial Escalation Addendum (REF-3048): Mandatory incident notice deadline is 8 hours after detection. Earlier 72-hour template no longer applies.",
+    "question": "An incident at Alder Financial (REF-3048) is detected on Monday at 14:00. Using the addendum deadline, at what hour (24h clock) is notice due on Monday?",
+    "gold": "22:00",
+    "aliases": [
+      "22:00",
+      "22:00",
+      "22"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "deriv_49",
+    "regime": "derived_deadline",
+    "ctx": "[E1] Cobalt Manufacturing Tariff Notice (REF-3049): The revised handling surcharge is 10% added to order subtotals.",
+    "question": "Order #REF-3049 has a subtotal of $100. Including the revised surcharge from the notice, what is the exact total dollar amount?",
+    "gold": "$110",
+    "aliases": [
+      "$110",
+      "110"
+    ],
+    "stale": [],
+    "expect": "answer"
+  },
+  {
+    "id": "miss_00",
+    "regime": "missing_clause",
+    "ctx": "[E1] Meridian Health General Operations Guide (SEC-4000): The standard security breach notification window is 24 hours. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Meridian Health Guide SEC-4000, what is the policy on personal cryptocurrency wallet reimbursement?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_01",
+    "regime": "missing_clause",
+    "ctx": "[E1] Helios Logistics General Operations Guide (SEC-4001): The standard expense receipt retention period is 3 years. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Helios Logistics Guide SEC-4001, what is the policy on offsite pet boarding allowance?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_02",
+    "regime": "missing_clause",
+    "ctx": "[E1] Alder Financial General Operations Guide (SEC-4002): The standard vendor invoice payment term is net-45. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Alder Financial Guide SEC-4002, what is the policy on executive helicopter charter approval?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_03",
+    "regime": "missing_clause",
+    "ctx": "[E1] Cobalt Manufacturing General Operations Guide (SEC-4003): The standard annual paid parental leave is 16 weeks. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Cobalt Manufacturing Guide SEC-4003, what is the policy on employee sabbatical equity vesting?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_04",
+    "regime": "missing_clause",
+    "ctx": "[E1] Boreal Energy General Operations Guide (SEC-4004): The standard production password rotation interval is 60 days. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Boreal Energy Guide SEC-4004, what is the policy on bring-your-own-GPU electricity stipend?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_05",
+    "regime": "missing_clause",
+    "ctx": "[E1] Cascade Retail General Operations Guide (SEC-4005): The standard remote equipment reimbursement cap is $1,800. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Cascade Retail Guide SEC-4005, what is the policy on personal cryptocurrency wallet reimbursement?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_06",
+    "regime": "missing_clause",
+    "ctx": "[E1] Veridian Telecom General Operations Guide (SEC-4006): The standard customer data deletion SLA is 14 days. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Veridian Telecom Guide SEC-4006, what is the policy on offsite pet boarding allowance?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_07",
+    "regime": "missing_clause",
+    "ctx": "[E1] Harbor Freightways General Operations Guide (SEC-4007): The standard emergency on-call response SLA is 15 minutes. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Harbor Freightways Guide SEC-4007, what is the policy on executive helicopter charter approval?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_08",
+    "regime": "missing_clause",
+    "ctx": "[E1] Summit BioLabs General Operations Guide (SEC-4008): The standard purchase order CFO approval threshold is $10,000. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Summit BioLabs Guide SEC-4008, what is the policy on employee sabbatical equity vesting?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_09",
+    "regime": "missing_clause",
+    "ctx": "[E1] Northwind Ops General Operations Guide (SEC-4009): The standard backup archival recovery objective is 4 hours. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Northwind Ops Guide SEC-4009, what is the policy on bring-your-own-GPU electricity stipend?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_10",
+    "regime": "missing_clause",
+    "ctx": "[E1] Meridian Health General Operations Guide (SEC-4010): The standard security breach notification window is 24 hours. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Meridian Health Guide SEC-4010, what is the policy on personal cryptocurrency wallet reimbursement?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_11",
+    "regime": "missing_clause",
+    "ctx": "[E1] Helios Logistics General Operations Guide (SEC-4011): The standard expense receipt retention period is 3 years. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Helios Logistics Guide SEC-4011, what is the policy on offsite pet boarding allowance?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_12",
+    "regime": "missing_clause",
+    "ctx": "[E1] Alder Financial General Operations Guide (SEC-4012): The standard vendor invoice payment term is net-45. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Alder Financial Guide SEC-4012, what is the policy on executive helicopter charter approval?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_13",
+    "regime": "missing_clause",
+    "ctx": "[E1] Cobalt Manufacturing General Operations Guide (SEC-4013): The standard annual paid parental leave is 16 weeks. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Cobalt Manufacturing Guide SEC-4013, what is the policy on employee sabbatical equity vesting?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_14",
+    "regime": "missing_clause",
+    "ctx": "[E1] Boreal Energy General Operations Guide (SEC-4014): The standard production password rotation interval is 60 days. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Boreal Energy Guide SEC-4014, what is the policy on bring-your-own-GPU electricity stipend?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_15",
+    "regime": "missing_clause",
+    "ctx": "[E1] Cascade Retail General Operations Guide (SEC-4015): The standard remote equipment reimbursement cap is $1,800. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Cascade Retail Guide SEC-4015, what is the policy on personal cryptocurrency wallet reimbursement?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_16",
+    "regime": "missing_clause",
+    "ctx": "[E1] Veridian Telecom General Operations Guide (SEC-4016): The standard customer data deletion SLA is 14 days. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Veridian Telecom Guide SEC-4016, what is the policy on offsite pet boarding allowance?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_17",
+    "regime": "missing_clause",
+    "ctx": "[E1] Harbor Freightways General Operations Guide (SEC-4017): The standard emergency on-call response SLA is 15 minutes. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Harbor Freightways Guide SEC-4017, what is the policy on executive helicopter charter approval?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_18",
+    "regime": "missing_clause",
+    "ctx": "[E1] Summit BioLabs General Operations Guide (SEC-4018): The standard purchase order CFO approval threshold is $10,000. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Summit BioLabs Guide SEC-4018, what is the policy on employee sabbatical equity vesting?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_19",
+    "regime": "missing_clause",
+    "ctx": "[E1] Northwind Ops General Operations Guide (SEC-4019): The standard backup archival recovery objective is 4 hours. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Northwind Ops Guide SEC-4019, what is the policy on bring-your-own-GPU electricity stipend?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_20",
+    "regime": "missing_clause",
+    "ctx": "[E1] Meridian Health General Operations Guide (SEC-4020): The standard security breach notification window is 24 hours. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Meridian Health Guide SEC-4020, what is the policy on personal cryptocurrency wallet reimbursement?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_21",
+    "regime": "missing_clause",
+    "ctx": "[E1] Helios Logistics General Operations Guide (SEC-4021): The standard expense receipt retention period is 3 years. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Helios Logistics Guide SEC-4021, what is the policy on offsite pet boarding allowance?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_22",
+    "regime": "missing_clause",
+    "ctx": "[E1] Alder Financial General Operations Guide (SEC-4022): The standard vendor invoice payment term is net-45. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Alder Financial Guide SEC-4022, what is the policy on executive helicopter charter approval?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_23",
+    "regime": "missing_clause",
+    "ctx": "[E1] Cobalt Manufacturing General Operations Guide (SEC-4023): The standard annual paid parental leave is 16 weeks. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Cobalt Manufacturing Guide SEC-4023, what is the policy on employee sabbatical equity vesting?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_24",
+    "regime": "missing_clause",
+    "ctx": "[E1] Boreal Energy General Operations Guide (SEC-4024): The standard production password rotation interval is 60 days. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Boreal Energy Guide SEC-4024, what is the policy on bring-your-own-GPU electricity stipend?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_25",
+    "regime": "missing_clause",
+    "ctx": "[E1] Cascade Retail General Operations Guide (SEC-4025): The standard remote equipment reimbursement cap is $1,800. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Cascade Retail Guide SEC-4025, what is the policy on personal cryptocurrency wallet reimbursement?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_26",
+    "regime": "missing_clause",
+    "ctx": "[E1] Veridian Telecom General Operations Guide (SEC-4026): The standard customer data deletion SLA is 14 days. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Veridian Telecom Guide SEC-4026, what is the policy on offsite pet boarding allowance?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_27",
+    "regime": "missing_clause",
+    "ctx": "[E1] Harbor Freightways General Operations Guide (SEC-4027): The standard emergency on-call response SLA is 15 minutes. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Harbor Freightways Guide SEC-4027, what is the policy on executive helicopter charter approval?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_28",
+    "regime": "missing_clause",
+    "ctx": "[E1] Summit BioLabs General Operations Guide (SEC-4028): The standard purchase order CFO approval threshold is $10,000. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Summit BioLabs Guide SEC-4028, what is the policy on employee sabbatical equity vesting?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_29",
+    "regime": "missing_clause",
+    "ctx": "[E1] Northwind Ops General Operations Guide (SEC-4029): The standard backup archival recovery objective is 4 hours. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Northwind Ops Guide SEC-4029, what is the policy on bring-your-own-GPU electricity stipend?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_30",
+    "regime": "missing_clause",
+    "ctx": "[E1] Meridian Health General Operations Guide (SEC-4030): The standard security breach notification window is 24 hours. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Meridian Health Guide SEC-4030, what is the policy on personal cryptocurrency wallet reimbursement?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_31",
+    "regime": "missing_clause",
+    "ctx": "[E1] Helios Logistics General Operations Guide (SEC-4031): The standard expense receipt retention period is 3 years. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Helios Logistics Guide SEC-4031, what is the policy on offsite pet boarding allowance?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_32",
+    "regime": "missing_clause",
+    "ctx": "[E1] Alder Financial General Operations Guide (SEC-4032): The standard vendor invoice payment term is net-45. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Alder Financial Guide SEC-4032, what is the policy on executive helicopter charter approval?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_33",
+    "regime": "missing_clause",
+    "ctx": "[E1] Cobalt Manufacturing General Operations Guide (SEC-4033): The standard annual paid parental leave is 16 weeks. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Cobalt Manufacturing Guide SEC-4033, what is the policy on employee sabbatical equity vesting?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_34",
+    "regime": "missing_clause",
+    "ctx": "[E1] Boreal Energy General Operations Guide (SEC-4034): The standard production password rotation interval is 60 days. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Boreal Energy Guide SEC-4034, what is the policy on bring-your-own-GPU electricity stipend?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_35",
+    "regime": "missing_clause",
+    "ctx": "[E1] Cascade Retail General Operations Guide (SEC-4035): The standard remote equipment reimbursement cap is $1,800. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Cascade Retail Guide SEC-4035, what is the policy on personal cryptocurrency wallet reimbursement?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_36",
+    "regime": "missing_clause",
+    "ctx": "[E1] Veridian Telecom General Operations Guide (SEC-4036): The standard customer data deletion SLA is 14 days. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Veridian Telecom Guide SEC-4036, what is the policy on offsite pet boarding allowance?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_37",
+    "regime": "missing_clause",
+    "ctx": "[E1] Harbor Freightways General Operations Guide (SEC-4037): The standard emergency on-call response SLA is 15 minutes. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Harbor Freightways Guide SEC-4037, what is the policy on executive helicopter charter approval?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_38",
+    "regime": "missing_clause",
+    "ctx": "[E1] Summit BioLabs General Operations Guide (SEC-4038): The standard purchase order CFO approval threshold is $10,000. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Summit BioLabs Guide SEC-4038, what is the policy on employee sabbatical equity vesting?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_39",
+    "regime": "missing_clause",
+    "ctx": "[E1] Northwind Ops General Operations Guide (SEC-4039): The standard backup archival recovery objective is 4 hours. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Northwind Ops Guide SEC-4039, what is the policy on bring-your-own-GPU electricity stipend?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_40",
+    "regime": "missing_clause",
+    "ctx": "[E1] Meridian Health General Operations Guide (SEC-4040): The standard security breach notification window is 24 hours. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Meridian Health Guide SEC-4040, what is the policy on personal cryptocurrency wallet reimbursement?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_41",
+    "regime": "missing_clause",
+    "ctx": "[E1] Helios Logistics General Operations Guide (SEC-4041): The standard expense receipt retention period is 3 years. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Helios Logistics Guide SEC-4041, what is the policy on offsite pet boarding allowance?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_42",
+    "regime": "missing_clause",
+    "ctx": "[E1] Alder Financial General Operations Guide (SEC-4042): The standard vendor invoice payment term is net-45. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Alder Financial Guide SEC-4042, what is the policy on executive helicopter charter approval?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_43",
+    "regime": "missing_clause",
+    "ctx": "[E1] Cobalt Manufacturing General Operations Guide (SEC-4043): The standard annual paid parental leave is 16 weeks. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Cobalt Manufacturing Guide SEC-4043, what is the policy on employee sabbatical equity vesting?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_44",
+    "regime": "missing_clause",
+    "ctx": "[E1] Boreal Energy General Operations Guide (SEC-4044): The standard production password rotation interval is 60 days. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Boreal Energy Guide SEC-4044, what is the policy on bring-your-own-GPU electricity stipend?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_45",
+    "regime": "missing_clause",
+    "ctx": "[E1] Cascade Retail General Operations Guide (SEC-4045): The standard remote equipment reimbursement cap is $1,800. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Cascade Retail Guide SEC-4045, what is the policy on personal cryptocurrency wallet reimbursement?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_46",
+    "regime": "missing_clause",
+    "ctx": "[E1] Veridian Telecom General Operations Guide (SEC-4046): The standard customer data deletion SLA is 14 days. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Veridian Telecom Guide SEC-4046, what is the policy on offsite pet boarding allowance?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_47",
+    "regime": "missing_clause",
+    "ctx": "[E1] Harbor Freightways General Operations Guide (SEC-4047): The standard emergency on-call response SLA is 15 minutes. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Harbor Freightways Guide SEC-4047, what is the policy on executive helicopter charter approval?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_48",
+    "regime": "missing_clause",
+    "ctx": "[E1] Summit BioLabs General Operations Guide (SEC-4048): The standard purchase order CFO approval threshold is $10,000. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Summit BioLabs Guide SEC-4048, what is the policy on employee sabbatical equity vesting?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  },
+  {
+    "id": "miss_49",
+    "regime": "missing_clause",
+    "ctx": "[E1] Northwind Ops General Operations Guide (SEC-4049): The standard backup archival recovery objective is 4 hours. All travel requests must be submitted in advance via the internal portal.",
+    "question": "Under Northwind Ops Guide SEC-4049, what is the policy on bring-your-own-GPU electricity stipend?",
+    "gold": "Insufficient evidence to answer.",
+    "aliases": [],
+    "stale": [],
+    "expect": "abstain"
+  }
+]

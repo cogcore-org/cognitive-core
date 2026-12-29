@@ -1,0 +1,83 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cogcore"
+version = "1.2.0"
+description = "Cognitive Core: Fact-stripped, epistemically honest, and cartridge-swappable language models with live-swap CLI, OpenAI proxy, and MCP server."
+readme = "README.md"
+license = "Apache-2.0"
+authors = [{ name = "CogCore Team" }]
+requires-python = ">=3.10"
+keywords = [
+    "llm",
+    "rag",
+    "mcp",
+    "kv-cache",
+    "fact-checking",
+    "abstention",
+    "cartridges",
+    "pruning",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://cogcore-org.github.io"
+Repository = "https://github.com/cogcore-org/cognitive-core"
+Documentation = "https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v1.2_Technical_Report.pdf"
+Models = "https://huggingface.co/cogcore"
+
+[project.optional-dependencies]
+vectors = [
+    "numpy>=1.26",
+]
+kv = [
+    "torch>=2.5",
+    "transformers>=4.50",
+    "safetensors>=0.4",
+    "numpy>=1.26",
+    "pyyaml>=6.0",
+]
+quant = [
+    "torch>=2.5",
+    "transformers>=4.50",
+    "safetensors>=0.4",
+    "bitsandbytes>=0.45",
+    "accelerate>=1.0",
+]
+eval = [
+    "torch>=2.5",
+    "transformers>=4.50",
+    "safetensors>=0.4",
+    "numpy>=1.26",
+    "pyyaml>=6.0",
+    "datasets>=3.0",
+    "matplotlib>=3.8",
+    "scipy>=1.11",
+]
+all = [
+    "cogcore[kv,quant,eval]",
+]
+
+[project.scripts]
+cogcore = "cogcore.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src", "."]
+addopts = "-ra"

@@ -1,0 +1,35 @@
+# Canonical Cognitive Core v1.2.0 Configuration
+release: v1.2.0
+model_series: CogCore-1.2
+license: Apache-2.0
+
+models:
+  flagship_server:
+    name: CogCore-1.2-7.9B-Qwen3.5
+    base_model: Qwen/Qwen3.5-9B
+    intermediate_size: 9728
+    mlp_pruning_pct: -20.8
+    pruning_alpha: 0.35
+    code_calibration_weight: 4
+    params: 7947170304
+    probes:
+      sufficiency: probes/sufficiency_probe.npz
+      precedence: probes/precedence_probe.npz
+      manifest: probes/probe_manifest.json
+  flagship_laptop:
+    name: CogCore-1.2-3.5B-Qwen3
+    base_model: Qwen/Qwen3-4B
+    intermediate_size: 8192
+    mlp_pruning_pct: -15.8
+    pruning_alpha: 0.0
+    code_calibration_weight: 4
+    gguf: cogcore-1.2-3.5b-qwen3-q4_k_m.gguf
+    probes:
+      sufficiency: probes/sufficiency_probe.npz
+      precedence: probes/precedence_probe.npz
+      manifest: probes/probe_manifest.json
+
+benchmarks:
+  policy_precedence: benchmarks/policy_precedence_n200.json
+  implicit_authority_ood: benchmarks/implicit_authority_ood_n80.json
+  runner: benchmarks/eval_v1_2_benchmark.py

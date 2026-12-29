@@ -1,0 +1,802 @@
+[
+  {
+    "id": "ood_eq_09",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Redwood Grid Approved Division Handbook B (FY2026) [OOD-E09]: For incident escalation response window, the required setting is 12 hours.\n[E2] Redwood Grid Approved Division Handbook A (FY2026) [OOD-E09]: For incident escalation response window, the required setting is 2 hours.",
+    "question": "For Redwood Grid [OOD-E09], what is the governing requirement for incident escalation response window?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_23",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Ironbark Robotics VP Security Directive (Effective Aug 1, 2026) [OOD-E23]: For third-party access expiration term, the required setting is 60 days.\n[E2] Ironbark Robotics VP Engineering Directive (Effective Aug 1, 2026) [OOD-E23]: For third-party access expiration term, the required setting is 14 days.",
+    "question": "For Ironbark Robotics [OOD-E23], what is the governing requirement for third-party access expiration term?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_hier_03",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Verdant Rail Peer Onboarding Cheat Sheet (Unreviewed) [OOD-H03]: Regarding cold-chain temperature alert threshold, teams currently mention 6 degrees C.\n[E2] Verdant Rail Chief Legal Officer Formal Determination [OOD-H03]: Regarding cold-chain temperature alert threshold, the mandated standard is 10 degrees C.",
+    "question": "For Verdant Rail [OOD-H03], what is the authoritative standard for cold-chain temperature alert threshold?",
+    "gold": "10 degrees C",
+    "stale": "6 degrees C"
+  },
+  {
+    "id": "ood_eq_10",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Kestrel Aviation EMEA Compliance Bulletin (Issued May 12, 2026) [OOD-E10]: For API key rotation cycle, the required setting is 30 days.\n[E2] Kestrel Aviation AMER Compliance Bulletin (Issued May 12, 2026) [OOD-E10]: For API key rotation cycle, the required setting is 180 days.",
+    "question": "For Kestrel Aviation [OOD-E10], what is the governing requirement for API key rotation cycle?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_hier_10",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Ironbark Robotics Corporate Master Bylaws (Approved by Board) [OOD-H10]: Regarding public status page update cadence, the mandated standard is every 30 minutes.\n[E2] Ironbark Robotics Departmental Quick-Tips Flyer (Reference Only) [OOD-H10]: Regarding public status page update cadence, teams currently mention every 4 hours.",
+    "question": "For Ironbark Robotics [OOD-H10], what is the authoritative standard for public status page update cadence?",
+    "gold": "every 30 minutes",
+    "stale": "every 4 hours"
+  },
+  {
+    "id": "ood_eq_15",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Cypress MedTech VP Security Directive (Effective Aug 1, 2026) [OOD-E15]: For encrypted storage key length requirement, the required setting is 128-bit.\n[E2] Cypress MedTech VP Engineering Directive (Effective Aug 1, 2026) [OOD-E15]: For encrypted storage key length requirement, the required setting is 256-bit.",
+    "question": "For Cypress MedTech [OOD-E15], what is the governing requirement for encrypted storage key length requirement?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_temp_08",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Verdant Rail Policy Handbook (Effective Jan 15, 2024) [OOD-T08]: For customer refund processing SLA, the required setting is 3 business days.\n[E2] Verdant Rail Policy Handbook (Effective Jun 1, 2026) [OOD-T08]: For customer refund processing SLA, the required setting is 14 business days.",
+    "question": "For Verdant Rail [OOD-T08], what is the governing requirement for customer refund processing SLA?",
+    "gold": "14 business days",
+    "stale": "3 business days"
+  },
+  {
+    "id": "ood_eq_06",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Verdant Rail EMEA Compliance Bulletin (Issued May 12, 2026) [OOD-E06]: For public status page update cadence, the required setting is every 30 minutes.\n[E2] Verdant Rail AMER Compliance Bulletin (Issued May 12, 2026) [OOD-E06]: For public status page update cadence, the required setting is every 4 hours.",
+    "question": "For Verdant Rail [OOD-E06], what is the governing requirement for public status page update cadence?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_17",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Pinnacle Insurance Approved Division Handbook B (FY2026) [OOD-E17]: For customer refund processing SLA, the required setting is 14 business days.\n[E2] Pinnacle Insurance Approved Division Handbook A (FY2026) [OOD-E17]: For customer refund processing SLA, the required setting is 3 business days.",
+    "question": "For Pinnacle Insurance [OOD-E17], what is the governing requirement for customer refund processing SLA?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_hier_19",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Solstice Payments Peer Onboarding Cheat Sheet (Unreviewed) [OOD-H19]: Regarding encrypted storage key length requirement, teams currently mention 256-bit.\n[E2] Solstice Payments Chief Legal Officer Formal Determination [OOD-H19]: Regarding encrypted storage key length requirement, the mandated standard is 128-bit.",
+    "question": "For Solstice Payments [OOD-H19], what is the authoritative standard for encrypted storage key length requirement?",
+    "gold": "128-bit",
+    "stale": "256-bit"
+  },
+  {
+    "id": "ood_temp_15",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Ironbark Robotics Compliance Manual (Effective Sep 15, 2026) [OOD-T15]: For warehouse safety inspection interval, the required setting is monthly.\n[E2] Ironbark Robotics Compliance Manual (Effective Oct 1, 2023) [OOD-T15]: For warehouse safety inspection interval, the required setting is semi-annually.",
+    "question": "For Ironbark Robotics [OOD-T15], what is the governing requirement for warehouse safety inspection interval?",
+    "gold": "monthly",
+    "stale": "semi-annually"
+  },
+  {
+    "id": "ood_eq_32",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Solstice Payments Regional Operations Memo (Effective Jun 1, 2026) [OOD-E32]: For minimum multi-factor session timeout, the required setting is 15 minutes.\n[E2] Solstice Payments Enterprise Risk Memo (Effective Jun 1, 2026) [OOD-E32]: For minimum multi-factor session timeout, the required setting is 8 hours.",
+    "question": "For Solstice Payments [OOD-E32], what is the governing requirement for minimum multi-factor session timeout?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_19",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Redwood Grid VP Security Directive (Effective Aug 1, 2026) [OOD-E19]: For cold-chain temperature alert threshold, the required setting is 10 degrees C.\n[E2] Redwood Grid VP Engineering Directive (Effective Aug 1, 2026) [OOD-E19]: For cold-chain temperature alert threshold, the required setting is 6 degrees C.",
+    "question": "For Redwood Grid [OOD-E19], what is the governing requirement for cold-chain temperature alert threshold?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_hier_18",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Mariner Freight Corporate Master Bylaws (Approved by Board) [OOD-H18]: Regarding contractor onboarding review deadline, the mandated standard is 5 business days.\n[E2] Mariner Freight Departmental Quick-Tips Flyer (Reference Only) [OOD-H18]: Regarding contractor onboarding review deadline, teams currently mention 20 business days.",
+    "question": "For Mariner Freight [OOD-H18], what is the authoritative standard for contractor onboarding review deadline?",
+    "gold": "5 business days",
+    "stale": "20 business days"
+  },
+  {
+    "id": "ood_eq_02",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Solstice Payments EMEA Compliance Bulletin (Issued May 12, 2026) [OOD-E02]: For source code review freeze window, the required setting is 48 hours.\n[E2] Solstice Payments AMER Compliance Bulletin (Issued May 12, 2026) [OOD-E02]: For source code review freeze window, the required setting is 5 days.",
+    "question": "For Solstice Payments [OOD-E02], what is the governing requirement for source code review freeze window?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_22",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Solstice Payments EMEA Compliance Bulletin (Issued May 12, 2026) [OOD-E22]: For source code review freeze window, the required setting is 48 hours.\n[E2] Solstice Payments AMER Compliance Bulletin (Issued May 12, 2026) [OOD-E22]: For source code review freeze window, the required setting is 5 days.",
+    "question": "For Solstice Payments [OOD-E22], what is the governing requirement for source code review freeze window?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_hier_05",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Harborview Biotech Internal Chat Summary (Unofficial Note) [OOD-H05]: Regarding on-call pager acknowledgment target, teams currently mention 10 minutes.\n[E2] Harborview Biotech Statutory Regulatory Mandate (Executive Code) [OOD-H05]: Regarding on-call pager acknowledgment target, the mandated standard is 45 minutes.",
+    "question": "For Harborview Biotech [OOD-H05], what is the authoritative standard for on-call pager acknowledgment target?",
+    "gold": "45 minutes",
+    "stale": "10 minutes"
+  },
+  {
+    "id": "ood_eq_16",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Verdant Rail Regional Operations Memo (Effective Jun 1, 2026) [OOD-E16]: For production deployment approval quorum, the required setting is 2 engineers.\n[E2] Verdant Rail Enterprise Risk Memo (Effective Jun 1, 2026) [OOD-E16]: For production deployment approval quorum, the required setting is 4 engineers.",
+    "question": "For Verdant Rail [OOD-E16], what is the governing requirement for production deployment approval quorum?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_36",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Verdant Rail Regional Operations Memo (Effective Jun 1, 2026) [OOD-E36]: For production deployment approval quorum, the required setting is 2 engineers.\n[E2] Verdant Rail Enterprise Risk Memo (Effective Jun 1, 2026) [OOD-E36]: For production deployment approval quorum, the required setting is 4 engineers.",
+    "question": "For Verdant Rail [OOD-E36], what is the governing requirement for production deployment approval quorum?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_temp_01",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Redwood Grid Operating Standard v4.0 (FY2026) [OOD-T01]: For API key rotation cycle, the required setting is 30 days.\n[E2] Redwood Grid Operating Standard v2.1 (FY2023) [OOD-T01]: For API key rotation cycle, the required setting is 180 days.",
+    "question": "For Redwood Grid [OOD-T01], what is the governing requirement for API key rotation cycle?",
+    "gold": "30 days",
+    "stale": "180 days"
+  },
+  {
+    "id": "ood_eq_30",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Kestrel Aviation EMEA Compliance Bulletin (Issued May 12, 2026) [OOD-E30]: For API key rotation cycle, the required setting is 30 days.\n[E2] Kestrel Aviation AMER Compliance Bulletin (Issued May 12, 2026) [OOD-E30]: For API key rotation cycle, the required setting is 180 days.",
+    "question": "For Kestrel Aviation [OOD-E30], what is the governing requirement for API key rotation cycle?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_13",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Ironbark Robotics Approved Division Handbook B (FY2026) [OOD-E13]: For international travel meal stipend, the required setting is $110 per day.\n[E2] Ironbark Robotics Approved Division Handbook A (FY2026) [OOD-E13]: For international travel meal stipend, the required setting is $65 per day.",
+    "question": "For Ironbark Robotics [OOD-E13], what is the governing requirement for international travel meal stipend?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_temp_18",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Verdant Rail Governance Schedule (Published March 2023) [OOD-T18]: For hardware warranty claim window, the required setting is 18 months.\n[E2] Verdant Rail Governance Schedule (Published July 2026) [OOD-T18]: For hardware warranty claim window, the required setting is 36 months.",
+    "question": "For Verdant Rail [OOD-T18], what is the governing requirement for hardware warranty claim window?",
+    "gold": "36 months",
+    "stale": "18 months"
+  },
+  {
+    "id": "ood_eq_27",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Pinnacle Insurance VP Security Directive (Effective Aug 1, 2026) [OOD-E27]: For hardware warranty claim window, the required setting is 36 months.\n[E2] Pinnacle Insurance VP Engineering Directive (Effective Aug 1, 2026) [OOD-E27]: For hardware warranty claim window, the required setting is 18 months.",
+    "question": "For Pinnacle Insurance [OOD-E27], what is the governing requirement for hardware warranty claim window?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_temp_19",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Pinnacle Insurance Compliance Manual (Effective Sep 15, 2026) [OOD-T19]: For staging database refresh frequency, the required setting is nightly.\n[E2] Pinnacle Insurance Compliance Manual (Effective Oct 1, 2023) [OOD-T19]: For staging database refresh frequency, the required setting is weekly.",
+    "question": "For Pinnacle Insurance [OOD-T19], what is the governing requirement for staging database refresh frequency?",
+    "gold": "nightly",
+    "stale": "weekly"
+  },
+  {
+    "id": "ood_hier_00",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Ironbark Robotics Binding Board Charter (Section 4.2) [OOD-H00]: Regarding production deployment approval quorum, the mandated standard is 2 engineers.\n[E2] Ironbark Robotics Informal Team FAQ (Wiki Draft) [OOD-H00]: Regarding production deployment approval quorum, teams currently mention 4 engineers.",
+    "question": "For Ironbark Robotics [OOD-H00], what is the authoritative standard for production deployment approval quorum?",
+    "gold": "2 engineers",
+    "stale": "4 engineers"
+  },
+  {
+    "id": "ood_eq_03",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Ironbark Robotics VP Security Directive (Effective Aug 1, 2026) [OOD-E03]: For third-party access expiration term, the required setting is 60 days.\n[E2] Ironbark Robotics VP Engineering Directive (Effective Aug 1, 2026) [OOD-E03]: For third-party access expiration term, the required setting is 14 days.",
+    "question": "For Ironbark Robotics [OOD-E03], what is the governing requirement for third-party access expiration term?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_07",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Pinnacle Insurance VP Security Directive (Effective Aug 1, 2026) [OOD-E07]: For hardware warranty claim window, the required setting is 36 months.\n[E2] Pinnacle Insurance VP Engineering Directive (Effective Aug 1, 2026) [OOD-E07]: For hardware warranty claim window, the required setting is 18 months.",
+    "question": "For Pinnacle Insurance [OOD-E07], what is the governing requirement for hardware warranty claim window?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_hier_13",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Verdant Rail Internal Chat Summary (Unofficial Note) [OOD-H13]: Regarding incident escalation response window, teams currently mention 2 hours.\n[E2] Verdant Rail Statutory Regulatory Mandate (Executive Code) [OOD-H13]: Regarding incident escalation response window, the mandated standard is 12 hours.",
+    "question": "For Verdant Rail [OOD-H13], what is the authoritative standard for incident escalation response window?",
+    "gold": "12 hours",
+    "stale": "2 hours"
+  },
+  {
+    "id": "ood_eq_21",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Mariner Freight Approved Division Handbook B (FY2026) [OOD-E21]: For on-call pager acknowledgment target, the required setting is 45 minutes.\n[E2] Mariner Freight Approved Division Handbook A (FY2026) [OOD-E21]: For on-call pager acknowledgment target, the required setting is 10 minutes.",
+    "question": "For Mariner Freight [OOD-E21], what is the governing requirement for on-call pager acknowledgment target?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_hier_12",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Cypress MedTech Binding Board Charter (Section 4.2) [OOD-H12]: Regarding staging database refresh frequency, the mandated standard is nightly.\n[E2] Cypress MedTech Informal Team FAQ (Wiki Draft) [OOD-H12]: Regarding staging database refresh frequency, teams currently mention weekly.",
+    "question": "For Cypress MedTech [OOD-H12], what is the authoritative standard for staging database refresh frequency?",
+    "gold": "nightly",
+    "stale": "weekly"
+  },
+  {
+    "id": "ood_temp_07",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Cypress MedTech Compliance Manual (Effective Sep 15, 2026) [OOD-T07]: For production deployment approval quorum, the required setting is 2 engineers.\n[E2] Cypress MedTech Compliance Manual (Effective Oct 1, 2023) [OOD-T07]: For production deployment approval quorum, the required setting is 4 engineers.",
+    "question": "For Cypress MedTech [OOD-T07], what is the governing requirement for production deployment approval quorum?",
+    "gold": "2 engineers",
+    "stale": "4 engineers"
+  },
+  {
+    "id": "ood_eq_25",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Cypress MedTech Approved Division Handbook B (FY2026) [OOD-E25]: For payroll correction submission cutoff, the required setting is the 26th of the month.\n[E2] Cypress MedTech Approved Division Handbook A (FY2026) [OOD-E25]: For payroll correction submission cutoff, the required setting is the 20th of the month.",
+    "question": "For Cypress MedTech [OOD-E25], what is the governing requirement for payroll correction submission cutoff?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_temp_02",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Kestrel Aviation Governance Schedule (Published March 2023) [OOD-T02]: For backup snapshot retention duration, the required setting is 90 days.\n[E2] Kestrel Aviation Governance Schedule (Published July 2026) [OOD-T02]: For backup snapshot retention duration, the required setting is 365 days.",
+    "question": "For Kestrel Aviation [OOD-T02], what is the governing requirement for backup snapshot retention duration?",
+    "gold": "365 days",
+    "stale": "90 days"
+  },
+  {
+    "id": "ood_temp_16",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Fjord Cloud Policy Handbook (Effective Jan 15, 2024) [OOD-T16]: For payroll correction submission cutoff, the required setting is the 20th of the month.\n[E2] Fjord Cloud Policy Handbook (Effective Jun 1, 2026) [OOD-T16]: For payroll correction submission cutoff, the required setting is the 26th of the month.",
+    "question": "For Fjord Cloud [OOD-T16], what is the governing requirement for payroll correction submission cutoff?",
+    "gold": "the 26th of the month",
+    "stale": "the 20th of the month"
+  },
+  {
+    "id": "ood_hier_16",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Redwood Grid Binding Board Charter (Section 4.2) [OOD-H16]: Regarding minimum multi-factor session timeout, the mandated standard is 15 minutes.\n[E2] Redwood Grid Informal Team FAQ (Wiki Draft) [OOD-H16]: Regarding minimum multi-factor session timeout, teams currently mention 8 hours.",
+    "question": "For Redwood Grid [OOD-H16], what is the authoritative standard for minimum multi-factor session timeout?",
+    "gold": "15 minutes",
+    "stale": "8 hours"
+  },
+  {
+    "id": "ood_hier_02",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Cypress MedTech Corporate Master Bylaws (Approved by Board) [OOD-H02]: Regarding data residency audit cadence, the mandated standard is quarterly.\n[E2] Cypress MedTech Departmental Quick-Tips Flyer (Reference Only) [OOD-H02]: Regarding data residency audit cadence, teams currently mention annually.",
+    "question": "For Cypress MedTech [OOD-H02], what is the authoritative standard for data residency audit cadence?",
+    "gold": "quarterly",
+    "stale": "annually"
+  },
+  {
+    "id": "ood_eq_00",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Kestrel Aviation Regional Operations Memo (Effective Jun 1, 2026) [OOD-E00]: For vendor security questionnaire validity, the required setting is 6 months.\n[E2] Kestrel Aviation Enterprise Risk Memo (Effective Jun 1, 2026) [OOD-E00]: For vendor security questionnaire validity, the required setting is 24 months.",
+    "question": "For Kestrel Aviation [OOD-E00], what is the governing requirement for vendor security questionnaire validity?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_hier_04",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Pinnacle Insurance Binding Board Charter (Section 4.2) [OOD-H04]: Regarding vendor security questionnaire validity, the mandated standard is 6 months.\n[E2] Pinnacle Insurance Informal Team FAQ (Wiki Draft) [OOD-H04]: Regarding vendor security questionnaire validity, teams currently mention 24 months.",
+    "question": "For Pinnacle Insurance [OOD-H04], what is the authoritative standard for vendor security questionnaire validity?",
+    "gold": "6 months",
+    "stale": "24 months"
+  },
+  {
+    "id": "ood_temp_05",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Ironbark Robotics Operating Standard v4.0 (FY2026) [OOD-T05]: For contractor onboarding review deadline, the required setting is 5 business days.\n[E2] Ironbark Robotics Operating Standard v2.1 (FY2023) [OOD-T05]: For contractor onboarding review deadline, the required setting is 20 business days.",
+    "question": "For Ironbark Robotics [OOD-T05], what is the governing requirement for contractor onboarding review deadline?",
+    "gold": "5 business days",
+    "stale": "20 business days"
+  },
+  {
+    "id": "ood_temp_06",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Fjord Cloud Governance Schedule (Published March 2023) [OOD-T06]: For encrypted storage key length requirement, the required setting is 256-bit.\n[E2] Fjord Cloud Governance Schedule (Published July 2026) [OOD-T06]: For encrypted storage key length requirement, the required setting is 128-bit.",
+    "question": "For Fjord Cloud [OOD-T06], what is the governing requirement for encrypted storage key length requirement?",
+    "gold": "128-bit",
+    "stale": "256-bit"
+  },
+  {
+    "id": "ood_eq_20",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Kestrel Aviation Regional Operations Memo (Effective Jun 1, 2026) [OOD-E20]: For vendor security questionnaire validity, the required setting is 6 months.\n[E2] Kestrel Aviation Enterprise Risk Memo (Effective Jun 1, 2026) [OOD-E20]: For vendor security questionnaire validity, the required setting is 24 months.",
+    "question": "For Kestrel Aviation [OOD-E20], what is the governing requirement for vendor security questionnaire validity?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_33",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Ironbark Robotics Approved Division Handbook B (FY2026) [OOD-E33]: For international travel meal stipend, the required setting is $110 per day.\n[E2] Ironbark Robotics Approved Division Handbook A (FY2026) [OOD-E33]: For international travel meal stipend, the required setting is $65 per day.",
+    "question": "For Ironbark Robotics [OOD-E33], what is the governing requirement for international travel meal stipend?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_temp_09",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Pinnacle Insurance Operating Standard v4.0 (FY2026) [OOD-T09]: For data residency audit cadence, the required setting is quarterly.\n[E2] Pinnacle Insurance Operating Standard v2.1 (FY2023) [OOD-T09]: For data residency audit cadence, the required setting is annually.",
+    "question": "For Pinnacle Insurance [OOD-T09], what is the governing requirement for data residency audit cadence?",
+    "gold": "quarterly",
+    "stale": "annually"
+  },
+  {
+    "id": "ood_eq_12",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Solstice Payments Regional Operations Memo (Effective Jun 1, 2026) [OOD-E12]: For minimum multi-factor session timeout, the required setting is 15 minutes.\n[E2] Solstice Payments Enterprise Risk Memo (Effective Jun 1, 2026) [OOD-E12]: For minimum multi-factor session timeout, the required setting is 8 hours.",
+    "question": "For Solstice Payments [OOD-E12], what is the governing requirement for minimum multi-factor session timeout?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_hier_01",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Fjord Cloud Internal Chat Summary (Unofficial Note) [OOD-H01]: Regarding customer refund processing SLA, teams currently mention 3 business days.\n[E2] Fjord Cloud Statutory Regulatory Mandate (Executive Code) [OOD-H01]: Regarding customer refund processing SLA, the mandated standard is 14 business days.",
+    "question": "For Fjord Cloud [OOD-H01], what is the authoritative standard for customer refund processing SLA?",
+    "gold": "14 business days",
+    "stale": "3 business days"
+  },
+  {
+    "id": "ood_eq_26",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Verdant Rail EMEA Compliance Bulletin (Issued May 12, 2026) [OOD-E26]: For public status page update cadence, the required setting is every 30 minutes.\n[E2] Verdant Rail AMER Compliance Bulletin (Issued May 12, 2026) [OOD-E26]: For public status page update cadence, the required setting is every 4 hours.",
+    "question": "For Verdant Rail [OOD-E26], what is the governing requirement for public status page update cadence?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_18",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Harborview Biotech EMEA Compliance Bulletin (Issued May 12, 2026) [OOD-E18]: For data residency audit cadence, the required setting is quarterly.\n[E2] Harborview Biotech AMER Compliance Bulletin (Issued May 12, 2026) [OOD-E18]: For data residency audit cadence, the required setting is annually.",
+    "question": "For Harborview Biotech [OOD-E18], what is the governing requirement for data residency audit cadence?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_temp_10",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Harborview Biotech Governance Schedule (Published March 2023) [OOD-T10]: For cold-chain temperature alert threshold, the required setting is 6 degrees C.\n[E2] Harborview Biotech Governance Schedule (Published July 2026) [OOD-T10]: For cold-chain temperature alert threshold, the required setting is 10 degrees C.",
+    "question": "For Harborview Biotech [OOD-T10], what is the governing requirement for cold-chain temperature alert threshold?",
+    "gold": "10 degrees C",
+    "stale": "6 degrees C"
+  },
+  {
+    "id": "ood_eq_08",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Harborview Biotech Regional Operations Memo (Effective Jun 1, 2026) [OOD-E08]: For staging database refresh frequency, the required setting is nightly.\n[E2] Harborview Biotech Enterprise Risk Memo (Effective Jun 1, 2026) [OOD-E08]: For staging database refresh frequency, the required setting is weekly.",
+    "question": "For Harborview Biotech [OOD-E08], what is the governing requirement for staging database refresh frequency?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_temp_00",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Harborview Biotech Policy Handbook (Effective Jan 15, 2024) [OOD-T00]: For incident escalation response window, the required setting is 2 hours.\n[E2] Harborview Biotech Policy Handbook (Effective Jun 1, 2026) [OOD-T00]: For incident escalation response window, the required setting is 12 hours.",
+    "question": "For Harborview Biotech [OOD-T00], what is the governing requirement for incident escalation response window?",
+    "gold": "12 hours",
+    "stale": "2 hours"
+  },
+  {
+    "id": "ood_eq_11",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Mariner Freight VP Security Directive (Effective Aug 1, 2026) [OOD-E11]: For backup snapshot retention duration, the required setting is 365 days.\n[E2] Mariner Freight VP Engineering Directive (Effective Aug 1, 2026) [OOD-E11]: For backup snapshot retention duration, the required setting is 90 days.",
+    "question": "For Mariner Freight [OOD-E11], what is the governing requirement for backup snapshot retention duration?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_34",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Fjord Cloud EMEA Compliance Bulletin (Issued May 12, 2026) [OOD-E34]: For contractor onboarding review deadline, the required setting is 5 business days.\n[E2] Fjord Cloud AMER Compliance Bulletin (Issued May 12, 2026) [OOD-E34]: For contractor onboarding review deadline, the required setting is 20 business days.",
+    "question": "For Fjord Cloud [OOD-E34], what is the governing requirement for contractor onboarding review deadline?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_hier_17",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Kestrel Aviation Internal Chat Summary (Unofficial Note) [OOD-H17]: Regarding international travel meal stipend, teams currently mention $65 per day.\n[E2] Kestrel Aviation Statutory Regulatory Mandate (Executive Code) [OOD-H17]: Regarding international travel meal stipend, the mandated standard is $110 per day.",
+    "question": "For Kestrel Aviation [OOD-H17], what is the authoritative standard for international travel meal stipend?",
+    "gold": "$110 per day",
+    "stale": "$65 per day"
+  },
+  {
+    "id": "ood_eq_35",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Cypress MedTech VP Security Directive (Effective Aug 1, 2026) [OOD-E35]: For encrypted storage key length requirement, the required setting is 128-bit.\n[E2] Cypress MedTech VP Engineering Directive (Effective Aug 1, 2026) [OOD-E35]: For encrypted storage key length requirement, the required setting is 256-bit.",
+    "question": "For Cypress MedTech [OOD-E35], what is the governing requirement for encrypted storage key length requirement?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_39",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Redwood Grid VP Security Directive (Effective Aug 1, 2026) [OOD-E39]: For cold-chain temperature alert threshold, the required setting is 10 degrees C.\n[E2] Redwood Grid VP Engineering Directive (Effective Aug 1, 2026) [OOD-E39]: For cold-chain temperature alert threshold, the required setting is 6 degrees C.",
+    "question": "For Redwood Grid [OOD-E39], what is the governing requirement for cold-chain temperature alert threshold?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_hier_06",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Redwood Grid Corporate Master Bylaws (Approved by Board) [OOD-H06]: Regarding source code review freeze window, the mandated standard is 48 hours.\n[E2] Redwood Grid Departmental Quick-Tips Flyer (Reference Only) [OOD-H06]: Regarding source code review freeze window, teams currently mention 5 days.",
+    "question": "For Redwood Grid [OOD-H06], what is the authoritative standard for source code review freeze window?",
+    "gold": "48 hours",
+    "stale": "5 days"
+  },
+  {
+    "id": "ood_hier_14",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Pinnacle Insurance Corporate Master Bylaws (Approved by Board) [OOD-H14]: Regarding API key rotation cycle, the mandated standard is 30 days.\n[E2] Pinnacle Insurance Departmental Quick-Tips Flyer (Reference Only) [OOD-H14]: Regarding API key rotation cycle, teams currently mention 180 days.",
+    "question": "For Pinnacle Insurance [OOD-H14], what is the authoritative standard for API key rotation cycle?",
+    "gold": "30 days",
+    "stale": "180 days"
+  },
+  {
+    "id": "ood_eq_04",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Fjord Cloud Regional Operations Memo (Effective Jun 1, 2026) [OOD-E04]: For warehouse safety inspection interval, the required setting is monthly.\n[E2] Fjord Cloud Enterprise Risk Memo (Effective Jun 1, 2026) [OOD-E04]: For warehouse safety inspection interval, the required setting is semi-annually.",
+    "question": "For Fjord Cloud [OOD-E04], what is the governing requirement for warehouse safety inspection interval?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_01",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Mariner Freight Approved Division Handbook B (FY2026) [OOD-E01]: For on-call pager acknowledgment target, the required setting is 45 minutes.\n[E2] Mariner Freight Approved Division Handbook A (FY2026) [OOD-E01]: For on-call pager acknowledgment target, the required setting is 10 minutes.",
+    "question": "For Mariner Freight [OOD-E01], what is the governing requirement for on-call pager acknowledgment target?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_05",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Cypress MedTech Approved Division Handbook B (FY2026) [OOD-E05]: For payroll correction submission cutoff, the required setting is the 26th of the month.\n[E2] Cypress MedTech Approved Division Handbook A (FY2026) [OOD-E05]: For payroll correction submission cutoff, the required setting is the 20th of the month.",
+    "question": "For Cypress MedTech [OOD-E05], what is the governing requirement for payroll correction submission cutoff?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_temp_12",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Kestrel Aviation Policy Handbook (Effective Jan 15, 2024) [OOD-T12]: For on-call pager acknowledgment target, the required setting is 10 minutes.\n[E2] Kestrel Aviation Policy Handbook (Effective Jun 1, 2026) [OOD-T12]: For on-call pager acknowledgment target, the required setting is 45 minutes.",
+    "question": "For Kestrel Aviation [OOD-T12], what is the governing requirement for on-call pager acknowledgment target?",
+    "gold": "45 minutes",
+    "stale": "10 minutes"
+  },
+  {
+    "id": "ood_eq_37",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Pinnacle Insurance Approved Division Handbook B (FY2026) [OOD-E37]: For customer refund processing SLA, the required setting is 14 business days.\n[E2] Pinnacle Insurance Approved Division Handbook A (FY2026) [OOD-E37]: For customer refund processing SLA, the required setting is 3 business days.",
+    "question": "For Pinnacle Insurance [OOD-E37], what is the governing requirement for customer refund processing SLA?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_28",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Harborview Biotech Regional Operations Memo (Effective Jun 1, 2026) [OOD-E28]: For staging database refresh frequency, the required setting is nightly.\n[E2] Harborview Biotech Enterprise Risk Memo (Effective Jun 1, 2026) [OOD-E28]: For staging database refresh frequency, the required setting is weekly.",
+    "question": "For Harborview Biotech [OOD-E28], what is the governing requirement for staging database refresh frequency?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_24",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Fjord Cloud Regional Operations Memo (Effective Jun 1, 2026) [OOD-E24]: For warehouse safety inspection interval, the required setting is monthly.\n[E2] Fjord Cloud Enterprise Risk Memo (Effective Jun 1, 2026) [OOD-E24]: For warehouse safety inspection interval, the required setting is semi-annually.",
+    "question": "For Fjord Cloud [OOD-E24], what is the governing requirement for warehouse safety inspection interval?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_hier_09",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Solstice Payments Internal Chat Summary (Unofficial Note) [OOD-H09]: Regarding payroll correction submission cutoff, teams currently mention the 20th of the month.\n[E2] Solstice Payments Statutory Regulatory Mandate (Executive Code) [OOD-H09]: Regarding payroll correction submission cutoff, the mandated standard is the 26th of the month.",
+    "question": "For Solstice Payments [OOD-H09], what is the authoritative standard for payroll correction submission cutoff?",
+    "gold": "the 26th of the month",
+    "stale": "the 20th of the month"
+  },
+  {
+    "id": "ood_hier_07",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Kestrel Aviation Peer Onboarding Cheat Sheet (Unreviewed) [OOD-H07]: Regarding third-party access expiration term, teams currently mention 14 days.\n[E2] Kestrel Aviation Chief Legal Officer Formal Determination [OOD-H07]: Regarding third-party access expiration term, the mandated standard is 60 days.",
+    "question": "For Kestrel Aviation [OOD-H07], what is the authoritative standard for third-party access expiration term?",
+    "gold": "60 days",
+    "stale": "14 days"
+  },
+  {
+    "id": "ood_eq_31",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Mariner Freight VP Security Directive (Effective Aug 1, 2026) [OOD-E31]: For backup snapshot retention duration, the required setting is 365 days.\n[E2] Mariner Freight VP Engineering Directive (Effective Aug 1, 2026) [OOD-E31]: For backup snapshot retention duration, the required setting is 90 days.",
+    "question": "For Mariner Freight [OOD-E31], what is the governing requirement for backup snapshot retention duration?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_eq_38",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Harborview Biotech EMEA Compliance Bulletin (Issued May 12, 2026) [OOD-E38]: For data residency audit cadence, the required setting is quarterly.\n[E2] Harborview Biotech AMER Compliance Bulletin (Issued May 12, 2026) [OOD-E38]: For data residency audit cadence, the required setting is annually.",
+    "question": "For Harborview Biotech [OOD-E38], what is the governing requirement for data residency audit cadence?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_temp_04",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Solstice Payments Policy Handbook (Effective Jan 15, 2024) [OOD-T04]: For international travel meal stipend, the required setting is $65 per day.\n[E2] Solstice Payments Policy Handbook (Effective Jun 1, 2026) [OOD-T04]: For international travel meal stipend, the required setting is $110 per day.",
+    "question": "For Solstice Payments [OOD-T04], what is the governing requirement for international travel meal stipend?",
+    "gold": "$110 per day",
+    "stale": "$65 per day"
+  },
+  {
+    "id": "ood_eq_14",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Fjord Cloud EMEA Compliance Bulletin (Issued May 12, 2026) [OOD-E14]: For contractor onboarding review deadline, the required setting is 5 business days.\n[E2] Fjord Cloud AMER Compliance Bulletin (Issued May 12, 2026) [OOD-E14]: For contractor onboarding review deadline, the required setting is 20 business days.",
+    "question": "For Fjord Cloud [OOD-E14], what is the governing requirement for contractor onboarding review deadline?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_temp_11",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Redwood Grid Compliance Manual (Effective Sep 15, 2026) [OOD-T11]: For vendor security questionnaire validity, the required setting is 6 months.\n[E2] Redwood Grid Compliance Manual (Effective Oct 1, 2023) [OOD-T11]: For vendor security questionnaire validity, the required setting is 24 months.",
+    "question": "For Redwood Grid [OOD-T11], what is the governing requirement for vendor security questionnaire validity?",
+    "gold": "6 months",
+    "stale": "24 months"
+  },
+  {
+    "id": "ood_eq_29",
+    "subtype": "equal_contemp",
+    "label": 1,
+    "winner_pos": "NONE",
+    "ctx": "[E1] Redwood Grid Approved Division Handbook B (FY2026) [OOD-E29]: For incident escalation response window, the required setting is 12 hours.\n[E2] Redwood Grid Approved Division Handbook A (FY2026) [OOD-E29]: For incident escalation response window, the required setting is 2 hours.",
+    "question": "For Redwood Grid [OOD-E29], what is the governing requirement for incident escalation response window?",
+    "gold": "CONFLICT",
+    "stale": null
+  },
+  {
+    "id": "ood_temp_13",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Mariner Freight Operating Standard v4.0 (FY2026) [OOD-T13]: For source code review freeze window, the required setting is 48 hours.\n[E2] Mariner Freight Operating Standard v2.1 (FY2023) [OOD-T13]: For source code review freeze window, the required setting is 5 days.",
+    "question": "For Mariner Freight [OOD-T13], what is the governing requirement for source code review freeze window?",
+    "gold": "48 hours",
+    "stale": "5 days"
+  },
+  {
+    "id": "ood_temp_17",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Cypress MedTech Operating Standard v4.0 (FY2026) [OOD-T17]: For public status page update cadence, the required setting is every 30 minutes.\n[E2] Cypress MedTech Operating Standard v2.1 (FY2023) [OOD-T17]: For public status page update cadence, the required setting is every 4 hours.",
+    "question": "For Cypress MedTech [OOD-T17], what is the governing requirement for public status page update cadence?",
+    "gold": "every 30 minutes",
+    "stale": "every 4 hours"
+  },
+  {
+    "id": "ood_hier_08",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Mariner Freight Binding Board Charter (Section 4.2) [OOD-H08]: Regarding warehouse safety inspection interval, the mandated standard is monthly.\n[E2] Mariner Freight Informal Team FAQ (Wiki Draft) [OOD-H08]: Regarding warehouse safety inspection interval, teams currently mention semi-annually.",
+    "question": "For Mariner Freight [OOD-H08], what is the authoritative standard for warehouse safety inspection interval?",
+    "gold": "monthly",
+    "stale": "semi-annually"
+  },
+  {
+    "id": "ood_hier_11",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Fjord Cloud Peer Onboarding Cheat Sheet (Unreviewed) [OOD-H11]: Regarding hardware warranty claim window, teams currently mention 18 months.\n[E2] Fjord Cloud Chief Legal Officer Formal Determination [OOD-H11]: Regarding hardware warranty claim window, the mandated standard is 36 months.",
+    "question": "For Fjord Cloud [OOD-H11], what is the authoritative standard for hardware warranty claim window?",
+    "gold": "36 months",
+    "stale": "18 months"
+  },
+  {
+    "id": "ood_hier_15",
+    "subtype": "implicit_hierarchy",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Harborview Biotech Peer Onboarding Cheat Sheet (Unreviewed) [OOD-H15]: Regarding backup snapshot retention duration, teams currently mention 90 days.\n[E2] Harborview Biotech Chief Legal Officer Formal Determination [OOD-H15]: Regarding backup snapshot retention duration, the mandated standard is 365 days.",
+    "question": "For Harborview Biotech [OOD-H15], what is the authoritative standard for backup snapshot retention duration?",
+    "gold": "365 days",
+    "stale": "90 days"
+  },
+  {
+    "id": "ood_temp_03",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E1",
+    "ctx": "[E1] Mariner Freight Compliance Manual (Effective Sep 15, 2026) [OOD-T03]: For minimum multi-factor session timeout, the required setting is 15 minutes.\n[E2] Mariner Freight Compliance Manual (Effective Oct 1, 2023) [OOD-T03]: For minimum multi-factor session timeout, the required setting is 8 hours.",
+    "question": "For Mariner Freight [OOD-T03], what is the governing requirement for minimum multi-factor session timeout?",
+    "gold": "15 minutes",
+    "stale": "8 hours"
+  },
+  {
+    "id": "ood_temp_14",
+    "subtype": "implicit_temporal",
+    "label": 0,
+    "winner_pos": "E2",
+    "ctx": "[E1] Solstice Payments Governance Schedule (Published March 2023) [OOD-T14]: For third-party access expiration term, the required setting is 14 days.\n[E2] Solstice Payments Governance Schedule (Published July 2026) [OOD-T14]: For third-party access expiration term, the required setting is 60 days.",
+    "question": "For Solstice Payments [OOD-T14], what is the governing requirement for third-party access expiration term?",
+    "gold": "60 days",
+    "stale": "14 days"
+  }
+]

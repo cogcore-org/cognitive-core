@@ -1,0 +1,32 @@
+# Canonical Cognitive Core v1.1.0 Configuration
+release: v1.1.0
+model_series: CogCore-1.1
+license: Apache-2.0
+
+models:
+  flagship_server:
+    name: CogCore-1.1-7.9B-Qwen3.5
+    base_model: Qwen/Qwen3.5-9B
+    intermediate_size: 9728
+    mlp_pruning_pct: -20.8
+    pruning_alpha: 0.35
+    params: 7947170304
+  flagship_laptop:
+    name: CogCore-1.1-3.5B-Qwen3
+    base_model: Qwen/Qwen3-4B
+    intermediate_size: 7680
+    mlp_pruning_pct: -21.1
+    pruning_alpha: 0.0
+    params: 3456237056
+    gguf: cogcore-1.1-3.5b-qwen3-q4_k_m.gguf
+
+training:
+  clean_room_untouched_parent: true
+  steps: 300
+  lora_r: 16
+  learning_rate: 2.0e-5
+  zero_eval_overlap: true
+  paired_conflict_controls: true
+  conflict_examples: 150
+  consistent_control_examples: 300
+  nli_examples: 300
