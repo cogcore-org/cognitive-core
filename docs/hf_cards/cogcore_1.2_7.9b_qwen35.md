@@ -129,7 +129,7 @@ vllm serve cogcore/CogCore-1.2-7.9B-Qwen3.5 --dtype bfloat16 --max-model-len 819
 | Model | Series | Params | Best For |
 | :--- | :---: | :---: | :--- |
 | **`CogCore-1.2-7.9B-Qwen3.5`** *(this model)* | v1.2 ★ | `7.95B` | Server core, MATH-500 tied w/ dense, +7.5 pp ConFiQA, <1 ms probes |
-| [`CogCore-1.2-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.2-3.5B-Qwen3) | v1.2 ★ | `3.46B` | Laptop/GGUF core (2.08 GiB Q4_K_M), GSM8K 83.8%, MBPP 56.8%, <1 ms probes |
+| [`CogCore-1.2-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.2-3.5B-Qwen3) | v1.2 ★ | `3.60B` | Laptop/GGUF core (2.08 GiB Q4_K_M), GSM8K 83.8%, MBPP 56.8%, <1 ms probes |
 | [`CogCore-1.1-7.9B-Qwen3.5`](https://huggingface.co/cogcore/CogCore-1.1-7.9B-Qwen3.5) | v1.1 | `7.95B` | Clean-room 80.1% CONFLICT:, 83.3% SciFact |
 | [`CogCore-1.1-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.1-3.5B-Qwen3) | v1.1 | `3.46B` | Clean-room 73.6% S_swap, 72.8% ConFiQA (n=1,200), 2.01 GiB GGUF |
 | [`CogCore-1.0-7.9B-Qwen3.5`](https://huggingface.co/cogcore/CogCore-1.0-7.9B-Qwen3.5) | v1.0 | `7.95B` | Initial multi-format release |

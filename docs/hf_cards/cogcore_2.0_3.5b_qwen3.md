@@ -21,10 +21,10 @@ tags:
 ---
 # `CogCore-2.0-3.5B-Qwen3`
 
-Flagship **`3.46B`** drop-in Apache-2.0 reasoning core built from `Qwen/Qwen3-4B` (`-13.5%` parameters, uniform `128`-aligned SwiGLU MLP compaction `9728 -> 8192`) for the **Cognitive Core `v2.0` modular `INT4` `.kvcart` runtime** — bundled with a verified **`2.09 GiB` `Q4_K_M` GGUF** (`sha256: d5a1a6caf882`) and **portable `<1 ms` linear probes** (`L32` sufficiency & `L25` Selective Joint Re-Prefill precedence).
+Flagship **`3.60B`** (`3,597,794,816` params; repo ID preserved for compatibility) drop-in Apache-2.0 reasoning core built from `Qwen/Qwen3-4B` (`-10.56%` total parameters, uniform `128`-aligned SwiGLU MLP compaction `9728 -> 8192`, `-15.8%` MLP width, saving `0.791 GiB` BF16) for the **Cognitive Core `v2.0` modular `INT4` `.kvcart` runtime** — bundled with a verified **`2.09 GiB` `Q4_K_M` GGUF** (`sha256: d5a1a6caf882`) and **portable `<1 ms` linear probes** (`L32` sufficiency & `L25` Joint Re-Prefill precedence).
 
 - **Fair 3-Axis `.kvcart` Serving:** Nibble-packed `INT4` shards compress disk & VRAM by **`3.88×`** (`581.9 -> 150.0 MB` at `4K`), turning a thrashing `480 MB` LRU cache (`0.0%` hit rate, `11` evictions) into a **`75.0%` hit-rate** working set (`0` evictions, `449.9 MB` resident) at **`100%` retrieval accuracy**. GPU-resident KV reuse achieves **`7.97×` (`4K`)** and **`11.43×` (`8K`)** TTFT speedup (`8.05×/13.43×/16.86×` in matched confirmatory curves; matched `Dense-4B` achieves comparable reuse speedups).
-- **Zero-Regression `.kvcart INT4` Faithfulness:** On paired **`ConFiQA-300`** (`QA/MR/MC = 100` each), `.kvcart INT4` matches full-prompt `BF16` (**`68.7%`** vs. **`67.7%`**, `+1.0 pp`, 95% CI `[-2.0, +4.0]`, exact McNemar `p=0.678`) with **`3.0%`** parametric override.
+- **No Significant `.kvcart INT4` Gap on `ConFiQA-300`:** On paired **`ConFiQA-300`** (`QA/MR/MC = 100` each), `.kvcart INT4` scores **`68.7%`** vs. **`67.7%`** full-prompt `BF16` (`+1.0 pp`, 95% CI `[-2.0, +4.0]`, exact McNemar `p=0.678`) with **`3.0%`** parametric override (note: a non-significant difference does not by itself prove equivalence without a pre-registered margin; see [Errata](https://github.com/cogcore-org/cognitive-core/blob/main/benchmarks/ERRATA.md)).
 - **Trivia Stripped & Epistemic Honesty:** **`60.0%`** closed-book recall (`-27.0 pp` vs. matched `Dense-4B`'s `87.0%`), **`99.5%`** no-context abstention (`0.5%` leak), and **`100.0%`** end-to-end gated cross-shard policy conflict accuracy (`0.0%` leak) via Selective Joint Re-Prefill (`25.8 ms`).
 
 > **`Cognitive Core v2.0.0`** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [Technical Report (20p PDF)](https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v2.0_Technical_Report.pdf) · [Benchmarks](https://github.com/cogcore-org/cognitive-core/tree/main/benchmarks) · [All Models](https://huggingface.co/cogcore)
@@ -34,8 +34,8 @@ Flagship **`3.46B`** drop-in Apache-2.0 reasoning core built from `Qwen/Qwen3-4B
 | Property | Value |
 | :--- | :--- |
 | **Base Backbone** | `Qwen/Qwen3-4B` (pure GQA, `36` layers) |
-| **MLP Compaction** | Uniform `128`-aligned SwiGLU width reduction (`9728 -> 8192`, `-15.8%` MLP / `-13.5%` total) |
-| **Parameters / GGUF** | `3.46B` · **`2.09 GiB` `cogcore-2.0-3.5b-qwen3-q4_k_m.gguf`** (`sha256: d5a1a6caf882`) |
+| **MLP Compaction** | Uniform `128`-aligned SwiGLU width reduction (`9728 -> 8192`, `-15.8%` MLP / `-10.56%` total) |
+| **Parameters / GGUF** | `3,597,794,816` (`3.60B`) · **`2.09 GiB` `cogcore-2.0-3.5b-qwen3-q4_k_m.gguf`** (`sha256: d5a1a6caf882`) |
 | **Architecture** | Drop-in `Qwen3ForCausalLM` (native `Ollama`, `llama.cpp`, `transformers`, `vLLM`, `cogcore[kv]`) |
 | **Bundled Probes** | `probes/sufficiency_probe.npz` (`L32`), `probes/precedence_probe_joint.npz` (`L25`), `probes/probe_manifest.json` |
 | **Verified `llama.cpp` Speed** | `1,064–1,792 tok/s` prompt eval / `232–237 tok/s` generation (`Q4_K_M`, smoke test) |
@@ -47,7 +47,7 @@ Flagship **`3.46B`** drop-in Apache-2.0 reasoning core built from `Qwen/Qwen3-4B
 
 ### Matched 3-Seed Equal-Budget Comparison (`Seeds 42, 123, 777`, Stitched `INT4`)
 
-| Metric (`n`) | **`CogCore-2.0-3.5B`** (`3.46B`) | `Dense-4B` Control (`4.02B`) |
+| Metric (`n`) | **`CogCore-2.0-3.5B`** (`3.60B`) | `Dense-4B` Control (`4.02B`) |
 | :--- | :---: | :---: |
 | Grounded Multi-Hop (`99`) | `40.7% ± 3.2%` | `41.4% ± 2.0%` |
 | Counterfactual Swap (`99`) | **`40.7% ± 2.1%`** | `38.4% ± 1.0%` |

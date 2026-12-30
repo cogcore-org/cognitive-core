@@ -30,14 +30,16 @@
 
 ---
 
-**Cognitive Core** is an open-weight family of **fact-stripped, epistemically honest, and cartridge-swappable Apache-2.0 language models (`3.46B–8.95B`)** that drop straight into `transformers`, `vLLM`, `Ollama`, and `llama.cpp` — paired with a pure-Python local CLI, OpenAI-compatible hot-swap proxy, and MCP server.
+**Cognitive Core** is an open-weight family of **MLP-compacted, epistemically honest, and cartridge-swappable Apache-2.0 language models (`3.46B–8.95B`)** that drop straight into `transformers`, `vLLM`, `Ollama`, and `llama.cpp` — paired with a pure-Python local CLI, OpenAI-compatible hot-swap proxy, and MCP server.
+
+> **Dated Erratum (2026-12-30):** Following an independent audit, see [`benchmarks/ERRATA.md`](benchmarks/ERRATA.md) for the exact `3.60B` (`-10.56%`) parameter count correction on `v1.2-3.5B`/`v2.0-3.5B`, strict policy scorer fixes, v1 diagnostic shortcut disclosures, and the new counterbalanced quartet benchmark ([`benchmarks/policy_quartet_v2.py`](benchmarks/policy_quartet_v2.py)).
 
 Instead of spending dense MLP parameters memorizing stale encyclopedic trivia that triggers hallucinations under conflicting context, Cognitive Core **offloads mutable facts into swappable external cartridges**, keeps compact reasoning sharp, trusts mounted evidence under conflict, and flags contradictions cleanly.
 
 ## News
 
 - **[2026/12] `Cognitive Core v2.0.0`** — Modular `INT4` `.kvcart` runtime, Selective Joint Re-Prefill & 4-architecture proof:
-  - **New flagship Apache-2.0 model:** **[`CogCore-2.0-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-2.0-3.5B-Qwen3)** (`3.46B`, `-13.5%` params, bundled **`2.09 GiB` `Q4_K_M` GGUF** & `L32`/`L25` probes) — strips **`-27.0 pp`** closed-book trivia (`60.0%` vs. `87.0%` `Dense-4B`), hits **`99.5%`** no-context abstention (`0.5%` leak), and matches full-prompt `ConFiQA-300` (`68.7%` vs. `67.7%`, `p=0.678`).
+  - **New flagship Apache-2.0 model:** **[`CogCore-2.0-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-2.0-3.5B-Qwen3)** (`3.60B`, `-10.56%` params vs. `Qwen3-4B`, `-15.8%` MLP width, bundled **`2.09 GiB` `Q4_K_M` GGUF** & `L32`/`L25` probes) — lowers closed-book trivia (`60.0%` vs. `87.0%` `Dense-4B`), hits **`99.5%`** no-context abstention (`0.5%` leak), and shows no significant gap vs. full-prompt `ConFiQA-300` (`68.7%` vs. `67.7%`, `95% CI [-2.0, +4.0]`, `p=0.678`).
   - **Fair 3-axis `.kvcart INT4` runtime:** Nibble-packed `INT4` delivers **`3.88×`** disk/VRAM compression (`581.9 -> 150.0 MB` at `4K`), lifting `480 MB` LRU hit rate from **`0.0%` (`11` evictions) to `75.0%` (`0` evictions)** at **`100%` accuracy** and **`7.97–11.43×`** TTFT speedup (`4K–8K`).
   - **Causal precedence fix & 4-architecture transfer:** Proves independent-shard encoding — not `INT4` quantization — breaks cross-shard precedence (`stitched_bf16` `0.090/0.468` vs. `joint_bf16` `1.000/0.991`). **Selective Joint Re-Prefill** (`19–45 ms`) restores **`100.0%` gated conflict accuracy (`0.0%` leak)** across `Qwen3-3.5B`, `Qwen3.5-7.9B` (hybrid GDN), `Llama-3.2-3B-Instruct`, and `SmolLM3-3B` (NoPE+RoPE) — plus `14B → 12.6B` scale validation (`+14.0 pp` `S_swap`, tied `85.0%` `GSM8K`) and the 20-page [**`v2.0` Technical Report PDF**](docs/Cognitive_Core_v2.0_Technical_Report.pdf).
 - **[2026/12] `Cognitive Core v1.2.0`** — Code-protected frontier, 3-family proof vs. `Martra 2025`, `<1 ms` portable linear probes & open benchmarks ([`v1.2` Technical Report PDF](docs/Cognitive_Core_v1.2_Technical_Report.pdf)).
@@ -48,9 +50,9 @@ Instead of spending dense MLP parameters memorizing stale encyclopedic trivia th
 
 | Core Capability | Mechanism | Verified Impact (`v1.1` Clean-Room) |
 | :--- | :--- | :--- |
-| **Causal Pruning Sweet Spot** | Uniform `128`-aligned MLP pruning (`-21%`) calibrated into `CB ≈ 50–58%` | **`73.6%` (`3.5B`) / `66.0%` (`7.9B`)** `S_swap` (`+13.1` / `+14.1 pp` vs. matched dense controls, `p ≤ 2.10e-15`) |
+| **Causal Pruning Sweet Spot** | Uniform `128`-aligned MLP pruning (`-21%`) calibrated into `CB ≈ 50–58%` | **`73.6%` (`3.5B`) / `66.0%` (`7.9B`)** `S_swap` (`+13.1` / `+14.1 pp` vs. **dense SFT**; `+5.79 pp` at `7.9B` vs. **dense paired**, `p=2.72e-4`) |
 | **Beats Stronger Baselines** | Equal-budget clean-room isolation from untouched parents (`n=873` families) | Outperforms `KAPE` (`+28.7 pp` derived), `ParamMute` (`p=5.31e-10`), `AdaCAD` (`2.6×` faster), and verifier pipelines |
-| **Paired-Control Contradiction Flagging** | Contradictions paired with matched consistent `[E1]` / `[E1]+[E2]` controls | **`80.1%` `CONFLICT:` detection** at `7.9B` (`+48.9 pp` vs. dense) with **`90.3%` specificity** (`95.6%` at `3.5B`) |
+| **Paired-Control Contradiction Flagging** | Contradictions paired with matched consistent `[E1]` / `[E1]+[E2]` controls | **`80.1%` `CONFLICT:` detection** at `7.9B` (`+48.9 pp` vs. **dense SFT**; `-3.12 pp` vs. **dense paired**, `p=0.0139`) with **`90.3%` specificity** (`95.6%` at `3.5B`) |
 | **Real-World Grounded Verification** | Zero-overlap multi-format calibration (`SciFact`, `VitaminC`, `FinanceBench`, `ConFiQA`) | **`83.3%` `SciFact`** (`100%` `FAE`), **`70.7%` `ClashEval-Clean`**, **`67.3%` `FinanceBench CoT`**, **`0.0%`** false abstention |
 | **Modular `INT4` `.kvcart` Runtime (`v2.0`)** | Nibble-packed `INT4` shards + exact RoPE-delta & NoPE-aware stitching | **`3.88×`** smaller, **`75.0%` LRU hit rate** (`480 MB`, vs `0.0%` `BF16`), **`7.97–11.43×`** TTFT (`4K–8K`, `100%` acc) |
 | **Selective Joint Re-Prefill (`v2.0`)** | Re-prefills conflicting policy pairs (`19–45 ms`) + late-layer probe | **`100.0%` gated conflict accuracy** (`0.0%` leak) across **4 backbone families** (Qwen3, Qwen3.5 GDN, Llama-3.2, SmolLM3) |
@@ -82,9 +84,9 @@ All nine models are drop-in **Apache-2.0** checkpoints with zero custom modeling
 
 | Model | Role | Base | Params | Headline Result | Serving / Artifact |
 | :--- | :--- | :--- | :---: | :--- | :--- |
-| **[`CogCore-2.0-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-2.0-3.5B-Qwen3)** ★ | `.kvcart INT4` Core | `Qwen3-4B` | `3.46B` | `3.88×` KV, `75%` LRU hit, `99.5%` no-ctx abstain, `100%` gated conflict | **`2.09 GiB` GGUF** + `L32/L25` probes ([Card](docs/hf_cards/cogcore_2.0_3.5b_qwen3.md)) |
+| **[`CogCore-2.0-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-2.0-3.5B-Qwen3)** ★ | `.kvcart INT4` Core | `Qwen3-4B` | `3.60B` | `3.88×` KV, `75%` LRU hit, `99.5%` no-ctx abstain, `90%/97.5%` API (`100%` gated exp.) | **`2.09 GiB` GGUF** + `L32/L25` probes ([Card](docs/hf_cards/cogcore_2.0_3.5b_qwen3.md)) |
 | **[`CogCore-1.2-7.9B-Qwen3.5`](https://huggingface.co/cogcore/CogCore-1.2-7.9B-Qwen3.5)** ★ | Server Core | `Qwen3.5-9B` | `7.95B` | **`74.0%` `MATH-500`** *(tied)*, `+7.5 pp` `ConFiQA`, `82.2%` `SciFact` (`100%` `FAE`) | BF16 / NF4 / `vLLM` + `.npz` probes ([Card](docs/hf_cards/cogcore_1.2_7.9b_qwen35.md)) |
-| **[`CogCore-1.2-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.2-3.5B-Qwen3)** | Laptop Core | `Qwen3-4B` | `3.46B` | `72.6%` `S_swap`, `4.0%` refusal, `83.8%` `GSM8K`, `56.8%` `MBPP` | `2.08 GiB` GGUF + `.npz` probes ([Card](docs/hf_cards/cogcore_1.2_3.5b_qwen3.md)) |
+| **[`CogCore-1.2-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.2-3.5B-Qwen3)** | Laptop Core | `Qwen3-4B` | `3.60B` | `72.6%` `S_swap`, `4.0%` refusal, `83.8%` `GSM8K`, `56.8%` `MBPP` | `2.08 GiB` GGUF + `.npz` probes ([Card](docs/hf_cards/cogcore_1.2_3.5b_qwen3.md)) |
 
 <details>
 <summary><strong>Prior Release: <code>Cognitive Core v1.1</code> (2 Clean-Room Equal-Budget Cores)</strong></summary>
@@ -131,7 +133,7 @@ All nine models are drop-in **Apache-2.0** checkpoints with zero custom modeling
   <em>Same-weight ablation (<code>L25</code>): independent-shard encoding — not <code>INT4</code> quantization — breaks cross-shard precedence (<code>stitched_bf16</code> <code>0.090/0.468</code> vs. <code>joint_bf16</code> <code>1.000/0.991</code>). Selective Joint Re-Prefill (<code>19–45 ms</code>) restores <code>100.0%</code> gated conflict accuracy across 4 backbone families.</em>
 </p>
 
-- **Zero-regression `ConFiQA-300` parity & `10B+` scale check (`v2.0`):** `.kvcart INT4` matches full-prompt `BF16` on `CogCore-2.0-3.5B` (`68.7%` vs. `67.7%`, `p=0.678`). Above `10B`, `Qwen3-14B → 12.6B` (`α=0.35`) delivers `+14.0 pp` `S_swap`, `-26.0 pp` false refusal, and tied `85.0%` `GSM8K`.
+- **Matched `ConFiQA-300` sample & `10B+` pilot (`v2.0`):** `.kvcart INT4` shows no significant gap vs. full-prompt `BF16` on `CogCore-2.0-3.5B` (`68.7%` vs. `67.7%`, `+1.0 pp`, `95% CI [-2.0, +4.0]`, `p=0.678`). Above `10B`, single-seed `Qwen3-14B → 12.6B` (`α=0.35`, `80` steps) delivers `+14.0 pp` `S_swap`, `-26.0 pp` false refusal, and `85.0%` `GSM8K`.
 - **Honest trade-offs:** At `12K`, PyTorch `INT4` unpack exceeds `BF16` (`229.9` vs. `154.8 ms`, motivating a fused Triton/CUDA kernel in `v2.x`). `Dense-4B` keeps modest edges on `MBPP` (`59.0%` vs. `55.3%` 3-seed) and `ConFiQA-300` `.kvcart INT4` (`73.0%` vs. `68.7%`, `p=0.041`).
 
 <details>
@@ -229,8 +231,8 @@ All nine models are drop-in **Apache-2.0** checkpoints with zero custom modeling
 
 | Format | Status | Backends | Install Footprint | Best For |
 | :--- | :---: | :--- | :--- | :--- |
-| **`.cartridge`** *(SQLite FTS5)* | **Production Ready** | Ollama, `llama.cpp`, `vLLM`, OpenAI API, MCP | Pure Python (`<5 MB`, Python `3.10+`) | Drop-in local RAG, live hot-swap proxy, MCP servers |
-| **`.kvcart`** *(modular `INT4` KV shards)* | **`v2.0` Ready** | PyTorch / HuggingFace (`CUDA` recommended) | `cogcore[kv]` (`torch` + `transformers`) | `3.88×` smaller prefix-KV shards, `75%` LRU hit rate & Selective Joint Re-Prefill |
+| **`.cartridge`** *(SQLite FTS5)* | **Stable (v1)** | Ollama, `llama.cpp`, `vLLM`, OpenAI API, MCP | Pure Python (`<5 MB`, Python `3.10+`) | Drop-in local RAG, live hot-swap proxy, MCP servers |
+| **`.kvcart`** *(modular `INT4` KV shards)* | **`v2.0` Experimental** | PyTorch / HuggingFace (`CUDA` recommended) | `cogcore[kv]` (`torch` + `transformers`) | `3.88×` smaller prefix-KV shards, LRU paging & opt-in joint re-prefill |
 
 ### 1. Run Locally in 1 Command (`Ollama` & Live Base-vs-CogCore Diff)
 
@@ -238,10 +240,13 @@ All nine models are drop-in **Apache-2.0** checkpoints with zero custom modeling
 # Run the 2.09 GiB quantized CogCore-2.0-3.5B checkpoint directly in Ollama
 ollama run hf.co/cogcore/CogCore-2.0-3.5B-Qwen3:Q4_K_M
 
-# Pack & query a 3.88x compressed INT4 .kvcart shard with conflict verification
+# Pack two policy shards into ./policies_kv and query with joint conflict verification
 pip install "cogcore[kv] @ git+https://github.com/cogcore-org/cognitive-core.git"
-cogcore kv-pack ./policies/handbook.md -o handbook.kvcart --pack-mode prefill_int4 --model cogcore/CogCore-2.0-3.5B-Qwen3
-cogcore kv-query ./policies_kv "What is the breach notification window?" --model cogcore/CogCore-2.0-3.5B-Qwen3 --max-resident-mb 480 --top-k 2 --verify-policy-conflict
+mkdir -p ./policies_kv
+cogcore kv-pack examples/use_cases/versioned_policy/security_policy_2025.md -o ./policies_kv/policy_2025.kvcart --pack-mode prefill_int4 --model cogcore/CogCore-2.0-3.5B-Qwen3
+cogcore kv-pack examples/use_cases/versioned_policy/security_policy_2026_amended.md -o ./policies_kv/policy_2026.kvcart --pack-mode prefill_int4 --model cogcore/CogCore-2.0-3.5B-Qwen3
+hf download cogcore/CogCore-2.0-3.5B-Qwen3 probes/precedence_probe_joint.npz --local-dir ./probes_v2
+cogcore kv-query ./policies_kv "What is the security breach notification window?" --model cogcore/CogCore-2.0-3.5B-Qwen3 --max-resident-mb 480 --top-k 2 --verify-policy-conflict --precedence-probe ./probes_v2/probes/precedence_probe_joint.npz
 ```
 
 ### 2. Live-Swap Cartridge CLI, OpenAI Proxy & MCP Server (`Pure Python 3.10+`)

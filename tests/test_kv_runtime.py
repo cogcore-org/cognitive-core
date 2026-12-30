@@ -131,7 +131,7 @@ def test_mcp_kv_tools_jsonrpc(tmp_path: Path) -> None:
     assert st["swap_count"] == 1
     assert st["budget"]["resident_count"] == 1
     unplug = json.loads(resps[4]["result"]["content"][0]["text"])
-    assert unplug["unplugged_count"] == 2
+    assert unplug["unplugged_count"] == 1
     assert unplug["evicted_resident"] == 1
 
 

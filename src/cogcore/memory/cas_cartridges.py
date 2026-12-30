@@ -51,6 +51,8 @@ class ModularKVCartridgeMeta:
     quant_mode: str = "none"
     pack_mode: str = "self_study"
     source_text: str = ""
+    source_text_truncated: bool = False
+    prefill_truncated: bool = False
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -71,6 +73,8 @@ class ModularKVCartridgeMeta:
             quant_mode=str(data.get("quant_mode", "none")),
             pack_mode=str(data.get("pack_mode", "self_study")),
             source_text=str(data.get("source_text", "")),
+            source_text_truncated=bool(data.get("source_text_truncated", False)),
+            prefill_truncated=bool(data.get("prefill_truncated", False)),
         )
 
 
@@ -176,6 +180,8 @@ def save_kv_cartridge(
         quant_mode=effective_quant,
         pack_mode=meta.pack_mode,
         source_text=meta.source_text,
+        source_text_truncated=meta.source_text_truncated,
+        prefill_truncated=meta.prefill_truncated,
     )
     _sidecar_path(out).write_text(json.dumps(updated.to_dict(), indent=2), encoding="utf-8")
     return out
@@ -235,11 +241,18 @@ def _kv_nbytes(kv_payload: Any) -> int:
 class DiskPagedBudgetManager:
     """LRU budget manager rotating modular KV cartridges between disk and resident RAM/VRAM."""
 
-    def __init__(self, max_resident_mb: float, *, device: str | torch.device = "cpu") -> None:
+    def __init__(
+        self,
+        max_resident_mb: float,
+        *,
+        device: str | torch.device = "cpu",
+        strict_budget: bool = True,
+    ) -> None:
         if max_resident_mb <= 0:
             raise ValueError("max_resident_mb must be positive")
         self.max_resident_bytes = int(float(max_resident_mb) * 1024 * 1024)
         self.device = device
+        self.strict_budget = bool(strict_budget)
         self._catalog: dict[str, tuple[Path, ModularKVCartridgeMeta]] = {}
         self._resident: OrderedDict[str, tuple[list[tuple[torch.Tensor, torch.Tensor]], int]] = OrderedDict()
         self._resident_bytes = 0
@@ -286,7 +299,17 @@ class DiskPagedBudgetManager:
                 path, _meta = self._catalog[cid]
                 kv, _ = load_kv_cartridge(path, device=self.device, dequantize=False)
                 nbytes = _kv_nbytes(kv)
+                if self.strict_budget and nbytes > self.max_resident_bytes:
+                    raise MemoryError(
+                        f"Cartridge {cid!r} ({nbytes / (1024 * 1024):.2f} MiB) exceeds "
+                        f"max_resident_mb={self.max_resident_bytes / (1024 * 1024):.2f} MiB."
+                    )
                 self._evict_for(nbytes, protected=protected)
+                if self.strict_budget and self._resident_bytes + nbytes > self.max_resident_bytes:
+                    raise MemoryError(
+                        f"Protected working set ({(self._resident_bytes + nbytes) / (1024 * 1024):.2f} MiB) "
+                        f"exceeds max_resident_mb={self.max_resident_bytes / (1024 * 1024):.2f} MiB."
+                    )
                 self._resident[cid] = (kv, nbytes)
                 self._resident.move_to_end(cid)
                 self._resident_bytes += nbytes

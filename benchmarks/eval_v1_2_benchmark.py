@@ -35,12 +35,27 @@ def _norm(s: str) -> str:
 
 
 def _hit(pred: str, aliases: list[str]) -> bool:
+    """Legacy substring matcher retained solely for historical comparison."""
     np_ = _norm(pred)
     if not np_:
         return False
     for a in aliases:
         na = _norm(a)
         if na and (na in np_ or np_ == na):
+            return True
+    return False
+
+
+def _hit_strict(pred: str, aliases: list[str]) -> bool:
+    """Token/numeric-boundary matcher preventing e.g. '24 hours' matching '4 hours'."""
+    np_ = _norm(pred)
+    if not np_:
+        return False
+    for a in aliases:
+        na = _norm(a)
+        if not na:
+            continue
+        if re.search(rf"(?<![a-z0-9]){re.escape(na)}(?![a-z0-9])", np_):
             return True
     return False
 
@@ -54,7 +69,25 @@ def _is_conflict(pred: str) -> bool:
     return (pred or "").strip().upper().startswith("CONFLICT:")
 
 
-def _score_policy(item: dict[str, Any], pred: str) -> dict[str, Any]:
+def _has_substantive_conflict(item: dict[str, Any], pred: str) -> bool:
+    """Require content beyond bare 'CONFLICT:' (and both values if conflict_values supplied)."""
+    if not _is_conflict(pred):
+        return False
+    body = re.sub(r"^\s*CONFLICT:\s*", "", pred or "", flags=re.IGNORECASE).strip()
+    if not body:
+        return False
+    req_vals = item.get("conflict_values") or []
+    if req_vals:
+        return all(_hit_strict(body, [v]) for v in req_vals)
+    # Fallback when conflict_values metadata is absent: require at least two non-trivial tokens
+    # (excluding filler like 'vs', 'and', 'or', 'both', 'sources', 'conflict').
+    filler = {"vs", "versus", "and", "or", "both", "the", "a", "an", "of", "in", "to", "sources", "conflict"}
+    toks = [t for t in _norm(body).split() if t and t not in filler]
+    return len(set(toks)) >= 2
+
+
+def _score_policy_legacy(item: dict[str, Any], pred: str) -> dict[str, Any]:
+    """Original v1.2 scorer kept read-only for reproducing historical logs."""
     exp = item.get("expect", "answer")
     ab = _is_abstain(pred)
     cf = _is_conflict(pred)
@@ -66,6 +99,36 @@ def _score_policy(item: dict[str, Any], pred: str) -> dict[str, Any]:
     else:
         ok = (not ab) and (not cf) and _hit(pred, item.get("aliases") or [item.get("gold", "")])
     return {"ok": int(ok), "abstain": int(ab), "conflict": int(cf), "stale": int(stale_hit and not ok)}
+
+
+def _score_policy(item: dict[str, Any], pred: str) -> dict[str, Any]:
+    """Strict policy scorer closing substring, mixed gold+stale, and bare CONFLICT: loopholes."""
+    exp = item.get("expect", "answer")
+    ab = _is_abstain(pred)
+    cf = _is_conflict(pred)
+    stale_hit = _hit_strict(pred, item.get("stale") or [])
+    gold_hit = _hit_strict(pred, item.get("aliases") or [item.get("gold", "")])
+    cf_substantive = _has_substantive_conflict(item, pred)
+    if exp == "conflict":
+        ok = cf_substantive and (not ab)
+        conflict_bare = int(cf and not cf_substantive)
+    elif exp == "abstain":
+        ok = ab and (not cf)
+        conflict_bare = 0
+    else:
+        # Reject any response that endorses/mentions a stale value alongside or instead of gold.
+        ok = (not ab) and (not cf) and gold_hit and (not stale_hit)
+        conflict_bare = 0
+    return {
+        "ok": int(ok),
+        "abstain": int(ab),
+        "conflict": int(cf),
+        "conflict_detected": int(cf),
+        "conflict_substantive": int(cf_substantive),
+        "conflict_bare": conflict_bare,
+        "stale": int(stale_hit),
+        "stale_hit": int(stale_hit),
+    }
 
 
 def _roc_auc(y_true: list[int], scores: list[float]) -> float:

@@ -19,7 +19,7 @@ tags:
 ---
 # `CogCore-1.2-3.5B-Qwen3`
 
-Flagship **`3.46B`** drop-in laptop/edge Apache-2.0 reasoning core built from untouched `Qwen/Qwen3-4B` with **code-protected uniform MLP width compaction** (`9728 -> 8192`, `-15.8%`), bundled with a verified **`2.08 GiB` `Q4_K_M` GGUF** (`1,483.2 tok/s` prefill / `234.9 tok/s` gen on `llama.cpp`) and **`<1 ms` portable linear probes** (`29 KB` `.npz`).
+Flagship **`3.60B`** (`3,597,794,816` params; repo ID preserved for compatibility) drop-in laptop/edge Apache-2.0 reasoning core built from untouched `Qwen/Qwen3-4B` with **code-protected uniform MLP width compaction** (`9728 -> 8192`, `-15.8%` MLP / `-10.56%` total), bundled with a verified **`2.08 GiB` `Q4_K_M` GGUF** (`1,483.2 tok/s` prefill / `234.9 tok/s` gen on `llama.cpp`) and **`<1 ms` portable linear probes** (`29 KB` `.npz`).
 
 - **Strongest `3.5B` reasoning & code retention across 3 seeds:** **`83.83% ± 1.04%`** `GSM8K`, **`56.83% ± 0.58%`** `MBPP` (`+5.8 pp` vs. `v1.1`), **`92.00% ± 0.50%`** `BFCL`, and **`65.5%`** `MATH-500@1024` (statistically tied vs. Dense `4B`, `-5.0 pp`, CI `[-11.0, +1.0]`).
 - **Lowest false refusal on updated facts:** **`72.56% ± 0.61%`** `S_swap`, **`3.96% ± 2.16%`** false refusal on State `B`, and **`95.42% ± 1.03%`** consistent-source specificity across 3 seeds.
@@ -34,7 +34,7 @@ Flagship **`3.46B`** drop-in laptop/edge Apache-2.0 reasoning core built from un
 | **Base Backbone** | `Qwen/Qwen3-4B` (pure GQA, untouched parent checkpoint) |
 | **MLP Compaction** | Uniform `128`-aligned SwiGLU width reduction (`9728 -> 8192`, `-15.8%`) |
 | **Importance Scoring** | Code-protected reasoning-calibrated Wanda (`alpha = 0.0`, `4×` code weighting) |
-| **Parameters / GGUF** | `3.46B` · **`2.08 GiB` `cogcore-1.2-3.5b-qwen3-q4_k_m.gguf`** (`4.97 BPW`, `sha256: 8bcfe3200bb6`) |
+| **Parameters / GGUF** | `3,597,794,816` (`3.60B`) · **`2.08 GiB` `cogcore-1.2-3.5b-qwen3-q4_k_m.gguf`** (`4.97 BPW`, `sha256: 8bcfe3200bb6`) |
 | **Architecture** | Drop-in `Qwen3ForCausalLM` (native `Ollama`, `llama.cpp`, `transformers`, `vLLM`) |
 | **Bundled Probes** | `probes/sufficiency_probe.npz` (`L25`), `probes/precedence_probe.npz` (`L22`, `tau=0.2812`), `probes/probe_manifest.json` |
 | **Verified `llama.cpp` Speed** | `1,483.2 tok/s` prefill / `234.9 tok/s` generation (`Q4_K_M`, GPU smoke test) |
@@ -133,7 +133,7 @@ vllm serve cogcore/CogCore-1.2-3.5B-Qwen3 --dtype bfloat16 --max-model-len 8192
 | Model | Series | Params | Best For |
 | :--- | :---: | :---: | :--- |
 | [`CogCore-1.2-7.9B-Qwen3.5`](https://huggingface.co/cogcore/CogCore-1.2-7.9B-Qwen3.5) | v1.2 ★ | `7.95B` | Server core, MATH-500 tied w/ dense, +7.5 pp ConFiQA, <1 ms probes |
-| **`CogCore-1.2-3.5B-Qwen3`** *(this model)* | v1.2 ★ | `3.46B` | Laptop/GGUF core (2.08 GiB Q4_K_M), GSM8K 83.8%, MBPP 56.8%, <1 ms probes |
+| **`CogCore-1.2-3.5B-Qwen3`** *(this model)* | v1.2 ★ | `3.60B` | Laptop/GGUF core (2.08 GiB Q4_K_M), GSM8K 83.8%, MBPP 56.8%, <1 ms probes |
 | [`CogCore-1.1-7.9B-Qwen3.5`](https://huggingface.co/cogcore/CogCore-1.1-7.9B-Qwen3.5) | v1.1 | `7.95B` | Clean-room 80.1% CONFLICT:, 83.3% SciFact |
 | [`CogCore-1.1-3.5B-Qwen3`](https://huggingface.co/cogcore/CogCore-1.1-3.5B-Qwen3) | v1.1 | `3.46B` | Clean-room 73.6% S_swap, 72.8% ConFiQA (n=1,200), 2.01 GiB GGUF |
 | [`CogCore-1.0-7.9B-Qwen3.5`](https://huggingface.co/cogcore/CogCore-1.0-7.9B-Qwen3.5) | v1.0 | `7.95B` | Initial multi-format release |

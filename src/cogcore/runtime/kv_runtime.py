@@ -25,9 +25,11 @@ from cogcore.memory.cas_cartridges import (
     DiskPagedBudgetManager,
     ModularKVCartridgeMeta,
     ThreeWayCASRouter,
+    _kv_nbytes,
     concatenate_kv_prefixes,
     dequantize_kv_int4,
     is_packed_int4_kv,
+    load_kv_cartridge,
     load_kv_cartridge_meta,
     save_kv_cartridge,
     stitch_kv_prefixes,
@@ -186,7 +188,7 @@ def pack_kv_cartridge(
     pack_mode: str = "self_study",
     max_prefill_tokens: int = 4096,
     store_source_text: bool = True,
-    max_source_chars: int = 8000,
+    max_source_chars: int = 32000,
 ) -> dict[str, Any]:
     """Pack source documents into a modular .kvcart + sidecar .meta.json.
 
@@ -205,6 +207,7 @@ def pack_kv_cartridge(
     corpus_text, _titles = _load_sources(sources)
     keywords = _extract_keywords(corpus_text, title)
     src_text = corpus_text[:max_source_chars] if store_source_text else ""
+    src_truncated = bool(store_source_text and len(corpus_text) > max_source_chars)
     quant_mode = "int4" if pack_mode == "prefill_int4" else "none"
 
     if model_id == "demo://kv-offline":
@@ -223,6 +226,8 @@ def pack_kv_cartridge(
             quant_mode=quant_mode,
             pack_mode=pack_mode,
             source_text=src_text,
+            source_text_truncated=src_truncated,
+            prefill_truncated=False,
         )
         saved = save_kv_cartridge(out_p, stub_kv, meta, quant_mode=quant_mode)
         return load_kv_cartridge_meta(saved).to_dict()
@@ -249,6 +254,8 @@ def pack_kv_cartridge(
 
     if pack_mode in ("prefill_bf16", "prefill_int4"):
         t0 = time.perf_counter()
+        raw_ids = tok(corpus_text, add_special_tokens=False)["input_ids"]
+        prefill_truncated = len(raw_ids) > max_prefill_tokens
         enc = tok(corpus_text, return_tensors="pt", truncation=True, max_length=max_prefill_tokens, add_special_tokens=False)
         inp = enc["input_ids"].to(dev)
         with torch.no_grad():
@@ -271,6 +278,8 @@ def pack_kv_cartridge(
             quant_mode=quant_mode,
             pack_mode=pack_mode,
             source_text=src_text,
+            source_text_truncated=src_truncated,
+            prefill_truncated=prefill_truncated,
         )
         saved = save_kv_cartridge(out_p, kv_layers, meta, quant_mode=quant_mode)
         res = load_kv_cartridge_meta(saved).to_dict()
@@ -478,15 +487,36 @@ class KVRuntimeManager:
         return out
 
     def swap_kv(self, new_path: str | Path, *, old_id: str | None = None) -> dict[str, Any]:
-        """Atomically evict resident KV state(s) and register/mount a replacement .kvcart."""
+        """Stage and validate replacement .kvcart before mutating prior catalog or resident state."""
+        resolved = Path(new_path).expanduser().resolve()
+        new_meta = load_kv_cartridge_meta(resolved)
+        # Validate payload loads cleanly (and fits budget) before touching existing state.
+        staged_payload, _ = load_kv_cartridge(resolved, device=self.budget.device, dequantize=False)
+        staged_nbytes = _kv_nbytes(staged_payload)
+        if self.budget.strict_budget and staged_nbytes > self.budget.max_resident_bytes:
+            raise MemoryError(
+                f"Replacement cartridge {new_meta.cartridge_id!r} ({staged_nbytes / (1024 * 1024):.2f} MiB) "
+                f"exceeds max_resident_mb={self.budget.max_resident_bytes / (1024 * 1024):.2f} MiB."
+            )
         if old_id and old_id in self._paths:
             self.unplug(old_id)
         else:
-            self.budget.evict_all()
-        meta_dict = self.register_kv(new_path)
-        self.budget.fetch([meta_dict["cartridge_id"]])
+            # Clear both resident caches and stale catalog entries so old docs cannot remain routable.
+            self.unplug_all()
+        self._paths[new_meta.cartridge_id] = resolved
+        self.budget._catalog[new_meta.cartridge_id] = (resolved, new_meta)
+        self.budget._evict_for(staged_nbytes, protected={new_meta.cartridge_id})
+        if self.budget.strict_budget and self.budget._resident_bytes + staged_nbytes > self.budget.max_resident_bytes:
+            raise MemoryError(
+                f"Protected working set ({(self.budget._resident_bytes + staged_nbytes) / (1024 * 1024):.2f} MiB) "
+                f"exceeds max_resident_mb={self.budget.max_resident_bytes / (1024 * 1024):.2f} MiB."
+            )
+        self.budget._resident[new_meta.cartridge_id] = (staged_payload, staged_nbytes)
+        self.budget._resident.move_to_end(new_meta.cartridge_id)
+        self.budget._resident_bytes += staged_nbytes
+        self.budget.misses += 1
         self.swap_count += 1
-        return {"mounted": meta_dict, "swap_count": self.swap_count, "budget": self.budget.stats()}
+        return {"mounted": new_meta.to_dict(), "swap_count": self.swap_count, "budget": self.budget.stats()}
 
     def unplug(self, cartridge_id: str) -> dict[str, Any]:
         self._paths.pop(cartridge_id, None)
@@ -546,6 +576,7 @@ def query_kv_cartridge(
       - Optional Selective Joint Re-Prefill + Precedence Probe gating when
         verify_policy_conflict=True and >=2 shards with stored source_text are mounted.
     """
+    t_req0 = time.perf_counter()
     decision = manager.route_query(query, top_k=top_k)
     route = decision["route"]
     cids = list(decision["cartridge_ids"])
@@ -561,14 +592,41 @@ def query_kv_cartridge(
             "mounted_ids": [],
             "fetch_ms": round(fetch_ms, 3),
             "ttft_ms": 0.0,
+            "total_request_ms": round((time.perf_counter() - t_req0) * 1000.0, 2),
             "router_latency_ms": decision["router_latency_ms"],
             "probe_sufficiency": None,
             "probe_precedence": None,
+            "probe_escalated": False,
             "used_joint_prefill": False,
             "joint_prefill_ms": 0.0,
             "quant_modes": quant_modes,
             "budget": manager.budget.stats(),
         }
+
+    # Fail closed if policy verification is requested on truncated plaintext sidecars.
+    if verify_policy_conflict and route == "MOUNT_KV_SHARDS" and len(cids) >= 2:
+        truncated_cids = [
+            cid for cid in cids
+            if cid in manager.budget.catalog and getattr(manager.budget.catalog[cid], "source_text_truncated", False)
+        ]
+        if truncated_cids:
+            names = ", ".join(truncated_cids)
+            return {
+                "answer": f"CONFLICT: incomplete source sidecar ({names}); full document re-read required.",
+                "route": route,
+                "mounted_ids": cids,
+                "fetch_ms": round(fetch_ms, 3),
+                "ttft_ms": 0.0,
+                "total_request_ms": round((time.perf_counter() - t_req0) * 1000.0, 2),
+                "router_latency_ms": decision["router_latency_ms"],
+                "probe_sufficiency": None,
+                "probe_precedence": None,
+                "probe_escalated": True,
+                "used_joint_prefill": False,
+                "joint_prefill_ms": 0.0,
+                "quant_modes": quant_modes,
+                "budget": manager.budget.stats(),
+            }
 
     if model_id == "demo://kv-offline":
         if route == "BYPASS_REASONING":
@@ -582,9 +640,11 @@ def query_kv_cartridge(
             "mounted_ids": cids,
             "fetch_ms": round(fetch_ms, 3),
             "ttft_ms": 0.5,
+            "total_request_ms": round((time.perf_counter() - t_req0) * 1000.0, 2),
             "router_latency_ms": decision["router_latency_ms"],
             "probe_sufficiency": None,
             "probe_precedence": None,
+            "probe_escalated": False,
             "used_joint_prefill": False,
             "joint_prefill_ms": 0.0,
             "quant_modes": quant_modes,
@@ -656,15 +716,24 @@ def query_kv_cartridge(
             joint_prefill_ms = (time.perf_counter() - t0) * 1000.0
             ttft_ms = joint_prefill_ms
             if probe_prec_res is not None and probe_prec_res["decision"]:
+                shard_labels = [
+                    {"cartridge_id": cid, "title": manager.budget.catalog[cid].title}
+                    if cid in manager.budget.catalog
+                    else {"cartridge_id": cid, "title": cid}
+                    for cid in cids
+                ]
                 return {
                     "answer": CONFLICT_OVERRIDE_TEXT,
                     "route": route,
                     "mounted_ids": cids,
+                    "escalated_shards": shard_labels,
                     "fetch_ms": round(fetch_ms, 3),
                     "ttft_ms": round(ttft_ms, 2),
+                    "total_request_ms": round((time.perf_counter() - t_req0) * 1000.0, 2),
                     "router_latency_ms": decision["router_latency_ms"],
                     "probe_sufficiency": None,
                     "probe_precedence": probe_prec_res,
+                    "probe_escalated": True,
                     "used_joint_prefill": True,
                     "joint_prefill_ms": round(joint_prefill_ms, 2),
                     "quant_modes": quant_modes,
@@ -714,9 +783,11 @@ def query_kv_cartridge(
                     "mounted_ids": cids,
                     "fetch_ms": round(fetch_ms, 3),
                     "ttft_ms": round(ttft_ms, 2),
+                    "total_request_ms": round((time.perf_counter() - t_req0) * 1000.0, 2),
                     "router_latency_ms": decision["router_latency_ms"],
                     "probe_sufficiency": probe_suff_res,
                     "probe_precedence": None,
+                    "probe_escalated": True,
                     "used_joint_prefill": False,
                     "joint_prefill_ms": 0.0,
                     "quant_modes": quant_modes,
@@ -750,9 +821,11 @@ def query_kv_cartridge(
         "mounted_ids": cids,
         "fetch_ms": round(fetch_ms, 3),
         "ttft_ms": round(ttft_ms, 2),
+        "total_request_ms": round((time.perf_counter() - t_req0) * 1000.0, 2),
         "router_latency_ms": decision["router_latency_ms"],
         "probe_sufficiency": probe_suff_res,
         "probe_precedence": probe_prec_res,
+        "probe_escalated": False,
         "used_joint_prefill": used_joint,
         "joint_prefill_ms": round(joint_prefill_ms, 2),
         "quant_modes": quant_modes,

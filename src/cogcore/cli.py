@@ -207,9 +207,21 @@ def _cmd_kv_pack(args: argparse.Namespace) -> int:
     return 0
 
 
+def _resolve_cache_device(device_arg: str) -> str:
+    if device_arg == "cuda":
+        return "cuda"
+    if device_arg == "auto":
+        try:
+            import torch
+            return "cuda" if torch.cuda.is_available() else "cpu"
+        except Exception:
+            return "cpu"
+    return "cpu"
+
+
 def _cmd_kv_query(args: argparse.Namespace) -> int:
     _load_meta, KVRuntimeManager, _pack_kv, query_kv_cartridge = _import_kv_helpers()
-    mgr = KVRuntimeManager(max_resident_mb=args.max_resident_mb, device="cpu")
+    mgr = KVRuntimeManager(max_resident_mb=args.max_resident_mb, device=_resolve_cache_device(args.device))
     target = Path(args.kvcart).expanduser()
     if target.is_dir():
         mgr.register_dir(target)
@@ -238,7 +250,7 @@ def _cmd_mcp(args: argparse.Namespace) -> int:
             mgr.mount(args.cartridge)
         if args.kv_cartridge:
             _load_meta, KVRuntimeManager, _pack_kv, _query_kv = _import_kv_helpers()
-            kv_mgr = KVRuntimeManager(max_resident_mb=args.max_resident_mb, device="cpu")
+            kv_mgr = KVRuntimeManager(max_resident_mb=args.max_resident_mb, device=_resolve_cache_device(getattr(args, "device", "auto")))
             kp = Path(args.kv_cartridge).expanduser()
             if kp.is_dir():
                 kv_mgr.register_dir(kp)

@@ -35,11 +35,11 @@ All technical documentation, visual figures, and model cards for **Cognitive Cor
 ## Model Cards (`docs/hf_cards/`, `9` Dedicated Cards)
 
 ### `Cognitive Core v2.0` (Modular `INT4` `.kvcart` & Selective Joint Re-Prefill)
-- [`cogcore_2.0_3.5b_qwen3.md`](hf_cards/cogcore_2.0_3.5b_qwen3.md) — Flagship `.kvcart INT4` Core (`3.46B`, `3.88×` KV, `75%` LRU hit rate, `99.5%` no-ctx abstain, bundled `2.09 GiB` `Q4_K_M` GGUF + `L32/L25` probes, Apache-2.0)
+- [`cogcore_2.0_3.5b_qwen3.md`](hf_cards/cogcore_2.0_3.5b_qwen3.md) — Flagship `.kvcart INT4` Core (`3.60B`, `-10.56%` params, `3.88×` KV, `75%` LRU hit rate, `99.5%` no-ctx abstain, bundled `2.09 GiB` `Q4_K_M` GGUF + `L32/L25` probes, Apache-2.0)
 
 ### `Cognitive Core v1.2` (Code-Protected Frontier + `<1 ms` Linear Probes)
 - [`cogcore_1.2_7.9b_qwen35.md`](hf_cards/cogcore_1.2_7.9b_qwen35.md) — Flagship Server Core (`7.95B`, `MATH-500 74.0%` tied w/ dense, `+7.5 pp` `ConFiQA`, bundled `.npz` probes, Apache-2.0)
-- [`cogcore_1.2_3.5b_qwen3.md`](hf_cards/cogcore_1.2_3.5b_qwen3.md) — Flagship Laptop Core (`3.46B`, `GSM8K 83.8%`, `MBPP 56.8%`, bundled `2.08 GiB` `Q4_K_M` GGUF + `.npz` probes, Apache-2.0)
+- [`cogcore_1.2_3.5b_qwen3.md`](hf_cards/cogcore_1.2_3.5b_qwen3.md) — Flagship Laptop Core (`3.60B`, `-10.56%` params, `GSM8K 83.8%`, `MBPP 56.8%`, bundled `2.08 GiB` `Q4_K_M` GGUF + `.npz` probes, Apache-2.0)
 
 ### `Cognitive Core v1.1` (Clean-Room Equal-Budget)
 - [`cogcore_1.1_7.9b_qwen35.md`](hf_cards/cogcore_1.1_7.9b_qwen35.md) — Clean-Room Server Core (`7.95B`, `80.1%` `CONFLICT:`, `83.3%` `SciFact`, Apache-2.0)
