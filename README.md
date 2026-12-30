@@ -303,7 +303,7 @@ python benchmarks/eval_v1_2_benchmark.py --task policy_precedence --model cogcor
 
 - [x] **`v1.0.0`:** Initial public release (`4` Apache-2.0 models, `2.01 GiB` GGUF, pure-Python CLI/proxy/MCP runtime, unseen BF16 `ConFiQA`/`RAGTruth`, 10-page PDF report).
 - [x] **`v1.1.0`:** Clean-room equal-budget isolation (`3`-seed `4B` + `2`-seed `9B`), `AdaCAD` / `KAPE` / `ParamMute` baselines, paired-control contradiction detection (`80.1%` at `7.9B`), and 21-page Technical Report PDF.
-- [x] **`v1.2.0`:** 3-family proof vs. `Martra 2025`, code-protected 3-seed frontier (`MATH-500` gap closed at `7.9B`), `<1 ms` portable linear probes, zero-cue implicit-authority stress test, open [`benchmarks/`](benchmarks/README.md) bundle, and 9-page Technical Report PDF.
+- [x] **`v1.2.0`:** 3-family proof vs. `Martra 2025`, code-protected 3-seed frontier (`MATH-500` gap closed at `7.9B`), `<1 ms` portable linear probes, zero-cue implicit-authority stress test, open [`benchmarks/`](benchmarks/README.md) bundle, and 18-page Technical Report PDF.
 - [x] **`v2.0.0`:** Modular `INT4` `.kvcart` runtime (`3.88×`, `75%` LRU hit rate), Selective Joint Re-Prefill (`100%` gated conflict across 4 backbone families), `Qwen3-14B → 12.6B` scale proof, post-heal `Auto-α` (`ρ=-1.000`), `CogCore-2.0-3.5B-Qwen3` (`2.09 GiB` GGUF), and 20-page Technical Report PDF.
 - [ ] **`v2.x` Horizon:** Fused Triton/CUDA `INT4` KV dequant kernel (`12K+`), native `vLLM`/`LMCache` prefix-KV serving, pruned `CogCore-2.0-7.9B` GDN release, and pruned `Llama`/`SmolLM3` `v2.0` checkpoints.
 

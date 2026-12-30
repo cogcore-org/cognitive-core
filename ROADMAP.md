@@ -26,7 +26,7 @@
 | :--- | :--- |
 | **`2` Code-Protected Flagship Cores** | `CogCore-1.2-7.9B-Qwen3.5` (ties Dense `9B` on `MATH-500` at `74.0%`, `+7.5 pp` `ConFiQA`, `82.2%` `SciFact` / `100%` `FAE`, `2.3×` faster p95) and `CogCore-1.2-3.5B-Qwen3` (`72.6%` `S_swap`, `4.0%` false refusal, `83.8%` `GSM8K`, `56.8%` `MBPP`, bundled `2.08 GiB` `Q4_K_M` GGUF). |
 | **3-Family Proof vs. `Martra 2025`** | Replicated across `Qwen3/3.5`, `Llama-3.2-3B-Instruct`, and `SmolLM3-3B` (3:1 NoPE), preserving math where generic width pruning drops `GSM8K` by `−22` to `−31.5 pp`. |
-| **`<1 ms` Portable Linear Probes & Benchmarks** | Bundled `29–46 KB` `.npz` sufficiency & precedence probes (`cogcore.runtime.probes`), zero-cue implicit-authority stress test (`0.802–0.886` zero-shot AUROC; `0.979–1.000` implicit-trained), open Apache-2.0 [`benchmarks/`](benchmarks/README.md) bundle, and 9-page NeurIPS-style Technical Report PDF. |
+| **`<1 ms` Portable Linear Probes & Benchmarks** | Bundled `29–46 KB` `.npz` sufficiency & precedence probes (`cogcore.runtime.probes`), zero-cue implicit-authority stress test (`0.802–0.886` zero-shot AUROC; `0.979–1.000` implicit-trained), open Apache-2.0 [`benchmarks/`](benchmarks/README.md) bundle, and 18-page NeurIPS-style Technical Report PDF. |
 
 ## Shipped: `v1.1.0` (December 2026)
 
