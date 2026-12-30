@@ -48,6 +48,9 @@ class ModularKVCartridgeMeta:
     dtype: str
     size_bytes: int = 0
     keywords: list[str] = field(default_factory=list)
+    quant_mode: str = "none"
+    pack_mode: str = "self_study"
+    source_text: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -65,7 +68,75 @@ class ModularKVCartridgeMeta:
             dtype=str(data["dtype"]),
             size_bytes=int(data.get("size_bytes", 0)),
             keywords=list(data.get("keywords") or []),
+            quant_mode=str(data.get("quant_mode", "none")),
+            pack_mode=str(data.get("pack_mode", "self_study")),
+            source_text=str(data.get("source_text", "")),
         )
+
+
+_KV_INT4_FORMAT = "cogcore_kv_int4_v1"
+
+
+def is_packed_int4_kv(payload: Any) -> bool:
+    """Return True if payload is a nibble-packed INT4 KV cartridge dict."""
+    return isinstance(payload, dict) and payload.get("format") == _KV_INT4_FORMAT
+
+
+def _pack_tensor_int4(x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
+    if x.shape[-1] % 2 != 0:
+        raise ValueError(f"INT4 nibble packing requires even head_dim, got {x.shape[-1]}.")
+    xf = x.detach().cpu().float()
+    scale = xf.abs().amax(dim=-1, keepdim=True).clamp_min(1e-8) / 7.0
+    q = torch.round(xf / scale).clamp(-7.0, 7.0).to(torch.int8) + 7
+    packed = (q[..., 0::2].to(torch.uint8) << 4) | q[..., 1::2].to(torch.uint8)
+    return packed.contiguous(), scale.to(torch.float16).contiguous()
+
+
+def _unpack_tensor_int4(
+    packed: torch.Tensor,
+    scale: torch.Tensor,
+    *,
+    dtype: torch.dtype,
+    device: str | torch.device,
+) -> torch.Tensor:
+    dev = torch.device(device)
+    pk = packed if packed.device == dev else packed.to(device=dev, non_blocking=True)
+    sc = scale.to(device=dev, dtype=dtype, non_blocking=True)
+    out = torch.empty((*pk.shape[:-1], pk.shape[-1] * 2), dtype=dtype, device=dev)
+    out[..., 0::2] = (pk >> 4).to(dtype=dtype)
+    out[..., 1::2] = (pk & 0x0F).to(dtype=dtype)
+    out.sub_(7.0).mul_(sc)
+    return out
+
+
+def quantize_kv_int4(
+    kv_layers: Sequence[tuple[torch.Tensor, torch.Tensor]],
+) -> dict[str, Any]:
+    """Symmetric per-head-token nibble-packed INT4 quantization for KV caches."""
+    packed_layers = []
+    for k, v in kv_layers:
+        kp, ks = _pack_tensor_int4(k)
+        vp, vs = _pack_tensor_int4(v)
+        packed_layers.append((kp, ks, vp, vs))
+    return {"format": _KV_INT4_FORMAT, "layers": packed_layers}
+
+
+def dequantize_kv_int4(
+    payload: dict[str, Any],
+    *,
+    dtype: torch.dtype = torch.bfloat16,
+    device: str | torch.device = "cpu",
+) -> list[tuple[torch.Tensor, torch.Tensor]]:
+    """Dequantize a nibble-packed INT4 KV dict back to per-layer (K, V) tensors."""
+    if not is_packed_int4_kv(payload):
+        raise ValueError("Payload is not a valid cogcore_kv_int4_v1 dict.")
+    return [
+        (
+            _unpack_tensor_int4(kp, ks, dtype=dtype, device=device),
+            _unpack_tensor_int4(vp, vs, dtype=dtype, device=device),
+        )
+        for kp, ks, vp, vs in payload["layers"]
+    ]
 
 
 def _sidecar_path(path: Path) -> Path:
@@ -76,11 +147,19 @@ def save_kv_cartridge(
     path: Path | str,
     kv_layers: Sequence[tuple[torch.Tensor, torch.Tensor]],
     meta: ModularKVCartridgeMeta,
+    *,
+    quant_mode: str | None = None,
 ) -> Path:
-    """Persist per-layer (K, V) tensors and sidecar JSON metadata."""
+    """Persist per-layer (K, V) tensors (raw or nibble-packed INT4) and sidecar JSON metadata."""
     out = Path(path).expanduser()
     out.parent.mkdir(parents=True, exist_ok=True)
-    payload = [(k.detach().cpu().contiguous(), v.detach().cpu().contiguous()) for k, v in kv_layers]
+    effective_quant = (quant_mode if quant_mode is not None else meta.quant_mode) or "none"
+    if effective_quant not in ("none", "int4"):
+        raise ValueError(f"Unsupported quant_mode: {effective_quant}")
+    if effective_quant == "int4":
+        payload: Any = quantize_kv_int4(kv_layers)
+    else:
+        payload = [(k.detach().cpu().contiguous(), v.detach().cpu().contiguous()) for k, v in kv_layers]
     torch.save(payload, out)
     size_bytes = out.stat().st_size
     updated = ModularKVCartridgeMeta(
@@ -88,12 +167,15 @@ def save_kv_cartridge(
         domain=meta.domain,
         title=meta.title,
         n_tokens=meta.n_tokens,
-        n_layers=len(payload),
+        n_layers=len(kv_layers),
         n_kv_heads=meta.n_kv_heads,
         head_dim=meta.head_dim,
         dtype=meta.dtype,
         size_bytes=size_bytes,
         keywords=list(meta.keywords),
+        quant_mode=effective_quant,
+        pack_mode=meta.pack_mode,
+        source_text=meta.source_text,
     )
     _sidecar_path(out).write_text(json.dumps(updated.to_dict(), indent=2), encoding="utf-8")
     return out
@@ -111,17 +193,43 @@ def load_kv_cartridge(
     path: Path | str,
     *,
     device: str | torch.device = "cpu",
-) -> tuple[list[tuple[torch.Tensor, torch.Tensor]], ModularKVCartridgeMeta]:
-    """Load per-layer (K, V) tensors onto target device alongside metadata."""
+    dequantize: bool = True,
+    dtype: torch.dtype | None = None,
+) -> tuple[Any, ModularKVCartridgeMeta]:
+    """Load per-layer (K, V) tensors (optionally keeping INT4 packed) alongside metadata."""
     p = Path(path).expanduser()
     meta = load_kv_cartridge_meta(p)
-    raw = torch.load(p, map_location=device, weights_only=True)
+    raw = torch.load(p, map_location="cpu" if (not dequantize) else device, weights_only=True)
+    if is_packed_int4_kv(raw):
+        if not dequantize:
+            if str(device) != "cpu":
+                return {
+                    "format": _KV_INT4_FORMAT,
+                    "layers": [
+                        (kp.to(device), ks.to(device), vp.to(device), vs.to(device))
+                        for kp, ks, vp, vs in raw["layers"]
+                    ],
+                }, meta
+            return raw, meta
+        target_dtype = dtype
+        if target_dtype is None:
+            dt_name = str(meta.dtype).replace("torch.", "")
+            target_dtype = getattr(torch, dt_name, torch.bfloat16)
+        return dequantize_kv_int4(raw, dtype=target_dtype, device=device), meta
     kv = [(k.to(device), v.to(device)) for k, v in raw]
     return kv, meta
 
 
-def _kv_nbytes(kv_layers: Sequence[tuple[torch.Tensor, torch.Tensor]]) -> int:
-    return sum(k.numel() * k.element_size() + v.numel() * v.element_size() for k, v in kv_layers)
+def _kv_nbytes(kv_payload: Any) -> int:
+    if is_packed_int4_kv(kv_payload):
+        return sum(
+            kp.numel() * kp.element_size()
+            + ks.numel() * ks.element_size()
+            + vp.numel() * vp.element_size()
+            + vs.numel() * vs.element_size()
+            for kp, ks, vp, vs in kv_payload["layers"]
+        )
+    return sum(k.numel() * k.element_size() + v.numel() * v.element_size() for k, v in kv_payload)
 
 
 class DiskPagedBudgetManager:
@@ -176,7 +284,7 @@ class DiskPagedBudgetManager:
                 out.append((cid, kv))
             else:
                 path, _meta = self._catalog[cid]
-                kv, _ = load_kv_cartridge(path, device=self.device)
+                kv, _ = load_kv_cartridge(path, device=self.device, dequantize=False)
                 nbytes = _kv_nbytes(kv)
                 self._evict_for(nbytes, protected=protected)
                 self._resident[cid] = (kv, nbytes)
@@ -220,6 +328,63 @@ def concatenate_kv_prefixes(
         vs = [kv[layer_idx][1] for kv in kv_list]
         out.append((torch.cat(ks, dim=-2), torch.cat(vs, dim=-2)))
     return out
+
+
+def _rotate_half(x: torch.Tensor) -> torch.Tensor:
+    d2 = x.shape[-1] // 2
+    return torch.cat((-x[..., d2:], x[..., :d2]), dim=-1)
+
+
+def rope_shift_keys(
+    k_list: Sequence[torch.Tensor],
+    delta: int,
+    rotary_emb: Any,
+    *,
+    no_rope_layers: Sequence[int] | None = None,
+) -> list[torch.Tensor]:
+    """Rotate RoPE-encoded key tensors by an exact relative position shift delta."""
+    if delta == 0 or not k_list:
+        return list(k_list)
+    skip = set(no_rope_layers or ())
+    seq_len = int(k_list[0].shape[-2])
+    dev = k_list[0].device
+    pos = torch.full((1, seq_len), int(delta), dtype=torch.long, device=dev)
+    cos, sin = rotary_emb(k_list[0][:, :1, :, :].float(), position_ids=pos)
+    if cos.ndim == 3:
+        cos = cos.unsqueeze(1)
+        sin = sin.unsqueeze(1)
+    cos_f, sin_f = cos.float(), sin.float()
+    out: list[torch.Tensor] = []
+    for li, k in enumerate(k_list):
+        if li in skip:
+            out.append(k)
+        else:
+            kf = k.float()
+            out.append(((kf * cos_f) + (_rotate_half(kf) * sin_f)).to(dtype=k.dtype))
+    return out
+
+
+def stitch_kv_prefixes(
+    kv_list: Sequence[Sequence[tuple[torch.Tensor, torch.Tensor]]],
+    *,
+    rotary_emb: Any | None = None,
+    no_rope_layers: Sequence[int] | None = None,
+) -> list[tuple[torch.Tensor, torch.Tensor]]:
+    """Stitch independent shard KV caches with exact RoPE-delta shift on shards >= 1."""
+    if not kv_list:
+        raise ValueError("kv_list must be non-empty")
+    if rotary_emb is None or len(kv_list) == 1:
+        return concatenate_kv_prefixes(kv_list)
+    shifted_shards: list[list[tuple[torch.Tensor, torch.Tensor]]] = []
+    offset = 0
+    for si, shard in enumerate(kv_list):
+        ks = [k for k, _v in shard]
+        vs = [v for _k, v in shard]
+        if si > 0:
+            ks = rope_shift_keys(ks, offset, rotary_emb, no_rope_layers=no_rope_layers)
+        shifted_shards.append(list(zip(ks, vs)))
+        offset += int(ks[0].shape[-2])
+    return concatenate_kv_prefixes(shifted_shards)
 
 
 class MixedVisibilityBatchSampler:

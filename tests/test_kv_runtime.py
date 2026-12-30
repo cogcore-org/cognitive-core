@@ -89,6 +89,15 @@ def test_cli_kv_info_pack_query(tmp_path: Path, capsys) -> None:
     res_m = json.loads(capsys.readouterr().out)
     assert res_m["route"] == "BYPASS_REASONING"
 
+    kv_i4 = tmp_path / "cli_policy_i4.kvcart"
+    assert cli_main(["kv-pack", str(p1), "-o", str(kv_i4), "--model", "demo://kv-offline", "--name", "CLI Policy INT4", "--tokens", "16", "--pack-mode", "prefill_int4"]) == 0
+    packed_i4 = json.loads(capsys.readouterr().out)
+    assert packed_i4["quant_mode"] == "int4" and packed_i4["pack_mode"] == "prefill_int4"
+
+    assert cli_main(["kv-query", str(kv_i4), "What is the breach notification window?", "--model", "demo://kv-offline", "--verify-policy-conflict"]) == 0
+    res_i4 = json.loads(capsys.readouterr().out)
+    assert res_i4["route"] == "MOUNT_KV_SHARDS" and res_i4["quant_modes"]
+
 
 def test_mcp_kv_tools_jsonrpc(tmp_path: Path) -> None:
     p1, p2 = _write_policies(tmp_path)
@@ -202,3 +211,226 @@ def test_kv_runtime_model_caching_and_unload(tmp_path: Path, monkeypatch) -> Non
     assert mgr.status()["cached_models"] == []
     query_kv_cartridge(mgr, "What is 2 + 2?", "fake/model-id", device="cpu", max_new_tokens=4)
     assert load_calls == {"tok": 2, "model": 2}
+
+
+def test_kv_int4_nibble_packing_compression_and_error(tmp_path: Path) -> None:
+    import torch
+
+    from cogcore.memory.cas_cartridges import (
+        DiskPagedBudgetManager,
+        ModularKVCartridgeMeta,
+        dequantize_kv_int4,
+        is_packed_int4_kv,
+        load_kv_cartridge,
+        quantize_kv_int4,
+        save_kv_cartridge,
+    )
+
+    torch.manual_seed(0)
+    kv_bf16 = [
+        (torch.randn(1, 4, 256, 128, dtype=torch.bfloat16), torch.randn(1, 4, 256, 128, dtype=torch.bfloat16))
+        for _ in range(4)
+    ]
+    meta_bf16 = ModularKVCartridgeMeta(
+        cartridge_id="bench_bf16", domain="test", title="Bench BF16",
+        n_tokens=256, n_layers=4, n_kv_heads=4, head_dim=128, dtype="torch.bfloat16", keywords=["bench"],
+    )
+    meta_i4 = ModularKVCartridgeMeta(
+        cartridge_id="bench_i4", domain="test", title="Bench INT4",
+        n_tokens=256, n_layers=4, n_kv_heads=4, head_dim=128, dtype="torch.bfloat16", keywords=["bench"],
+        quant_mode="int4", pack_mode="prefill_int4", source_text="Sample handbook text.",
+    )
+    p_bf = save_kv_cartridge(tmp_path / "bf16.kvcart", kv_bf16, meta_bf16, quant_mode="none")
+    p_i4 = save_kv_cartridge(tmp_path / "int4.kvcart", kv_bf16, meta_i4, quant_mode="int4")
+
+    ratio = p_bf.stat().st_size / p_i4.stat().st_size
+    assert ratio >= 3.4, f"Expected >=3.4x compression, got {ratio:.2f}x"
+
+    # Verify dequantization bound <= scale / 2 + 1e-3 (in float32 math)
+    packed = quantize_kv_int4(kv_bf16)
+    assert is_packed_int4_kv(packed)
+    deq = dequantize_kv_int4(packed, dtype=torch.float32, device="cpu")
+    for (k0, v0), (k1, v1) in zip(kv_bf16, deq):
+        for orig, rec in ((k0.float(), k1), (v0.float(), v1)):
+            scale = orig.abs().amax(dim=-1, keepdim=True).clamp_min(1e-8) / 7.0
+            err = (orig - rec).abs()
+            assert bool((err <= scale * 0.5 + 1e-3).all()), f"Max excess err: {float((err - scale * 0.5).max())}"
+
+    # Verify DiskPagedBudgetManager tracks compressed resident bytes when dequantize=False
+    raw_loaded, meta_loaded = load_kv_cartridge(p_i4, dequantize=False)
+    assert is_packed_int4_kv(raw_loaded)
+    assert meta_loaded.quant_mode == "int4"
+    assert meta_loaded.source_text == "Sample handbook text."
+    deq_loaded, _ = load_kv_cartridge(p_i4, dequantize=True, dtype=torch.bfloat16)
+    assert isinstance(deq_loaded, list) and deq_loaded[0][0].dtype == torch.bfloat16
+
+    mgr_bf = DiskPagedBudgetManager(max_resident_mb=32.0, device="cpu")
+    mgr_i4 = DiskPagedBudgetManager(max_resident_mb=32.0, device="cpu")
+    mgr_bf.register(p_bf)
+    mgr_i4.register(p_i4)
+    mgr_bf.fetch(["bench_bf16"])
+    mgr_i4.fetch(["bench_i4"])
+    assert mgr_bf.stats()["resident_mb"] / mgr_i4.stats()["resident_mb"] >= 3.4
+
+
+def test_rope_shift_identity_and_additivity() -> None:
+    import torch
+
+    from cogcore.memory.cas_cartridges import rope_shift_keys, stitch_kv_prefixes
+
+    class _FakeRotary(torch.nn.Module):
+        def __init__(self, dim: int = 8) -> None:
+            super().__init__()
+            inv = 1.0 / (10000.0 ** (torch.arange(0, dim, 2).float() / dim))
+            self.register_buffer("inv_freq", inv, persistent=False)
+
+        def forward(self, x: torch.Tensor, position_ids: torch.Tensor):
+            freqs = position_ids.float().unsqueeze(-1) * self.inv_freq.view(1, 1, -1)
+            emb = torch.cat((freqs, freqs), dim=-1)
+            return emb.cos(), emb.sin()
+
+    torch.manual_seed(7)
+    rot = _FakeRotary(dim=8)
+    ks = [torch.randn(1, 2, 5, 8, dtype=torch.float32) for _ in range(3)]
+
+    # Identity at delta=0
+    k_id = rope_shift_keys(ks, 0, rot)
+    for a, b in zip(ks, k_id):
+        assert torch.equal(a, b)
+
+    # Additivity: shift(shift(k, 4), 7) == shift(k, 11)
+    k_11_step = rope_shift_keys(rope_shift_keys(ks, 4, rot), 7, rot)
+    k_11_direct = rope_shift_keys(ks, 11, rot)
+    for a, b in zip(k_11_step, k_11_direct):
+        assert float((a - b).abs().max()) < 1e-4
+
+    # no_rope_layers skipping
+    k_skip = rope_shift_keys(ks, 9, rot, no_rope_layers=[1])
+    assert not torch.equal(k_skip[0], ks[0])
+    assert torch.equal(k_skip[1], ks[1])
+    assert not torch.equal(k_skip[2], ks[2])
+
+    # stitch_kv_prefixes shifts shard 1 by len(shard 0)
+    s0 = [(ks[0], ks[0].clone())]
+    s1 = [(ks[1], ks[1].clone())]
+    stitched = stitch_kv_prefixes([s0, s1], rotary_emb=rot)
+    assert stitched[0][0].shape[-2] == 10
+    assert torch.equal(stitched[0][0][:, :, :5, :], ks[0])
+    expected_s1 = rope_shift_keys([ks[1]], 5, rot)[0]
+    assert float((stitched[0][0][:, :, 5:, :] - expected_s1).abs().max()) < 1e-5
+
+
+def test_kv_runtime_probes_and_selective_joint_prefill(tmp_path: Path, monkeypatch) -> None:
+    import types
+
+    import numpy as np
+    import torch
+    import transformers
+
+    from cogcore.runtime.kv_runtime import CONFLICT_OVERRIDE_TEXT
+
+    p1, p2 = _write_policies(tmp_path)
+    kv1 = tmp_path / "p2025.kvcart"
+    kv2 = tmp_path / "p2026.kvcart"
+    pack_kv_cartridge([p1], kv1, model_id="demo://kv-offline", name="Policy 2025", domain="security", kv_tokens=8, pack_mode="prefill_int4")
+    pack_kv_cartridge([p2], kv2, model_id="demo://kv-offline", name="Policy 2026", domain="security", kv_tokens=8, pack_mode="prefill_int4")
+
+    # Save two tiny 1-layer synthetic probes:
+    # - suff_high always triggers abstention (prob ~ 1.0)
+    # - prec_high triggers CONFLICT override; prec_low passes through to model generation
+    def _save_probe(name: str, bias: float, key: str = "threshold_fa5") -> Path:
+        out = tmp_path / name
+        np.savez_compressed(
+            out,
+            mu=np.zeros(4, dtype=np.float32),
+            sd=np.ones(4, dtype=np.float32),
+            w=np.zeros(4, dtype=np.float32),
+            b=np.asarray([bias], dtype=np.float32),
+            layer_index=np.asarray([1], dtype=np.int32),
+            **{key: np.asarray([0.5], dtype=np.float32)},
+        )
+        return out
+
+    suff_high = _save_probe("suff_high.npz", +10.0, key="threshold_fa5")
+    prec_high = _save_probe("prec_high.npz", +10.0, key="threshold")
+    prec_low = _save_probe("prec_low.npz", -10.0, key="threshold")
+
+    class _FakeTok:
+        pad_token = None
+        eos_token = "</s>"
+        eos_token_id = 2
+
+        def __call__(self, text: str, return_tensors: str = "pt", add_special_tokens: bool = False):
+            return {"input_ids": torch.tensor([[1, 3, 4]], dtype=torch.long)}
+
+        def decode(self, ids, skip_special_tokens: bool = True) -> str:
+            return "24 hours"
+
+    class _FakeLayer(torch.nn.Module):
+        def forward(self, x: torch.Tensor) -> torch.Tensor:
+            return x
+
+    class _FakeRotary(torch.nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.register_buffer("inv_freq", torch.ones(4, dtype=torch.float32), persistent=False)
+
+        def forward(self, x: torch.Tensor, position_ids: torch.Tensor):
+            f = position_ids.float().unsqueeze(-1) * self.inv_freq.view(1, 1, -1)
+            e = torch.cat((f, f), dim=-1)
+            return e.cos(), e.sin()
+
+    class _FakeBackbone(torch.nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.layers = torch.nn.ModuleList([_FakeLayer()])
+            self.rotary_emb = _FakeRotary()
+
+    class _FakeModel(torch.nn.Module):
+        def __init__(self) -> None:
+            super().__init__()
+            self.model = _FakeBackbone()
+            self.p = torch.nn.Parameter(torch.zeros(1, dtype=torch.float32))
+
+        def forward(self, input_ids=None, past_key_values=None, attention_mask=None, position_ids=None, use_cache=True):
+            h = torch.ones((1, input_ids.shape[1], 4), dtype=torch.float32)
+            _ = self.model.layers[0](h)
+            logits = torch.full((1, input_ids.shape[1], 8), -10.0, dtype=torch.float32)
+            logits[:, -1, 5] = 10.0 if input_ids.shape[1] > 1 else -10.0
+            logits[:, -1, 2] = 10.0 if input_ids.shape[1] == 1 else -10.0
+            return types.SimpleNamespace(logits=logits, past_key_values=past_key_values)
+
+    monkeypatch.setattr(transformers.AutoTokenizer, "from_pretrained", staticmethod(lambda _mid: _FakeTok()))
+    monkeypatch.setattr(transformers.AutoModelForCausalLM, "from_pretrained", staticmethod(lambda _mid, **kw: _FakeModel()))
+
+    mgr = KVRuntimeManager(max_resident_mb=4.0, device="cpu")
+    mgr.register_kv(kv1)
+    mgr.register_kv(kv2)
+
+    # (a) Stitched sufficiency probe overrides to ABSTAIN_TEXT (and loads threshold_fa5 key!)
+    rs = query_kv_cartridge(
+        mgr, "What is the security breach notification window?", "fake/probe-model",
+        device="cpu", top_k=2, sufficiency_probe_path=suff_high,
+    )
+    assert rs["answer"] == ABSTAIN_TEXT
+    assert rs["probe_sufficiency"] is not None and rs["probe_sufficiency"]["decision"] is True
+    assert rs["used_joint_prefill"] is False
+    assert all(v == "int4" for v in rs["quant_modes"].values())
+
+    # (b) Selective Joint Re-Prefill + precedence probe firing -> CONFLICT_OVERRIDE_TEXT
+    rp_hi = query_kv_cartridge(
+        mgr, "What is the security breach notification window?", "fake/probe-model",
+        device="cpu", top_k=2, verify_policy_conflict=True, precedence_probe_path=prec_high,
+    )
+    assert rp_hi["used_joint_prefill"] is True
+    assert rp_hi["answer"] == CONFLICT_OVERRIDE_TEXT
+    assert rp_hi["probe_precedence"] is not None and rp_hi["probe_precedence"]["decision"] is True
+
+    # (c) Selective Joint Re-Prefill + precedence probe silent -> normal decoded answer
+    rp_lo = query_kv_cartridge(
+        mgr, "What is the security breach notification window?", "fake/probe-model",
+        device="cpu", top_k=2, verify_policy_conflict=True, precedence_probe_path=prec_low,
+    )
+    assert rp_lo["used_joint_prefill"] is True
+    assert rp_lo["answer"] == "24 hours"
+    assert rp_lo["probe_precedence"] is not None and rp_lo["probe_precedence"]["decision"] is False

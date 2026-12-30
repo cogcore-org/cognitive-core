@@ -200,6 +200,8 @@ def _cmd_kv_pack(args: argparse.Namespace) -> int:
         lr=args.lr,
         device=args.device,
         qa_pairs=qa_pairs,
+        pack_mode=args.pack_mode,
+        max_prefill_tokens=args.max_prefill_tokens,
     )
     print(json.dumps(info, indent=2))
     return 0
@@ -220,6 +222,9 @@ def _cmd_kv_query(args: argparse.Namespace) -> int:
         max_new_tokens=args.max_new_tokens,
         device=args.device,
         top_k=args.top_k,
+        sufficiency_probe_path=args.sufficiency_probe or None,
+        precedence_probe_path=args.precedence_probe or None,
+        verify_policy_conflict=bool(args.verify_policy_conflict),
     )
     print(json.dumps(res, indent=2))
     return 0
@@ -316,6 +321,8 @@ def build_parser() -> argparse.ArgumentParser:
     p_kvp.add_argument("--lr", type=float, default=1.5e-2)
     p_kvp.add_argument("--device", default="auto")
     p_kvp.add_argument("--qa-json", default="", help="Optional JSON list of {question, answer} pairs.")
+    p_kvp.add_argument("--pack-mode", choices=("self_study", "prefill_bf16", "prefill_int4"), default="self_study")
+    p_kvp.add_argument("--max-prefill-tokens", type=int, default=4096)
     p_kvp.set_defaults(func=_cmd_kv_pack)
 
     p_kvq = sub.add_parser("kv-query", help="Route & query registered .kvcart shard(s) under a strict memory cap.")
@@ -326,6 +333,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_kvq.add_argument("--top-k", type=int, default=1)
     p_kvq.add_argument("--max-new-tokens", type=int, default=64)
     p_kvq.add_argument("--device", default="auto")
+    p_kvq.add_argument("--verify-policy-conflict", action="store_true")
+    p_kvq.add_argument("--sufficiency-probe", default="")
+    p_kvq.add_argument("--precedence-probe", default="")
     p_kvq.set_defaults(func=_cmd_kv_query)
 
     p_demo = sub.add_parser("demo", help="Launch interactive Hot-Swap Web Playground (versioned policy or multi-client legal).")

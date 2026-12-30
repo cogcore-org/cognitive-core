@@ -3,14 +3,22 @@
 > **North Star:** Build a compact, honest, and swappable AI **reasoning engine** that decouples static factual memorization from core reasoning — offloading mutable facts into external cartridges while maintaining strict context faithfulness and epistemic honesty.
 
 - **Website:** [cogcore-org.github.io](https://cogcore-org.github.io)
-- **Model Zoo (`8` Apache-2.0 Models):** [huggingface.co/cogcore](https://huggingface.co/cogcore)
-- **Technical Report (`v1.2` PDF):** [Cognitive Core v1.2 Technical Report (PDF)](docs/Cognitive_Core_v1.2_Technical_Report.pdf)
+- **Model Zoo (`9` Apache-2.0 Models):** [huggingface.co/cogcore](https://huggingface.co/cogcore)
+- **Technical Report (`v2.0` PDF):** [Cognitive Core v2.0 Technical Report (8p PDF)](docs/Cognitive_Core_v2.0_Technical_Report.pdf)
 
 <p align="center">
   <img src="docs/figures/cogcore_roadmap.png" width="100%" alt="Cognitive Core Research and Release Roadmap (v1.0 to v2.x)" />
 </p>
 
 ---
+
+## Shipped: `v2.0.0` (December 2026)
+
+| Deliverable | Summary |
+| :--- | :--- |
+| **`CogCore-2.0-3.5B-Qwen3`** | `3.46B` (`-13.5%` params), bundled `2.09 GiB` `Q4_K_M` GGUF + `L32`/`L25` `.npz` probes, `-27.0 pp` closed-book trivia (`60.0%` vs `87.0%`), `99.5%` no-context abstention, `ConFiQA-300` `.kvcart INT4` parity (`68.7%` vs `67.7%`, `p=0.678`). |
+| **Modular `INT4` `.kvcart` Runtime** | `3.88×` smaller shards (`581.9 → 150.0 MB` at `4K`), `0.0% → 75.0%` LRU hit rate (`480 MB`, `0` evictions), `7.97–11.43×` TTFT (`4K–8K`, `100%` acc), zero-FP32 in-place unpack, RoPE-delta & NoPE-aware stitching. |
+| **Selective Joint Re-Prefill & `10B+` Validation** | Causal proof isolating independent-shard encoding (`0.090/0.468` vs `1.000/0.991`), `100%` gated conflict accuracy across 4 backbones, `Qwen3-14B → 12.6B` (`+14.0 pp` `S_swap`, tied `85%` `GSM8K`), post-heal `Auto-α` (`ρ=-1.000`), and 8-page Technical Report PDF. |
 
 ## Shipped: `v1.2.0` (December 2026)
 
@@ -33,9 +41,10 @@
 
 ---
 
-## Active & Next Milestones (`>10B` Scale & `CogCore-2.x`)
+## Active & Next Milestones (`v2.x` Horizon)
 
-- [ ] **`>10B` Scale Validation (`Qwen3-14B`):** Test whether the `7.9B` zero-math-tax compaction sweet spot holds above `10B` (`Dense 14B` vs. compacted `12.6B`).
-- [ ] **Post-Heal Adaptive `α` Calibration:** Replace failed pre-heal auto-`α` with post-heal calibration targeting the `CB ≈ 50–58%` band automatically.
-- [ ] **Production Prefix-KV Serving for `.kvcart`:** Integrate disk-paged modular KV shards directly into `vLLM` / `LMCache` or `llama.cpp` prompt-cache APIs.
-- [ ] **Native Core↔Memory Architecture (`CogCore-2.0`):** Explore conditional-memory / cross-attention adapters trained jointly with swappable external memory stores.
+- [x] **`>10B` Scale Validation (`Qwen3-14B → 12.6B`):** Confirmed `+14.0 pp` `S_swap`, `-26.0 pp` false refusal, tied `85.0%` `GSM8K`, and `0.0%` `ConFiQA` override at `α=0.35`.
+- [x] **Post-Heal Adaptive `α` Calibration:** Confirmed monotonic `Spearman = -1.000` correlation on `Llama-3.2-3B-Instruct`.
+- [ ] **Fused Triton/CUDA `INT4` KV Kernel:** Eliminate the `12K+` PyTorch unpack latency inflection (`229.9 ms` vs `154.8 ms` `BF16`).
+- [ ] **Native `vLLM` / `LMCache` Prefix-KV Serving:** Expose modular `.kvcart` shards directly inside production serving engines.
+- [ ] **Expanded `v2.0` Model Family:** Release pruned `CogCore-2.0-7.9B` hybrid GDN checkpoint (`L21` probes) and pruned `Llama`/`SmolLM3` cores.

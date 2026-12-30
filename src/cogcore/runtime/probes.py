@@ -73,10 +73,10 @@ class LinearProbeArtifact:
         if not p.is_file():
             raise FileNotFoundError(f"Probe artifact not found: {p}")
         with np.load(p, allow_pickle=False) as data:
-            mu = np.asarray(data["mu"], dtype=np.float64)
-            sd = np.asarray(data["sd"], dtype=np.float64)
+            mu = np.asarray(data["mu"], dtype=np.float64).reshape(-1)
+            sd = np.asarray(data["sd"], dtype=np.float64).reshape(-1)
             sd = np.where(np.abs(sd) < 1e-8, 1.0, sd)
-            w = np.asarray(data["w"], dtype=np.float64)
+            w = np.asarray(data["w"], dtype=np.float64).reshape(-1)
             b = float(np.asarray(data["b"]).reshape(-1)[0])
             layer_index = int(np.asarray(data["layer_index"]).reshape(-1)[0])
             c_val = float(np.asarray(data["C"]).reshape(-1)[0]) if "C" in data else 0.001
@@ -93,6 +93,9 @@ class LinearProbeArtifact:
             if "threshold" in data:
                 default_threshold = float(np.asarray(data["threshold"]).reshape(-1)[0])
             elif tau_fa5 is not None:
+                default_threshold = tau_fa5
+            elif "threshold_fa5" in data:
+                tau_fa5 = float(np.asarray(data["threshold_fa5"]).reshape(-1)[0])
                 default_threshold = tau_fa5
             else:
                 default_threshold = 0.5

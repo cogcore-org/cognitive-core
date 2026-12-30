@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate and optionally upload Cognitive Core v1.2, v1.1 & v1.0 checkpoints, cards, GGUFs & probes to HuggingFace Hub.
+"""Validate and optionally upload Cognitive Core v2.0, v1.2, v1.1 & v1.0 checkpoints, cards, GGUFs & probes to HuggingFace Hub.
 
 Safe by default: runs offline validation in --dry-run mode unless --execute is explicitly passed.
 """
@@ -27,6 +27,31 @@ class ReleaseTarget:
     gguf_path: Path | None = None
     gguf_filename: str | None = None
     extra_files: tuple[tuple[Path, str], ...] = ()
+
+
+def get_v2_0_release_targets() -> list[ReleaseTarget]:
+    """Return the staged Cognitive Core v2.0.0 Apache-2.0 model, Q4_K_M GGUF, and portable probes."""
+    cards = REPO_ROOT / "docs" / "hf_cards"
+    s20 = OUT_ROOT / "v2_0_staging"
+    m20 = s20 / "models"
+    p20 = s20 / "probes"
+    return [
+        ReleaseTarget(
+            repo_name="CogCore-2.0-3.5B-Qwen3",
+            local_dir=m20 / "CogCore-2.0-3.5B-Qwen3",
+            card_path=cards / "cogcore_2.0_3.5b_qwen3.md",
+            license_id="apache-2.0",
+            summary="v2.0.0 Modular INT4 .kvcart Core (3.46B, 3.88x INT4 KV, 7.97-11.43x TTFT 4K-8K, 75% LRU hit rate, 100% E2E conflict fix, 2.09 GiB Q4_K_M GGUF, portable L32/L25 probes)",
+            require_pruning_report=False,
+            gguf_path=s20 / "cogcore-2.0-3.5b-qwen3-q4_k_m.gguf",
+            gguf_filename="cogcore-2.0-3.5b-qwen3-q4_k_m.gguf",
+            extra_files=(
+                (p20 / "CogCore-2.0-3.5B-Qwen3" / "sufficiency_probe.npz", "probes/sufficiency_probe.npz"),
+                (p20 / "CogCore-2.0-3.5B-Qwen3" / "precedence_probe_joint.npz", "probes/precedence_probe_joint.npz"),
+                (p20 / "CogCore-2.0-3.5B-Qwen3" / "probe_manifest.json", "probes/probe_manifest.json"),
+            ),
+        ),
+    ]
 
 
 def get_v1_2_release_targets() -> list[ReleaseTarget]:
@@ -135,7 +160,7 @@ def get_v1_0_release_targets() -> list[ReleaseTarget]:
     ]
 
 
-get_release_targets = get_v1_2_release_targets
+get_release_targets = get_v2_0_release_targets
 
 
 def validate_target(target: ReleaseTarget, org: str) -> dict[str, Any]:
@@ -211,9 +236,9 @@ def main() -> None:
     parser.add_argument("--ggufs-only", action="store_true", help="Upload only bundled Q4_K_M GGUF files (skips weights/cards).")
     parser.add_argument(
         "--release",
-        choices=("v1.2", "v1.1", "v1.0", "all"),
-        default="v1.2",
-        help="Which release set to validate/upload (default: v1.2).",
+        choices=("v2.0", "v1.2", "v1.1", "v1.0", "all"),
+        default="v2.0",
+        help="Which release set to validate/upload (default: v2.0).",
     )
     parser.add_argument(
         "--manifest-out",
@@ -226,7 +251,10 @@ def main() -> None:
     if is_execute and ("<" in args.org or not args.org.strip()):
         raise ValueError("Pass a real --org <HF_USERNAME_OR_ORG> with --execute.")
 
-    if args.release == "v1.2":
+    if args.release == "v2.0":
+        targets = get_v2_0_release_targets()
+        default_manifest = OUT_ROOT / "release_v2_0_manifest.json"
+    elif args.release == "v1.2":
         targets = get_v1_2_release_targets()
         default_manifest = OUT_ROOT / "release_v1_2_manifest.json"
     elif args.release == "v1.1":
@@ -236,7 +264,7 @@ def main() -> None:
         targets = get_v1_0_release_targets()
         default_manifest = OUT_ROOT / "release_v1_0_manifest.json"
     else:
-        targets = get_v1_2_release_targets() + get_v1_1_release_targets() + get_v1_0_release_targets()
+        targets = get_v2_0_release_targets() + get_v1_2_release_targets() + get_v1_1_release_targets() + get_v1_0_release_targets()
         default_manifest = OUT_ROOT / "release_all_manifest.json"
     if args.manifest_out is None:
         args.manifest_out = default_manifest

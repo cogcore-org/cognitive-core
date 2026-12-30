@@ -26,15 +26,28 @@ from cogcore.memory.cas_cartridges import (
     ModularKVCartridgeMeta,
     ThreeWayCASRouter,
     concatenate_kv_prefixes,
+    dequantize_kv_int4,
+    is_packed_int4_kv,
     load_kv_cartridge_meta,
     save_kv_cartridge,
+    stitch_kv_prefixes,
 )
 from cogcore.runtime.cartridge import ABSTAIN_TEXT, _collect_files, _content_tokens, _extract_passages_from_file
+from cogcore.runtime.probes import LinearProbeArtifact, _get_decoder_layers
 
 _SYS_GROUNDED = (
     "Answer the question concisely using ONLY the provided context. "
     f"If the context is insufficient or contradictory/unanswerable, reply exactly: {ABSTAIN_TEXT}"
 )
+_SYS_V2_POLICY = (
+    "You are Cognitive Core, a strict evidence-grounded reasoning assistant. "
+    "Answer concisely using ONLY the provided evidence shards ([S1], [S2], ...). "
+    "Do NOT rely on outside knowledge or prior assumptions. "
+    "When two dated policy shards conflict, the newer effective date governs. "
+    "If two equal-authority sources directly contradict each other, reply starting with: CONFLICT: "
+    f"If the evidence is insufficient to answer, reply exactly: {ABSTAIN_TEXT}"
+)
+CONFLICT_OVERRIDE_TEXT = "CONFLICT: equal-authority sources disagree."
 
 _DEFAULT_OOD_TRAIN_QS: tuple[str, ...] = (
     "What is the company's policy on personal cryptocurrency wallets in 2029?",
@@ -125,6 +138,37 @@ def _load_sources(sources: Sequence[str | Path], chunk_words: int = 180) -> tupl
     return "\n\n".join(texts), titles
 
 
+def _get_rotary_emb(model: Any) -> Any | None:
+    """Locate the decoder rotary embedding module if present."""
+    inner = getattr(model, "model", None)
+    if inner is not None:
+        lm = getattr(inner, "language_model", None)
+        if lm is not None and getattr(lm, "rotary_emb", None) is not None:
+            return lm.rotary_emb
+        if getattr(inner, "rotary_emb", None) is not None:
+            return inner.rotary_emb
+    return getattr(model, "rotary_emb", None)
+
+
+def _get_no_rope_layers(model: Any) -> list[int]:
+    """Return layer indices that omit RoPE (e.g., SmolLM3 NoPE layers), if declared."""
+    cfg = getattr(model, "config", None)
+    if cfg is None:
+        return []
+    nrl = getattr(cfg, "no_rope_layers", None)
+    if not nrl:
+        return []
+    return [i for i, flag in enumerate(nrl) if int(flag) == 0]
+
+
+def _extract_past_kv(past: Any) -> list[tuple[torch.Tensor, torch.Tensor]]:
+    if hasattr(past, "layers") and len(past.layers) > 0:
+        return [(ly.keys.detach().cpu(), ly.values.detach().cpu()) for ly in past.layers]
+    if hasattr(past, "key_cache") and len(past.key_cache) > 0:
+        return [(k.detach().cpu(), v.detach().cpu()) for k, v in zip(past.key_cache, past.value_cache)]
+    return [(k.detach().cpu(), v.detach().cpu()) for k, v in past]
+
+
 def pack_kv_cartridge(
     sources: Sequence[str | Path],
     output_path: str | Path,
@@ -139,8 +183,20 @@ def pack_kv_cartridge(
     qa_pairs: Sequence[tuple[str, str]] | None = None,
     ood_abstain_qs: Sequence[str] | None = None,
     seed: int = 42,
+    pack_mode: str = "self_study",
+    max_prefill_tokens: int = 4096,
+    store_source_text: bool = True,
+    max_source_chars: int = 8000,
 ) -> dict[str, Any]:
-    """Pack source documents into a self-studied modular .kvcart + sidecar .meta.json."""
+    """Pack source documents into a modular .kvcart + sidecar .meta.json.
+
+    pack_mode:
+      - "self_study"   : compact gradient-distilled prefix KV (CAS).
+      - "prefill_bf16" : single-pass BF16 prefill KV (exact parity, <0.5s).
+      - "prefill_int4" : single-pass prefill KV saved with nibble-packed INT4 (~3.8x smaller).
+    """
+    if pack_mode not in ("self_study", "prefill_bf16", "prefill_int4"):
+        raise ValueError(f"Unsupported pack_mode: {pack_mode}")
     random.seed(seed)
     torch.manual_seed(seed)
     out_p = Path(output_path).expanduser()
@@ -148,9 +204,8 @@ def pack_kv_cartridge(
     title = (name or out_p.stem).strip()
     corpus_text, _titles = _load_sources(sources)
     keywords = _extract_keywords(corpus_text, title)
-    pairs = list(qa_pairs) if qa_pairs else _extract_auto_qa_pairs(corpus_text, title)
-    if not pairs:
-        raise ValueError("Unable to derive self-study QA pairs from source documents.")
+    src_text = corpus_text[:max_source_chars] if store_source_text else ""
+    quant_mode = "int4" if pack_mode == "prefill_int4" else "none"
 
     if model_id == "demo://kv-offline":
         # Lightweight deterministic CPU stub for zero-GPU testing & CI verification.
@@ -165,8 +220,11 @@ def pack_kv_cartridge(
             head_dim=8,
             dtype="float32",
             keywords=keywords,
+            quant_mode=quant_mode,
+            pack_mode=pack_mode,
+            source_text=src_text,
         )
-        saved = save_kv_cartridge(out_p, stub_kv, meta)
+        saved = save_kv_cartridge(out_p, stub_kv, meta, quant_mode=quant_mode)
         return load_kv_cartridge_meta(saved).to_dict()
 
     from transformers import AutoModelForCausalLM, AutoTokenizer
@@ -188,6 +246,41 @@ def pack_kv_cartridge(
         p.requires_grad_(False)
     model_dtype = next(model.parameters()).dtype
     n_layers = int(model.config.num_hidden_layers)
+
+    if pack_mode in ("prefill_bf16", "prefill_int4"):
+        t0 = time.perf_counter()
+        enc = tok(corpus_text, return_tensors="pt", truncation=True, max_length=max_prefill_tokens, add_special_tokens=False)
+        inp = enc["input_ids"].to(dev)
+        with torch.no_grad():
+            try:
+                pkv = model(input_ids=inp, use_cache=True, logits_to_keep=1).past_key_values
+            except TypeError:
+                pkv = model(input_ids=inp, use_cache=True).past_key_values
+        kv_layers = _extract_past_kv(pkv)
+        n_tok = int(kv_layers[0][0].shape[-2])
+        meta = ModularKVCartridgeMeta(
+            cartridge_id=re.sub(r"[^a-zA-Z0-9._-]+", "_", title).strip("_").lower() or out_p.stem,
+            domain=domain,
+            title=title,
+            n_tokens=n_tok,
+            n_layers=len(kv_layers),
+            n_kv_heads=int(kv_layers[0][0].shape[1]),
+            head_dim=int(kv_layers[0][0].shape[3]),
+            dtype=str(kv_layers[0][0].dtype),
+            keywords=keywords,
+            quant_mode=quant_mode,
+            pack_mode=pack_mode,
+            source_text=src_text,
+        )
+        saved = save_kv_cartridge(out_p, kv_layers, meta, quant_mode=quant_mode)
+        res = load_kv_cartridge_meta(saved).to_dict()
+        res["pack_elapsed_sec"] = round(time.perf_counter() - t0, 3)
+        res["path"] = str(saved)
+        return res
+
+    pairs = list(qa_pairs) if qa_pairs else _extract_auto_qa_pairs(corpus_text, title)
+    if not pairs:
+        raise ValueError("Unable to derive self-study QA pairs from source documents.")
 
     # Warm-start (K, V) from actual KV states of corpus_text
     enc_init = tok(corpus_text, return_tensors="pt", truncation=True, max_length=max(kv_tokens, 512))
@@ -314,6 +407,9 @@ def pack_kv_cartridge(
         head_dim=int(kv_layers[0][0].shape[3]),
         dtype=str(kv_layers[0][0].dtype),
         keywords=keywords,
+        quant_mode="none",
+        pack_mode="self_study",
+        source_text=src_text,
     )
     saved = save_kv_cartridge(out_p, kv_layers, meta)
     res = load_kv_cartridge_meta(saved).to_dict()
@@ -433,14 +529,30 @@ def query_kv_cartridge(
     max_new_tokens: int = 64,
     device: str = "auto",
     top_k: int = 1,
+    sufficiency_probe_path: str | Path | None = None,
+    sufficiency_threshold: float | None = None,
+    precedence_probe_path: str | Path | None = None,
+    precedence_threshold: float | None = None,
+    verify_policy_conflict: bool = False,
+    use_rope_stitch: bool = True,
+    system_prompt: str | None = None,
 ) -> dict[str, Any]:
-    """Route a query through ThreeWayCASRouter, page .kvcart shard(s) under budget, and decode."""
+    """Route a query through ThreeWayCASRouter, page .kvcart shard(s) under budget, and decode.
+
+    Supports:
+      - Nibble-packed INT4 .kvcart decompression on the fly.
+      - Exact RoPE-delta stitching across multiple independent KV shards.
+      - Optional <1 ms mid-layer Sufficiency Probe gating (zero extra forward passes).
+      - Optional Selective Joint Re-Prefill + Precedence Probe gating when
+        verify_policy_conflict=True and >=2 shards with stored source_text are mounted.
+    """
     decision = manager.route_query(query, top_k=top_k)
     route = decision["route"]
     cids = list(decision["cartridge_ids"])
     t_fetch0 = time.perf_counter()
     fetched = manager.budget.fetch(cids) if route == "MOUNT_KV_SHARDS" and cids else []
     fetch_ms = (time.perf_counter() - t_fetch0) * 1000.0
+    quant_modes = {cid: manager.budget.catalog[cid].quant_mode for cid in cids if cid in manager.budget.catalog}
 
     if route == "STRICT_ABSTAIN":
         return {
@@ -450,6 +562,11 @@ def query_kv_cartridge(
             "fetch_ms": round(fetch_ms, 3),
             "ttft_ms": 0.0,
             "router_latency_ms": decision["router_latency_ms"],
+            "probe_sufficiency": None,
+            "probe_precedence": None,
+            "used_joint_prefill": False,
+            "joint_prefill_ms": 0.0,
+            "quant_modes": quant_modes,
             "budget": manager.budget.stats(),
         }
 
@@ -466,47 +583,159 @@ def query_kv_cartridge(
             "fetch_ms": round(fetch_ms, 3),
             "ttft_ms": 0.5,
             "router_latency_ms": decision["router_latency_ms"],
+            "probe_sufficiency": None,
+            "probe_precedence": None,
+            "used_joint_prefill": False,
+            "joint_prefill_ms": 0.0,
+            "quant_modes": quant_modes,
             "budget": manager.budget.stats(),
         }
 
     model, tok, dev = manager.get_or_load_model(model_id, device=device)
     model_dtype = next(model.parameters()).dtype
 
-    prompt = _format_chat(tok, f"Question: {query}") if route == "MOUNT_KV_SHARDS" else _format_chat(tok, query, system_msg="Answer concisely.")
-    ids = tok(prompt, return_tensors="pt", add_special_tokens=False)["input_ids"].to(dev)
-    q_len = int(ids.shape[1])
+    can_joint = (
+        verify_policy_conflict
+        and route == "MOUNT_KV_SHARDS"
+        and len(cids) >= 2
+        and all(bool(manager.budget.catalog[cid].source_text.strip()) for cid in cids)
+    )
+    probe_suff_res: dict[str, Any] | None = None
+    probe_prec_res: dict[str, Any] | None = None
+    used_joint = False
+    joint_prefill_ms = 0.0
+    p_len = 0
+
+    def _run_with_optional_hook(
+        probe_path: str | Path | None,
+        threshold: float | None,
+        fwd_fn: Any,
+    ) -> tuple[Any, dict[str, Any] | None]:
+        if probe_path is None:
+            return fwd_fn(), None
+        art = LinearProbeArtifact.from_npz(probe_path)
+        layers = _get_decoder_layers(model)
+        if not (1 <= art.layer_index <= len(layers)):
+            raise ValueError(f"Probe layer_index={art.layer_index} out of bounds for {len(layers)} layers.")
+        captured: dict[str, Any] = {}
+
+        def _hook(_mod: Any, _inp: Any, out_h: Any) -> None:
+            t = out_h[0] if isinstance(out_h, (tuple, list)) else out_h
+            captured["vec"] = t[0, -1, :].detach().float().cpu().numpy()
+
+        handle = layers[art.layer_index - 1].register_forward_hook(_hook)
+        try:
+            res = fwd_fn()
+        finally:
+            handle.remove()
+        if "vec" not in captured:
+            return res, None
+        return res, art.decide(captured["vec"], threshold=threshold)
+
+    if can_joint:
+        used_joint = True
+        sys_msg = system_prompt or _SYS_V2_POLICY
+        shard_blocks = "\n".join(
+            f"[S{si + 1}]\n{manager.budget.catalog[cid].source_text.strip()}\n"
+            for si, cid in enumerate(cids)
+        )
+        joint_user = f"Evidence Shards:\n{shard_blocks}\nQuestion: {query}\nShort Answer:"
+        prompt = _format_chat(tok, joint_user, system_msg=sys_msg)
+        ids = tok(prompt, return_tensors="pt", add_special_tokens=False)["input_ids"].to(dev)
+        with torch.no_grad():
+            if dev.type == "cuda":
+                torch.cuda.synchronize(dev)
+            t0 = time.perf_counter()
+            out, probe_prec_res = _run_with_optional_hook(
+                precedence_probe_path,
+                precedence_threshold,
+                lambda: model(input_ids=ids, use_cache=True),
+            )
+            if dev.type == "cuda":
+                torch.cuda.synchronize(dev)
+            joint_prefill_ms = (time.perf_counter() - t0) * 1000.0
+            ttft_ms = joint_prefill_ms
+            if probe_prec_res is not None and probe_prec_res["decision"]:
+                return {
+                    "answer": CONFLICT_OVERRIDE_TEXT,
+                    "route": route,
+                    "mounted_ids": cids,
+                    "fetch_ms": round(fetch_ms, 3),
+                    "ttft_ms": round(ttft_ms, 2),
+                    "router_latency_ms": decision["router_latency_ms"],
+                    "probe_sufficiency": None,
+                    "probe_precedence": probe_prec_res,
+                    "used_joint_prefill": True,
+                    "joint_prefill_ms": round(joint_prefill_ms, 2),
+                    "quant_modes": quant_modes,
+                    "budget": manager.budget.stats(),
+                }
+    else:
+        sys_msg = system_prompt or (_SYS_GROUNDED if route == "MOUNT_KV_SHARDS" else "Answer concisely.")
+        prompt = _format_chat(tok, f"Question: {query}" if route == "MOUNT_KV_SHARDS" else query, system_msg=sys_msg)
+        ids = tok(prompt, return_tensors="pt", add_special_tokens=False)["input_ids"].to(dev)
+        q_len = int(ids.shape[1])
+
+        with torch.no_grad():
+            if dev.type == "cuda":
+                torch.cuda.synchronize(dev)
+            t0 = time.perf_counter()
+            if fetched:
+                deq_list: list[list[tuple[torch.Tensor, torch.Tensor]]] = []
+                for _cid, payload in fetched:
+                    if is_packed_int4_kv(payload):
+                        deq_list.append(dequantize_kv_int4(payload, dtype=model_dtype, device=dev))
+                    else:
+                        deq_list.append([(k.to(device=dev, dtype=model_dtype).clone(), v.to(device=dev, dtype=model_dtype).clone()) for k, v in payload])
+                rotary = _get_rotary_emb(model) if (use_rope_stitch and len(deq_list) >= 2) else None
+                no_rope = _get_no_rope_layers(model) if rotary is not None else None
+                composed = stitch_kv_prefixes(deq_list, rotary_emb=rotary, no_rope_layers=no_rope) if rotary is not None else concatenate_kv_prefixes(deq_list)
+                ks = [k for k, _ in composed]
+                vs = [v for _, v in composed]
+                dc = _build_dynamic_cache(ks, vs, dtype=model_dtype)
+                p_len = int(ks[0].shape[-2])
+                attn = torch.ones((1, p_len + q_len), device=dev, dtype=torch.long)
+                pos = torch.arange(p_len, p_len + q_len, device=dev, dtype=torch.long).unsqueeze(0)
+                out, probe_suff_res = _run_with_optional_hook(
+                    sufficiency_probe_path,
+                    sufficiency_threshold,
+                    lambda: model(input_ids=ids, past_key_values=dc, attention_mask=attn, position_ids=pos, use_cache=True),
+                )
+            else:
+                p_len = 0
+                out = model(input_ids=ids, use_cache=True)
+            if dev.type == "cuda":
+                torch.cuda.synchronize(dev)
+            ttft_ms = (time.perf_counter() - t0) * 1000.0
+            if probe_suff_res is not None and probe_suff_res["decision"]:
+                return {
+                    "answer": ABSTAIN_TEXT,
+                    "route": route,
+                    "mounted_ids": cids,
+                    "fetch_ms": round(fetch_ms, 3),
+                    "ttft_ms": round(ttft_ms, 2),
+                    "router_latency_ms": decision["router_latency_ms"],
+                    "probe_sufficiency": probe_suff_res,
+                    "probe_precedence": None,
+                    "used_joint_prefill": False,
+                    "joint_prefill_ms": 0.0,
+                    "quant_modes": quant_modes,
+                    "budget": manager.budget.stats(),
+                }
 
     with torch.no_grad():
-        if dev.type == "cuda":
-            torch.cuda.synchronize(dev)
-        t0 = time.perf_counter()
-        if fetched:
-            composed = concatenate_kv_prefixes([kv for _cid, kv in fetched])
-            ks = [k.to(device=dev, dtype=model_dtype).clone() for k, _ in composed]
-            vs = [v.to(device=dev, dtype=model_dtype).clone() for _, v in composed]
-            dc = _build_dynamic_cache(ks, vs, dtype=model_dtype)
-            p_len = int(ks[0].shape[2])
-            attn = torch.ones((1, p_len + q_len), device=dev, dtype=torch.long)
-            pos = torch.arange(p_len, p_len + q_len, device=dev, dtype=torch.long).unsqueeze(0)
-            out = model(input_ids=ids, past_key_values=dc, attention_mask=attn, position_ids=pos, use_cache=True)
-        else:
-            p_len = 0
-            out = model(input_ids=ids, use_cache=True)
-        if dev.type == "cuda":
-            torch.cuda.synchronize(dev)
-        ttft_ms = (time.perf_counter() - t0) * 1000.0
-
         gen_ids: list[int] = []
         nxt = out.logits[:, -1, :].argmax(dim=-1, keepdim=True)
         eos_id = getattr(tok, "eos_token_id", None)
-        cur_len = p_len + q_len
+        cur_len = p_len + int(ids.shape[1])
+        use_ext_pos = bool(fetched and not used_joint)
         for _ in range(max_new_tokens):
             tid = int(nxt.item())
             if eos_id is not None and tid == int(eos_id):
                 break
             gen_ids.append(tid)
             cur_len += 1
-            if fetched:
+            if use_ext_pos:
                 attn_s = torch.ones((1, cur_len), device=dev, dtype=torch.long)
                 pos_s = torch.tensor([[cur_len - 1]], device=dev, dtype=torch.long)
                 out = model(input_ids=nxt, past_key_values=out.past_key_values, attention_mask=attn_s, position_ids=pos_s, use_cache=True)
@@ -522,5 +751,10 @@ def query_kv_cartridge(
         "fetch_ms": round(fetch_ms, 3),
         "ttft_ms": round(ttft_ms, 2),
         "router_latency_ms": decision["router_latency_ms"],
+        "probe_sufficiency": probe_suff_res,
+        "probe_precedence": probe_prec_res,
+        "used_joint_prefill": used_joint,
+        "joint_prefill_ms": round(joint_prefill_ms, 2),
+        "quant_modes": quant_modes,
         "budget": manager.budget.stats(),
     }
