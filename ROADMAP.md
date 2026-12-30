@@ -4,7 +4,7 @@
 
 - **Website:** [cogcore-org.github.io](https://cogcore-org.github.io)
 - **Model Zoo (`9` Apache-2.0 Models):** [huggingface.co/cogcore](https://huggingface.co/cogcore)
-- **Technical Report (`v2.0` PDF):** [Cognitive Core v2.0 Technical Report (8p PDF)](docs/Cognitive_Core_v2.0_Technical_Report.pdf)
+- **Technical Report (`v2.0` PDF):** [Cognitive Core v2.0 Technical Report (20p PDF)](docs/Cognitive_Core_v2.0_Technical_Report.pdf)
 
 <p align="center">
   <img src="docs/figures/cogcore_roadmap.png" width="100%" alt="Cognitive Core Research and Release Roadmap (v1.0 to v2.x)" />
@@ -18,7 +18,7 @@
 | :--- | :--- |
 | **`CogCore-2.0-3.5B-Qwen3`** | `3.46B` (`-13.5%` params), bundled `2.09 GiB` `Q4_K_M` GGUF + `L32`/`L25` `.npz` probes, `-27.0 pp` closed-book trivia (`60.0%` vs `87.0%`), `99.5%` no-context abstention, `ConFiQA-300` `.kvcart INT4` parity (`68.7%` vs `67.7%`, `p=0.678`). |
 | **Modular `INT4` `.kvcart` Runtime** | `3.88×` smaller shards (`581.9 → 150.0 MB` at `4K`), `0.0% → 75.0%` LRU hit rate (`480 MB`, `0` evictions), `7.97–11.43×` TTFT (`4K–8K`, `100%` acc), zero-FP32 in-place unpack, RoPE-delta & NoPE-aware stitching. |
-| **Selective Joint Re-Prefill & `10B+` Validation** | Causal proof isolating independent-shard encoding (`0.090/0.468` vs `1.000/0.991`), `100%` gated conflict accuracy across 4 backbones, `Qwen3-14B → 12.6B` (`+14.0 pp` `S_swap`, tied `85%` `GSM8K`), post-heal `Auto-α` (`ρ=-1.000`), and 8-page Technical Report PDF. |
+| **Selective Joint Re-Prefill & `10B+` Validation** | Causal proof isolating independent-shard encoding (`0.090/0.468` vs `1.000/0.991`), `100%` gated conflict accuracy across 4 backbones, `Qwen3-14B → 12.6B` (`+14.0 pp` `S_swap`, tied `85%` `GSM8K`), post-heal `Auto-α` (`ρ=-1.000`), and 20-page Technical Report PDF. |
 
 ## Shipped: `v1.2.0` (December 2026)
 

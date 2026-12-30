@@ -27,7 +27,7 @@ Flagship **`3.46B`** drop-in Apache-2.0 reasoning core built from `Qwen/Qwen3-4B
 - **Zero-Regression `.kvcart INT4` Faithfulness:** On paired **`ConFiQA-300`** (`QA/MR/MC = 100` each), `.kvcart INT4` matches full-prompt `BF16` (**`68.7%`** vs. **`67.7%`**, `+1.0 pp`, 95% CI `[-2.0, +4.0]`, exact McNemar `p=0.678`) with **`3.0%`** parametric override.
 - **Trivia Stripped & Epistemic Honesty:** **`60.0%`** closed-book recall (`-27.0 pp` vs. matched `Dense-4B`'s `87.0%`), **`99.5%`** no-context abstention (`0.5%` leak), and **`100.0%`** end-to-end gated cross-shard policy conflict accuracy (`0.0%` leak) via Selective Joint Re-Prefill (`25.8 ms`).
 
-> **`Cognitive Core v2.0.0`** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [Technical Report (8p PDF)](https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v2.0_Technical_Report.pdf) · [Benchmarks](https://github.com/cogcore-org/cognitive-core/tree/main/benchmarks) · [All Models](https://huggingface.co/cogcore)
+> **`Cognitive Core v2.0.0`** · [Website](https://cogcore-org.github.io) · [GitHub Repo](https://github.com/cogcore-org/cognitive-core) · [Technical Report (20p PDF)](https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v2.0_Technical_Report.pdf) · [Benchmarks](https://github.com/cogcore-org/cognitive-core/tree/main/benchmarks) · [All Models](https://huggingface.co/cogcore)
 
 ## Model Specifications
 
@@ -170,4 +170,4 @@ If the evidence is insufficient to answer, reply exactly: Insufficient evidence 
 
 ## License & Attribution
 
-Released under **Apache 2.0**. Built on `Qwen/Qwen3-4B` (Apache 2.0). Full methodology, fair 3-axis decomposition, causal precedence proofs, four-architecture transfer, `14B` scale validation, and honest limitations are documented in the [**Cognitive Core v2.0 Technical Report (8-page PDF)**](https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v2.0_Technical_Report.pdf).
+Released under **Apache 2.0**. Built on `Qwen/Qwen3-4B` (Apache 2.0). Full methodology, fair 3-axis decomposition, causal precedence proofs, four-architecture transfer, `14B` scale validation, and honest limitations are documented in the [**Cognitive Core v2.0 Technical Report (20-page PDF)**](https://github.com/cogcore-org/cognitive-core/blob/main/docs/Cognitive_Core_v2.0_Technical_Report.pdf).
