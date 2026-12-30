@@ -7,6 +7,7 @@ import runpy
 import types
 from pathlib import Path
 
+import pytest
 import torch
 import torch.nn as nn
 
@@ -90,10 +91,60 @@ def test_tokenize_with_spans_and_exact_blocked_mask() -> None:
 
 def test_metadata_resolver_perfect_on_dev_n100() -> None:
     s1 = _load_stage1()
-    scorer = s1["_load_strict_scorer"]()
+    scorer, _hit = s1["_load_scorers"]()
+    for fn in ("policy_quartet_dev_n100.json", "policy_prior_conflict_n60.json"):
+        rows = json.loads((BENCH_DIR / fn).read_text(encoding="utf-8"))
+        ok = sum(scorer(it, s1["metadata_resolver"](it))["ok"] for it in rows)
+        assert ok == len(rows), f"Expected {len(rows)}/{len(rows)} on {fn}, got {ok}"
+
+
+def test_tokenize_mismatch_and_equiv_fail_fast() -> None:
+    s1 = _load_stage1()
     dev = json.loads((BENCH_DIR / "policy_quartet_dev_n100.json").read_text(encoding="utf-8"))
-    ok = sum(scorer(it, s1["metadata_resolver"](it))["ok"] for it in dev)
-    assert ok == len(dev), f"Expected 400/400 metadata baseline, got {ok}/{len(dev)}"
+    item = dev[0]
+
+    class _BadMergeTok:
+        def __call__(self, text: str, add_special_tokens: bool = False):
+            # Simulate a BPE merge occurring only when segments are concatenated into full_text
+            return {"input_ids": [1] * (len(text) - (1 if "[Notice 1]" in text and "[Notice 2]" in text else 0))}
+
+    with pytest.raises(ValueError, match="Token concatenation mismatch"):
+        s1["tokenize_with_spans"](_BadMergeTok(), item)
+
+    class _NonEquivModel(_MockCausalLM):
+        def forward(self, input_ids=None, past_key_values=None, attention_mask=None, position_ids=None, use_cache=True):
+            out = super().forward(input_ids=input_ids, past_key_values=past_key_values, attention_mask=attention_mask, position_ids=position_ids, use_cache=use_cache)
+            if attention_mask is not None and attention_mask.ndim == 4:
+                # Corrupt KV on 2-stage path to prove fail-fast abort triggers!
+                k, v = out.past_key_values[0]
+                out.past_key_values = ((k + 9.0, v + 9.0),)
+            logits = out.logits.clone()
+            if past_key_values is not None:
+                logits[:, -1, 1] = 10.0  # disagree with single-pass top-1
+            return types.SimpleNamespace(logits=logits, past_key_values=out.past_key_values)
+
+    with pytest.raises(RuntimeError, match="Exact joint equivalence check FAILED"):
+        s1["verify_joint_equivalence_batch"](
+            _NonEquivModel(), _CharTok(), dev, n_check=2, max_new_tokens=2,
+            device=torch.device("cpu"), dtype=torch.float32,
+        )
+
+
+def test_prior_fallback_tracking() -> None:
+    s1 = _load_stage1()
+    prows = json.loads((BENCH_DIR / "policy_prior_conflict_n60.json").read_text(encoding="utf-8"))[:2]
+    prior_val = prows[0]["prior_value"]
+
+    class _PriorTok(_CharTok):
+        def decode(self, ids, skip_special_tokens: bool = True) -> str:
+            return prior_val
+
+    recs, summ = s1["evaluate_items"](
+        _MockCausalLM(), _PriorTok(), prows, device=torch.device("cpu"), dtype=torch.float32,
+        max_new_tokens=2, n_resamples=100,
+    )
+    assert len(recs) == 2
+    assert summ["cells"]["joint_bf16"]["parametric_prior_fallback_rate"] == 1.0
 
 
 def test_family_paired_bootstrap_and_resume(tmp_path: Path) -> None:

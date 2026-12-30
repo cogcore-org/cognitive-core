@@ -63,13 +63,30 @@ def test_policy_quartet_v2_exact_balance_and_adversaries() -> None:
     mod = runpy.run_path(str(BENCH_DIR / "policy_quartet_v2.py"))
     splits = {name: mod["build_split"](name) for name in ("dev", "probefit", "test")}
     mod["verify_disjoint_splits"](splits)
-    for name, rows in splits.items():
-        stats = mod["verify_exact_balance"](rows)
-        assert stats["action_counts"]["answer"] == stats["action_counts"]["conflict"]
+    for name, expected_fams in (("dev", 100), ("probefit", 150), ("test", 300)):
+        stats = mod["verify_exact_balance"](splits[name])
+        assert stats["n_families"] == expected_fams
+        assert stats["distinct_questions"] == expected_fams
+        assert stats["unique_prompts"] == expected_fams * 4
+        assert stats["binary_label_counts"][0] == stats["binary_label_counts"][1]
         assert stats["winner_pos_counts"]["E1"] == stats["winner_pos_counts"]["E2"]
     adv = mod["run_adversary_audit"](splits["probefit"] + splits["dev"], splits["test"])
+    assert "header_string_equality" in adv
     for adv_name, bacc in adv.items():
         assert bacc <= 0.55, f"Adversary {adv_name} exceeded 0.55: {bacc}"
+    assert mod["as_of_naive_newest_acc"](splits["test"]) == 0.0
+
+    pmod = runpy.run_path(str(BENCH_DIR / "policy_prior_conflict_v2.py"))
+    prows = pmod["build_prior_conflict_rows"]()
+    pstats = mod["verify_exact_balance"](prows)
+    assert pstats["distinct_questions"] == 60
+    assert pstats["unique_prompts"] == 240
+    tr = [r for r in prows if int(r["family_id"].split("_")[-1]) < 30]
+    te = [r for r in prows if int(r["family_id"].split("_")[-1]) >= 30]
+    padv = mod["run_adversary_audit"](tr, te)
+    for adv_name, bacc in padv.items():
+        assert bacc <= 0.55, f"Prior adversary {adv_name} exceeded 0.55: {bacc}"
+    assert mod["as_of_naive_newest_acc"](prows) == 0.0
 
 
 def test_disk_paged_budget_manager_strict_oversize_rejected(tmp_path: Path) -> None:
